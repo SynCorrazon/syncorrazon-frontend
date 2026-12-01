@@ -22,6 +22,7 @@ import RoomCreation from "./components/Room/RoomCreation";
 import VideoPlayer from "./components/VideoPlayer/VideoPlayer";
 import AdminAuth from "./components/Admin/AdminAuth";
 import AdminPanel from "./components/Admin/AdminPanel";
+import ApiTester from "./components/ApiTester/ApiTester";
 
 // 404
 import NotFound from "./components/common/NotFound";
@@ -31,6 +32,7 @@ const GlobalThemeSelector = () => {
   const hasNavbar =
     pathname === "/lobby" ||
     pathname === "/create-room" ||
+    pathname === "/api-test" ||
     pathname.startsWith("/room/");
 
   return hasNavbar || pathname === "/" ? null : <ThemeSelector />;
@@ -71,6 +73,15 @@ function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+
+            <Route
+              path="/api-test"
+              element={
+                <ProtectedRoute>
+                  <ApiTester />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Protected routes – require authentication */}
             <Route

@@ -35,8 +35,7 @@ const Login = () => {
       const user = userCredential.user;
       const idToken = await user.getIdToken();
 
-      const data = await authApi.verifyToken(idToken);
-      localStorage.setItem('authToken', data.token);
+      await authApi.verifyToken(idToken);
       toast.success('Welcome back! 🎉');
       navigate('/lobby');
     } catch (error) {
@@ -54,8 +53,7 @@ const Login = () => {
       const user = result.user;
       const idToken = await user.getIdToken();
 
-      const data = await authApi.verifyToken(idToken);
-      localStorage.setItem('authToken', data.token);
+      await authApi.verifyToken(idToken);
       toast.success('Welcome back! 🎉');
       navigate('/lobby');
     } catch (error) {
