@@ -1,4 +1,5 @@
 const API_URL_STORAGE_KEY = "syncorrazon_api_url";
+const PRODUCTION_BACKEND_URL = "https://syncorrazon-backend.onrender.com";
 
 export const getConfiguredApiUrl = () => {
   if (typeof window !== "undefined") {
@@ -6,6 +7,7 @@ export const getConfiguredApiUrl = () => {
     if (savedUrl) return savedUrl;
   }
 
+  if (process.env.NODE_ENV === "production") return PRODUCTION_BACKEND_URL;
   return process.env.REACT_APP_API_URL || "http://localhost:3000";
 };
 
@@ -33,9 +35,13 @@ export const saveConfiguredApiUrl = (url) => {
 const getEndpoints = () => {
   const configuredUrl = getConfiguredApiUrl().trim().replace(/\/+$/, "");
   const apiRoot = configuredUrl.replace(/\/api(?:\/v1)?$/i, "");
+  const requestRoot =
+    process.env.NODE_ENV === "production" && apiRoot === PRODUCTION_BACKEND_URL
+      ? "/backend"
+      : apiRoot;
   return {
-    api: `${apiRoot}/api/v1`,
-    health: `${apiRoot}/health`,
+    api: `${requestRoot}/api/v1`,
+    health: `${requestRoot}/health`,
   };
 };
 
