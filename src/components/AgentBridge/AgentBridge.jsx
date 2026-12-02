@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { io } from 'socket.io-client';
 import { useAuth } from '../../contexts/AuthContext';
 
-const API_BASE = (process.env.REACT_APP_API_URL || '').replace(/\\/$/, '');
+const API_BASE = (process.env.REACT_APP_API_URL || '').replace(/\/$/, '');
 const API_ROOT = `${API_BASE}/api/v1/agent-bridge`;
 const palette = { bg: '#10151d', panel: '#171f2b', line: '#2b3747', text: '#edf2f7', muted: '#9aa8b8', gold: '#e5a34b' };
 const panel = { background: palette.panel, border: `1px solid ${palette.line}`, borderRadius: 14 };
