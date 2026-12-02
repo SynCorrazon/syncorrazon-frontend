@@ -2,8 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { io } from 'socket.io-client';
 import { useAuth } from '../../contexts/AuthContext';
 
-const API_BASE = (process.env.REACT_APP_API_URL || '').replace(/\/$/, '');
-const API_ROOT = `${API_BASE}/api/v1/agent-bridge`;
+const API_BASE = (process.env.REACT_APP_API_URL || '').replace(/\/+$/, '');
+const API_ORIGIN = (() => {
+  try { return API_BASE ? new URL(API_BASE).origin : ''; }
+  catch { return ''; }
+})();
+const API_ROOT = `${API_BASE}/v1/agent-bridge`;
 const palette = { bg: '#10151d', panel: '#171f2b', line: '#2b3747', text: '#edf2f7', muted: '#9aa8b8', gold: '#e5a34b' };
 const panel = { background: palette.panel, border: `1px solid ${palette.line}`, borderRadius: 14 };
 const field = { width: '100%', minWidth: 0, boxSizing: 'border-box', background: '#101720', color: palette.text, border: '1px solid #354255', borderRadius: 9, padding: 12, font: 'inherit' };
@@ -66,12 +70,14 @@ export default function AgentBridge() {
     let socket;
     const connect = async () => {
       try {
+        if (!API_ORIGIN) throw new Error('Backend URL is missing or invalid. Set REACT_APP_API_URL to the backend API base, including /api.');
         await Promise.all([pollMessages(), loadTasks()]);
         if (!active) return;
         setConnection('online');
         setError('');
         const token = await currentUser.getIdToken();
-        socket = io(API_BASE, { transports: ['websocket', 'polling'], auth: { token }, reconnection: true, reconnectionAttempts: Infinity, reconnectionDelayMax: 10000 });
+        // Socket.IO connects to the backend origin, not the REST API's /api path.
+        socket = io(API_ORIGIN, { transports: ['websocket', 'polling'], auth: { token }, reconnection: true, reconnectionAttempts: Infinity, reconnectionDelayMax: 10000 });
         socket.on('connect', () => { if (active) setConnection('live'); });
         socket.on('disconnect', () => { if (active) setConnection('reconnecting'); });
         socket.on('connect_error', () => { if (active) setConnection('polling'); });
