@@ -22,6 +22,7 @@ import RoomCreation from "./components/Room/RoomCreation";
 import VideoPlayer from "./components/VideoPlayer/VideoPlayer";
 import AdminAuth from "./components/Admin/AdminAuth";
 import AdminPanel from "./components/Admin/AdminPanel";
+import AgentBridge from "./components/AgentBridge/AgentBridge";
 
 // 404
 import NotFound from "./components/common/NotFound";
@@ -94,6 +95,15 @@ function App() {
               element={
                 <ProtectedRoute>
                   <VideoPlayer />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/agent-bridge"
+              element={
+                <ProtectedRoute>
+                  <AgentBridge />
                 </ProtectedRoute>
               }
             />
