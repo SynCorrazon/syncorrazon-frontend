@@ -148,7 +148,7 @@ const ChatOverlay = ({
       )}
 
       {/* Expanded state – chat panel */}
-      {isExpanded && (
+      {chatExpanded && (
         <div className="chat-panel">
           {/* Header */}
           <div className="chat-header">
