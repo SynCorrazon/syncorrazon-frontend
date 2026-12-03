@@ -9,7 +9,7 @@
   5. It uses React's Context API – I wrap the app with ToastProvider so I can use it anywhere.
 */
 
-import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useCallback, useMemo, useRef } from 'react';
 import './ToastContainer.css';
 
 // Create the context
@@ -27,10 +27,11 @@ export const useToast = () => {
 // ToastProvider – wraps the app
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
+  const nextToastId = useRef(0);
 
   // Add a toast
   const addToast = useCallback((message, type = 'info', duration = 4000) => {
-    const id = Date.now();
+    const id = ++nextToastId.current;
     setToasts((prev) => [...prev, { id, message, type, duration }]);
 
     // Auto remove after duration
