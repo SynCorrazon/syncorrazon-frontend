@@ -6,8 +6,8 @@
   2. It has two main actions: Create a new room or Join an existing room.
   3. It uses useAuth() to get the current user.
   4. It uses useToast() for feedback messages.
-  5. When a room is created, it generates a 6-character room code and navigates to /room/:roomId.
-  6. When a user joins, it validates the room code and navigates to /room/:roomId.
+  5. Room invitations use the 6-character room code at /room/:roomCode.
+  6. Successful joins navigate to /watch/:roomId using the backend document ID.
   7. The Navbar is included at the top (without room code since we're in the lobby).
 */
 
@@ -57,8 +57,12 @@ const RoomLobby = () => {
         return;
       }
 
-      await roomApi.joinRoom(code, token);
-      navigate(`/room/${code}`);
+      const response = await roomApi.joinRoom(code, token);
+      const joinedRoom = response.data || response;
+      if (!joinedRoom.id) {
+        throw new Error("The server did not return a room ID.");
+      }
+      navigate(`/watch/${joinedRoom.id}`);
     } catch (error) {
       console.error('Join room error:', error);
       toast.error(error.message || 'Room not found. Please check the code.');
