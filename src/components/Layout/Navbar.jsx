@@ -2,6 +2,7 @@ import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import LogoPlaceholder from '../common/LogoPlaceholder';
 import ThemeSelector from './ThemeSelector';
+import { useToast } from '../common/ToastContainer';
 import './Navbar.css';
 
 const Navbar = ({
@@ -14,11 +15,21 @@ const Navbar = ({
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const toast = useToast();
 
-  const handleCopyInvite = () => {
+  const handleCopyInvite = async () => {
+    if (!roomCode) return;
     const inviteLink = `${window.location.origin}/room/${roomCode}`;
-    navigator.clipboard.writeText(inviteLink);
-    alert('Invite link copied to clipboard!');
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard access is unavailable in this browser.');
+      }
+      await navigator.clipboard.writeText(inviteLink);
+      toast.success('Invite link copied!');
+    } catch (error) {
+      console.error('Copy invite link error:', error);
+      toast.error('Could not copy the invite link. Please copy the room code instead.');
+    }
   };
 
   const handleLeave = () => {
@@ -62,7 +73,7 @@ const Navbar = ({
               aria-label={`${isChatExpanded ? 'Close' : 'Open'} room chat`}
             >
               <span className="navbar-chat-label">Chat</span>
-              <span>{isChatExpanded ? 'Open' : 'Closed'}</span>
+              <span>{isChatExpanded ? 'Close' : 'Open'}</span>
             </button>
             <span
               className={`navbar-sync-status${
