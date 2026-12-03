@@ -200,7 +200,7 @@ const ApiTester = () => {
                 className="api-tester-button"
                 disabled={busy}
                 onClick={() => runCheck("POST /api/v1/auth", async () => {
-                  const idToken = await currentUser.getIdToken();
+                  const idToken = await currentUser.getIdToken(true);
                   return authApi.verifyToken(idToken);
                 })}
               >

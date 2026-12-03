@@ -33,7 +33,7 @@ const Login = () => {
     try {
       const userCredential = await login(email, password);
       const user = userCredential.user;
-      const idToken = await user.getIdToken();
+      const idToken = await user.getIdToken(true);
 
       await authApi.verifyToken(idToken);
       toast.success('Welcome back! 🎉');
@@ -51,7 +51,7 @@ const Login = () => {
     try {
       const result = await loginWithGoogle();
       const user = result.user;
-      const idToken = await user.getIdToken();
+      const idToken = await user.getIdToken(true);
 
       await authApi.verifyToken(idToken);
       toast.success('Welcome back! 🎉');
