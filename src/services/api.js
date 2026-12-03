@@ -45,8 +45,50 @@ const getEndpoints = () => {
   };
 };
 
-const apiRequest = async (url, method = "GET", body = undefined, token = null) => {
-  const headers = { Accept: "application/json" };
+const decodeJwtPart = (part) => {
+  const normalized = part.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+  const bytes = Uint8Array.from(window.atob(padded), (character) =>
+    character.charCodeAt(0)
+  );
+  return JSON.parse(new TextDecoder().decode(bytes));
+};
+
+const getIdTokenMetadata = (idToken) => {
+  const parts = idToken.split(".");
+  const base = { segmentCount: parts.length, tokenLength: idToken.length };
+  if (parts.length !== 3) return base;
+
+  try {
+    const header = decodeJwtPart(parts[0]);
+    const payload = decodeJwtPart(parts[1]);
+    return {
+      ...base,
+      algorithm: header.alg ?? null,
+      keyId: header.kid ?? null,
+      audience: payload.aud ?? null,
+      issuer: payload.iss ?? null,
+      signatureSegmentLength: parts[2].length,
+    };
+  } catch {
+    return { ...base, metadataDecodeFailed: true };
+  }
+};
+
+const fingerprintIdToken = async (idToken) => {
+  if (!window.crypto?.subtle) return null;
+
+  const digest = await window.crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(idToken)
+  );
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+};
+
+const apiRequest = async (url, method = "GET", body = undefined, token = null, extraHeaders = {}) => {
+  const headers = { Accept: "application/json", ...extraHeaders };
   const options = { method, headers };
 
   if (body !== undefined) {
@@ -101,7 +143,25 @@ export const healthApi = {
 export const authApi = {
   verifyToken: async (idToken) => {
     const { api } = getEndpoints();
-    const result = await apiRequest(`${api}/auth`, "POST", { idToken });
+    const metadata = getIdTokenMetadata(idToken);
+    const fingerprint = await fingerprintIdToken(idToken).catch(() => null);
+
+    // Temporary diagnostics: metadata only; never log the token or fingerprint.
+    console.info("[auth-debug] Firebase ID token metadata", {
+      ...metadata,
+      fingerprintGenerated: Boolean(fingerprint),
+    });
+
+    const debugHeaders = fingerprint
+      ? { "X-Debug-Token-Fingerprint": fingerprint }
+      : {};
+    const result = await apiRequest(
+      `${api}/auth`,
+      "POST",
+      { idToken },
+      null,
+      debugHeaders
+    );
     return result.data;
   },
   getCurrentUser: async (token) => {
