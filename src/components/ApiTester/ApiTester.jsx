@@ -98,7 +98,7 @@ const ApiTester = () => {
 
   const runGetRoom = async () => {
     if (!roomId.trim()) {
-      setSaveMessage("Enter a room ID or room code to test this endpoint.");
+      setSaveMessage("Enter a room ID to test this endpoint.");
       return;
     }
     await runCheck("GET /api/v1/rooms/:roomId", () =>
@@ -286,11 +286,11 @@ const ApiTester = () => {
             </div>
 
             <div className="api-tester-field-group">
-              <label htmlFor="test-room-id">Room ID or code</label>
+              <label htmlFor="test-room-id">Room ID</label>
               <input
                 id="test-room-id"
                 type="text"
-                placeholder="Room document ID or code"
+                placeholder="Room document ID returned by the API"
                 value={roomId}
                 onChange={(event) => setRoomId(event.target.value)}
                 disabled={busy}
@@ -307,7 +307,7 @@ const ApiTester = () => {
                 </button>
               </div>
               <span>
-                <code>GET</code>, <code>POST …/leave</code>, <code>DELETE</code> ·
+                <code>GET</code>, <code>POST …/leave</code>, <code>DELETE</code> use the room ID ·
                 delete is a soft deactivation and only works for the room creator.
               </span>
             </div>
