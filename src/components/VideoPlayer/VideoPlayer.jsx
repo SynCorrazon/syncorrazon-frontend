@@ -38,6 +38,7 @@ const VideoPlayer = () => {
   const playerContainerRef = useRef(null);
 
   const [videoUrl, setVideoUrl] = useState('');
+  const [roomCode, setRoomCode] = useState('');
   const [videoTitle, setVideoTitle] = useState('Your video');
   const [videoAuthor, setVideoAuthor] = useState('');
   const [playback, setPlayback] = useState({ currentTime: 0, duration: 0 });
@@ -88,8 +89,13 @@ const VideoPlayer = () => {
       }
 
       try {
-        const data = await roomApi.getRoom(roomId, token);
-        setVideoUrl(data.data?.videoUrl || data.videoUrl || '');
+        const response = await roomApi.getRoom(roomId, token);
+        const room = response.data || response;
+        if (!room.id) {
+          throw new Error('The server returned an invalid room record.');
+        }
+        setRoomCode(room.roomCode || '');
+        setVideoUrl(room.videoUrl || '');
       } catch (error) {
         console.error('Error fetching room:', error);
         toast.error(error.message || 'Failed to load room info');
@@ -97,7 +103,7 @@ const VideoPlayer = () => {
     };
 
     fetchRoomInfo();
-  }, [roomId, toast, navigate]);
+  }, [roomId, currentUser, toast, navigate]);
 
   // Initialize YouTube player
   useEffect(() => {
@@ -255,7 +261,7 @@ const VideoPlayer = () => {
   return (
     <div className={`video-player-container theme-${theme}`}>
       <Navbar
-        roomCode={roomId}
+        roomCode={roomCode}
         onLeave={handleLeaveRoom}
         isConnected={isConnected}
         syncStatusMessage={isConnected ? syncStatusMessage : 'Waiting'}
