@@ -1,11 +1,19 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import './LogoPlaceholder.css';
 
 const LogoPlaceholder = () => {
+  const navigate = useNavigate();
+
   return (
-    <div className="logo-placeholder" aria-label="SynCorrazon">
-      <img src="/assets/synco-logo.png" alt="SynCorrazon" />
-    </div>
+    <button
+      type="button"
+      className="logo-placeholder"
+      onClick={() => navigate('/')}
+      aria-label="Go to SynCorrazon home"
+    >
+      <img src="/assets/synco-logo.png" alt="" />
+    </button>
   );
 };
 
