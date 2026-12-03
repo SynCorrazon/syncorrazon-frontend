@@ -11,6 +11,24 @@ import {
 } from "../../services/api";
 import "./ApiTester.css";
 
+const unwrapApiResponse = (response) => {
+  const payload = response?.data ?? response;
+
+  // The backend wraps successful responses as { success: true, data: ... }.
+  // Some API helpers return that envelope directly, while apiRequest returns
+  // it inside its own { status, data } transport object.
+  if (
+    payload &&
+    typeof payload === "object" &&
+    payload.success === true &&
+    Object.prototype.hasOwnProperty.call(payload, "data")
+  ) {
+    return payload.data;
+  }
+
+  return payload;
+};
+
 const ApiTester = () => {
   const { currentUser } = useAuth();
   const [apiUrl, setApiUrl] = useState(getConfiguredApiUrl());
@@ -41,7 +59,7 @@ const ApiTester = () => {
 
     try {
       const response = await operation();
-      const data = response?.data ?? response;
+      const data = unwrapApiResponse(response);
       setResults((previous) => [
         {
           id: `${Date.now()}-${label}`,
