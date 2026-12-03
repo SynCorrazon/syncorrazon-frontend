@@ -12,6 +12,7 @@ import "./RoomCreation.css";
 const RoomCreation = () => {
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [roomCode, setRoomCode] = useState("");
+  const [roomId, setRoomId] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const { currentUser } = useAuth();
@@ -41,14 +42,15 @@ const RoomCreation = () => {
         return;
       }
 
-      const data = await roomApi.createRoom(normalizedUrl, token);
-      const createdRoomCode = data.data?.roomCode || data.roomCode;
-      if (!createdRoomCode) {
-        throw new Error("The server did not return a room code.");
+      const response = await roomApi.createRoom(normalizedUrl, token);
+      const createdRoom = response.data || response;
+      if (!createdRoom.id || !createdRoom.roomCode) {
+        throw new Error("The server did not return the room ID and room code.");
       }
 
-      setRoomCode(createdRoomCode);
-      toast.success(`Room created! Code: ${createdRoomCode}`);
+      setRoomId(createdRoom.id);
+      setRoomCode(createdRoom.roomCode);
+      toast.success(`Room created! Code: ${createdRoom.roomCode}`);
     } catch (error) {
       console.error("Create room error:", error);
       toast.error(error.message || "Failed to create room. Please try again.");
@@ -78,8 +80,8 @@ const RoomCreation = () => {
   };
 
   const handleJoinRoom = () => {
-    if (!roomCode) return;
-    navigate(`/room/${roomCode}`);
+    if (!roomId) return;
+    navigate(`/watch/${roomId}`);
   };
 
   const videoLinkIsValid = Boolean(extractYouTubeVideoId(youtubeUrl.trim()));
