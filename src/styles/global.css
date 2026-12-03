@@ -96,6 +96,24 @@ button {
   transition: all 0.2s ease;
 }
 
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 3px;
+}
+
+.logo-placeholder {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+}
+
+.logo-placeholder:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 4px;
+}
+
 button:hover {
   transform: translateY(-1px);
   box-shadow: 0 4px 16px rgba(0, 210, 255, 0.15);
