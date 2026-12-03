@@ -19,6 +19,7 @@ import Signup from "./components/Auth/Signup";
 // Protected pages
 import RoomLobby from "./components/Room/RoomLobby";
 import RoomCreation from "./components/Room/RoomCreation";
+import RoomInvite from "./components/Room/RoomInvite";
 import VideoPlayer from "./components/VideoPlayer/VideoPlayer";
 import AdminAuth from "./components/Admin/AdminAuth";
 import AdminPanel from "./components/Admin/AdminPanel";
@@ -33,7 +34,7 @@ const GlobalThemeSelector = () => {
     pathname === "/lobby" ||
     pathname === "/create-room" ||
     pathname === "/api-test" ||
-    pathname.startsWith("/room/");
+    (pathname.startsWith("/room/") || pathname.startsWith("/watch/"));
 
   return hasNavbar || pathname === "/" ? null : <ThemeSelector />;
 };
@@ -101,7 +102,15 @@ function App() {
               }
             />
             <Route
-              path="/room/:roomId"
+              path="/room/:roomCode"
+              element={
+                <ProtectedRoute>
+                  <RoomInvite />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/watch/:roomId"
               element={
                 <ProtectedRoute>
                   <VideoPlayer />
