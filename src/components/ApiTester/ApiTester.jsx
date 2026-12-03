@@ -108,7 +108,7 @@ const ApiTester = () => {
 
   const runLeaveRoom = async () => {
     if (!roomId.trim()) {
-      setSaveMessage("Enter a room ID or room code to test this endpoint.");
+      setSaveMessage("Enter a room ID to test this endpoint.");
       return;
     }
     await runCheck("POST /api/v1/rooms/:roomId/leave", () =>
@@ -118,7 +118,7 @@ const ApiTester = () => {
 
   const runDeleteRoom = async () => {
     if (!roomId.trim()) {
-      setSaveMessage("Enter a room ID or room code to test this endpoint.");
+      setSaveMessage("Enter a room ID to test this endpoint.");
       return;
     }
     await runCheck("DELETE /api/v1/rooms/:roomId", () =>
