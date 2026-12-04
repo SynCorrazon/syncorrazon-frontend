@@ -13,9 +13,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import io from 'socket.io-client';
 import Peer from 'simple-peer';
 import { useToast } from '../components/common/ToastContainer';
-
-// Get the signaling server URL from environment variables
-const SIGNALING_SERVER_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+import { getBackendBaseUrl } from '../services/api';
 
 const useWebRTC = (roomId, user) => {
   const [isConnected, setIsConnected] = useState(false);
@@ -141,7 +139,7 @@ const useWebRTC = (roomId, user) => {
     try {
       const token = await user.getIdToken();
       if (socketRef.current) return;
-      const socket = io(SIGNALING_SERVER_URL, { auth: { token } });
+      const socket = io(getBackendBaseUrl(), { auth: { token } });
       socketRef.current = socket;
 
       // Handle room joined event
