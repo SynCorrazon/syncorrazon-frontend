@@ -36,6 +36,7 @@ const VideoPlayer = () => {
 
   const playerRef = useRef(null);
   const playerContainerRef = useRef(null);
+  const videoWrapperRef = useRef(null);
 
   const [videoUrl, setVideoUrl] = useState('');
   const [videoTitle, setVideoTitle] = useState('Your video');
@@ -47,6 +48,7 @@ const VideoPlayer = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [room, setRoom] = useState(null);
   const [leavingRoom, setLeavingRoom] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const {
     isConnected,
@@ -56,6 +58,7 @@ const VideoPlayer = () => {
     joinRoom,
     leaveRoom,
     isLeader,
+    participants,
   } = useWebRTC(roomId, currentUser);
 
   const {
@@ -195,6 +198,29 @@ const VideoPlayer = () => {
     }
   }, [videoUrl, isPlayerReady]);
 
+  useEffect(() => {
+    const updateFullscreenState = () => {
+      setIsFullscreen(document.fullscreenElement === videoWrapperRef.current);
+    };
+    document.addEventListener('fullscreenchange', updateFullscreenState);
+    return () => document.removeEventListener('fullscreenchange', updateFullscreenState);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (videoWrapperRef.current?.requestFullscreen) {
+        await videoWrapperRef.current.requestFullscreen();
+      } else {
+        toast.info('Fullscreen is not available in this browser.');
+      }
+    } catch (error) {
+      console.error('Fullscreen request failed:', error);
+      toast.error('Could not open fullscreen mode.');
+    }
+  };
+
   // Join room when player is ready
   useEffect(() => {
     if (isPlayerReady && currentUser && roomId) {
@@ -238,7 +264,7 @@ const VideoPlayer = () => {
   }, [isConnected, onCommand]);
 
   const handleLeaveRoom = async () => {
-    if (leavingRoom) return;
+    if (leavingRoom) return false;
     setLeavingRoom(true);
     try {
       const token = await getBackendToken(currentUser);
@@ -249,9 +275,11 @@ const VideoPlayer = () => {
       leaveRoom();
       stopHeartbeat();
       navigate('/lobby', { replace: true });
+      return true;
     } catch (error) {
       console.error('Leave room error:', error);
       toast.error(error.message || 'Could not leave the room. Please try again.');
+      return false;
     } finally {
       setLeavingRoom(false);
     }
@@ -288,8 +316,7 @@ const VideoPlayer = () => {
     toast.info('Syncing... 🔄');
   };
 
-  const displayName =
-    currentUser?.displayName || currentUser?.email?.split('@')[0] || 'You';
+  const onlineParticipants = participants;
   const progressPercent =
     playback.duration > 0
       ? Math.min(100, (playback.currentTime / playback.duration) * 100)
@@ -343,13 +370,21 @@ const VideoPlayer = () => {
               }
             />
           </div>
-          <div className="video-player-wrapper">
+          <div className="video-player-wrapper" ref={videoWrapperRef}>
             <div
               id="youtube-player"
               ref={playerContainerRef}
               className="youtube-player"
             />
             <div className="video-player-badge">YouTube</div>
+            <button
+              type="button"
+              className="video-fullscreen-button"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'View video fullscreen'}
+            >
+              {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+            </button>
           </div>
 
           <div className="video-meta">
@@ -365,30 +400,25 @@ const VideoPlayer = () => {
             </div>
           </div>
 
-          <div className="participant-row">
-            <div className="participant-avatar">
-              {displayName.charAt(0).toUpperCase()}
-            </div>
-            <div className="participant-identity">
-              <strong>{displayName}</strong>
-              <span>
-                <span className="participant-play">
-                  {isPlaying ? '▶' : 'Ⅱ'}
+          <div className="participant-row" aria-live="polite">
+            <strong className="participant-count">
+              In this room now · {onlineParticipants.length}
+            </strong>
+            {onlineParticipants.map((participant) => (
+              <div className="participant-chip" key={participant.userId}>
+                <span className="participant-avatar">
+                  {(participant.userName || 'P').charAt(0).toUpperCase()}
                 </span>
-                {formatTime(playback.currentTime)}
-              </span>
-            </div>
+                <span>{participant.userName}{participant.userId === currentUser?.uid ? ' (you)' : ''}</span>
+                {participant.userId === currentUser?.uid && (
+                  <span className="participant-play" aria-label={isPlaying ? 'Playing' : 'Paused'}>
+                    {isPlaying ? '▶' : 'Ⅱ'} {formatTime(playback.currentTime)}
+                  </span>
+                )}
+              </div>
+            ))}
             <span className="participant-drift">
-              {isConnected
-                ? `synced ${Math.abs(drift).toFixed(1)}s`
-                : 'not connected'}
-            </span>
-            <span
-              className={`participant-live${
-                isConnected ? '' : ' participant-live-waiting'
-              }`}
-            >
-              <i /> {isConnected ? 'together' : 'waiting'}
+              {isConnected ? `synced ${Math.abs(drift).toFixed(1)}s` : 'Sync waiting'}
             </span>
           </div>
 
@@ -432,3 +462,4 @@ const VideoPlayer = () => {
 };
 
 export default VideoPlayer;
+
