@@ -45,10 +45,9 @@ const Signup = () => {
     try {
       const userCredential = await signup(email, password);
       const user = userCredential.user;
-      const idToken = await user.getIdToken();
+      const idToken = await user.getIdToken(true);
 
-      const data = await authApi.verifyToken(idToken);
-      localStorage.setItem('authToken', data.token);
+      await authApi.verifyToken(idToken);
       toast.success('Account created! 🎉');
       navigate('/lobby');
     } catch (error) {
@@ -64,10 +63,9 @@ const Signup = () => {
     try {
       const result = await loginWithGoogle();
       const user = result.user;
-      const idToken = await user.getIdToken();
+      const idToken = await user.getIdToken(true);
 
-      const data = await authApi.verifyToken(idToken);
-      localStorage.setItem('authToken', data.token);
+      await authApi.verifyToken(idToken);
       toast.success('Welcome! 🎉');
       navigate('/lobby');
     } catch (error) {

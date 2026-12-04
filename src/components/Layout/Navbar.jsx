@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import LogoPlaceholder from '../common/LogoPlaceholder';
 import ThemeSelector from './ThemeSelector';
 import './Navbar.css';
@@ -13,6 +13,7 @@ const Navbar = ({
   onChatToggle,
 }) => {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const handleCopyInvite = () => {
     const inviteLink = `${window.location.origin}/room/${roomCode}`;
@@ -35,6 +36,22 @@ const Navbar = ({
       </div>
 
       <div className="navbar-right">
+        {!roomCode && pathname !== '/api-test' && (
+          <button
+            className="navbar-button navbar-api-btn"
+            onClick={() => navigate('/api-test')}
+          >
+            API test
+          </button>
+        )}
+        {!roomCode && pathname === '/api-test' && (
+          <button
+            className="navbar-button navbar-api-btn"
+            onClick={() => navigate('/lobby')}
+          >
+            Back to rooms
+          </button>
+        )}
         <ThemeSelector placement="navbar" />
         {roomCode && (
           <>

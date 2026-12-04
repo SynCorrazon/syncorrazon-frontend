@@ -107,6 +107,17 @@
     color-mix(in srgb, var(--theme-accent, #31d8f5) 42%, transparent);
 }
 
+.navbar-api-btn {
+  background: var(--theme-raised, rgba(17, 24, 39, 0.8));
+  color: var(--theme-text, #f8fafc);
+  border: 1px solid var(--theme-line, rgba(148, 163, 184, 0.2));
+}
+
+.navbar-api-btn:hover {
+  border-color: var(--theme-accent, #31d8f5);
+  color: var(--theme-accent, #5fd4ff);
+}
+
 .navbar-invite-btn:hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 20px var(--theme-shadow, rgba(34, 211, 238, 0.15));

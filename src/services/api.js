@@ -1,83 +1,239 @@
-// src/services/api.js
+const API_URL_STORAGE_KEY = "syncorrazon_api_url";
+const PRODUCTION_BACKEND_URL = "https://syncorrazon-backend.onrender.com";
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
-
-// Helper function for API calls
-const apiRequest = async (endpoint, method = 'GET', body = null, token = null) => {
-  const url = `${API_BASE_URL}${endpoint}`;
-  const headers = {
-    'Content-Type': 'application/json',
-  };
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+export const getConfiguredApiUrl = () => {
+  if (typeof window !== "undefined") {
+    const savedUrl = window.localStorage.getItem(API_URL_STORAGE_KEY);
+    if (savedUrl) return savedUrl;
   }
 
-  const options = {
-    method,
-    headers,
-  };
+  if (process.env.NODE_ENV === "production") return PRODUCTION_BACKEND_URL;
+  return process.env.REACT_APP_API_URL || "http://localhost:3000";
+};
 
-  if (body) {
+export const saveConfiguredApiUrl = (url) => {
+  const trimmedUrl = url.trim().replace(/\/+$/, "");
+  if (!trimmedUrl) {
+    throw new Error("Enter the backend URL first.");
+  }
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(trimmedUrl);
+  } catch {
+    throw new Error("Enter a complete URL, such as https://api.example.com.");
+  }
+
+  if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+    throw new Error("The backend URL must use HTTP or HTTPS.");
+  }
+
+  window.localStorage.setItem(API_URL_STORAGE_KEY, trimmedUrl);
+  return trimmedUrl;
+};
+
+const getEndpoints = () => {
+  const configuredUrl = getConfiguredApiUrl().trim().replace(/\/+$/, "");
+  const apiRoot = configuredUrl.replace(/\/api(?:\/v1)?$/i, "");
+  const requestRoot =
+    process.env.NODE_ENV === "production" && apiRoot === PRODUCTION_BACKEND_URL
+      ? "/backend"
+      : apiRoot;
+  return {
+    api: `${requestRoot}/api/v1`,
+    health: `${requestRoot}/health`,
+  };
+};
+
+const decodeJwtPart = (part) => {
+  const normalized = part.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+  const bytes = Uint8Array.from(window.atob(padded), (character) =>
+    character.charCodeAt(0)
+  );
+  return JSON.parse(new TextDecoder().decode(bytes));
+};
+
+const getIdTokenMetadata = (idToken) => {
+  const parts = idToken.split(".");
+  const base = { segmentCount: parts.length, tokenLength: idToken.length };
+  if (parts.length !== 3) return base;
+
+  try {
+    const header = decodeJwtPart(parts[0]);
+    const payload = decodeJwtPart(parts[1]);
+    return {
+      ...base,
+      algorithm: header.alg ?? null,
+      keyId: header.kid ?? null,
+      audience: payload.aud ?? null,
+      issuer: payload.iss ?? null,
+      signatureSegmentLength: parts[2].length,
+    };
+  } catch {
+    return { ...base, metadataDecodeFailed: true };
+  }
+};
+
+const fingerprintIdToken = async (idToken) => {
+  if (!window.crypto?.subtle) return null;
+
+  const digest = await window.crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(idToken)
+  );
+  return Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+};
+
+const apiRequest = async (url, method = "GET", body = undefined, token = null, extraHeaders = {}) => {
+  const headers = { Accept: "application/json", ...extraHeaders };
+  const options = { method, headers };
+
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
 
-  try {
-    const response = await fetch(url, options);
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || 'API request failed');
-    }
-
-    return data;
-  } catch (error) {
-    console.error(`API Error (${endpoint}):`, error);
-    throw error;
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
   }
+
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch (error) {
+    const networkError = new Error(
+      "Could not reach the backend. Check the URL, server status, and CORS settings."
+    );
+    networkError.cause = error;
+    throw networkError;
+  }
+
+  const responseText = await response.text();
+  let data = null;
+  if (responseText) {
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      data = { message: responseText };
+    }
+  }
+
+  if (!response.ok) {
+    const requestError = new Error(
+      data?.message || `Request failed with status ${response.status}.`
+    );
+    requestError.status = response.status;
+    requestError.payload = data;
+    throw requestError;
+  }
+
+  return { status: response.status, data };
 };
 
-// Auth endpoints
+export const healthApi = {
+  check: async () => {
+    const { health } = getEndpoints();
+    return apiRequest(health);
+  },
+};
+
 export const authApi = {
-  verifyToken: (idToken) => {
-    return apiRequest('/v1/auth', 'POST', { idToken });
+  verifyToken: async (idToken) => {
+    const { api } = getEndpoints();
+    const metadata = getIdTokenMetadata(idToken);
+    const fingerprint = await fingerprintIdToken(idToken).catch(() => null);
+
+    // Temporary diagnostics: metadata only; never log the token or fingerprint.
+    console.info("[auth-debug] Firebase ID token metadata", {
+      ...metadata,
+      fingerprintGenerated: Boolean(fingerprint),
+    });
+
+    const debugHeaders = fingerprint
+      ? { "X-Debug-Token-Fingerprint": fingerprint }
+      : {};
+    const result = await apiRequest(
+      `${api}/auth`,
+      "POST",
+      { idToken },
+      null,
+      debugHeaders
+    );
+    return result.data;
   },
-  getCurrentUser: (token) => {
-    return apiRequest('/v1/auth/me', 'GET', null, token);
+  getCurrentUser: async (token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/auth/me`, "GET", undefined, token);
+    return result.data;
   },
 };
 
+// The API expects the Firebase ID token in the Bearer header. Firebase refreshes
+// it as needed, so the browser should not keep a stale copy in localStorage.
 export const getBackendToken = async (currentUser) => {
-  const storedToken = localStorage.getItem('authToken');
-  if (storedToken) return storedToken;
   if (!currentUser) return null;
-
-  const idToken = await currentUser.getIdToken();
-  const data = await authApi.verifyToken(idToken);
-  localStorage.setItem('authToken', data.token);
-  return data.token;
+  return currentUser.getIdToken();
 };
 
-// Room endpoints
 export const roomApi = {
-  createRoom: (videoUrl, token) => {
-    return apiRequest('/v1/rooms', 'POST', { videoUrl }, token);
+  createRoom: async (videoUrl, token) => {
+    const { api } = getEndpoints();
+    const body = videoUrl ? { videoUrl } : {};
+    const result = await apiRequest(`${api}/rooms`, "POST", body, token);
+    return result.data;
   },
-  getRooms: (token) => {
-    return apiRequest('/v1/rooms', 'GET', null, token);
+  getRooms: async (token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/rooms`, "GET", undefined, token);
+    return result.data;
   },
-  getRoom: (roomId, token) => {
-    return apiRequest(`/v1/rooms/${roomId}`, 'GET', null, token);
+  getRoom: async (roomId, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(
+      `${api}/rooms/${encodeURIComponent(roomId)}`,
+      "GET",
+      undefined,
+      token
+    );
+    return result.data;
   },
-  joinRoom: (roomCode, token) => {
-    return apiRequest('/v1/rooms/join', 'POST', { roomCode }, token);
+  joinRoom: async (roomCode, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(
+      `${api}/rooms/join`,
+      "POST",
+      { roomCode },
+      token
+    );
+    return result.data;
   },
-  leaveRoom: (roomId, token) => {
-    return apiRequest(`/v1/rooms/${roomId}/leave`, 'POST', null, token);
+  leaveRoom: async (roomId, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(
+      `${api}/rooms/${encodeURIComponent(roomId)}/leave`,
+      "POST",
+      undefined,
+      token
+    );
+    return result.data;
+  },
+  deleteRoom: async (roomId, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(
+      `${api}/rooms/${encodeURIComponent(roomId)}`,
+      "DELETE",
+      undefined,
+      token
+    );
+    return result.data;
   },
 };
 
 export default {
+  health: healthApi,
   auth: authApi,
   room: roomApi,
 };
