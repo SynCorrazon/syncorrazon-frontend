@@ -45,6 +45,8 @@ const VideoPlayer = () => {
   const [isChatExpanded, setIsChatExpanded] = useState(false);
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [room, setRoom] = useState(null);
+  const [leavingRoom, setLeavingRoom] = useState(false);
 
   const {
     isConnected,
@@ -88,16 +90,21 @@ const VideoPlayer = () => {
       }
 
       try {
-        const data = await roomApi.getRoom(roomId, token);
-        setVideoUrl(data.data?.videoUrl || data.videoUrl || '');
+        // The room code in an invitation is the authorization to request
+        // membership. Joining is idempotent for existing participants.
+        const result = await roomApi.joinRoom(roomId, token);
+        const roomData = result.data || result;
+        setRoom(roomData);
+        setVideoUrl(roomData.videoUrl || '');
       } catch (error) {
         console.error('Error fetching room:', error);
         toast.error(error.message || 'Failed to load room info');
+        navigate('/lobby', { replace: true });
       }
     };
 
     fetchRoomInfo();
-  }, [roomId, toast, navigate]);
+  }, [roomId, currentUser, toast, navigate]);
 
   // Initialize YouTube player
   useEffect(() => {
@@ -230,10 +237,50 @@ const VideoPlayer = () => {
     return unsubscribe;
   }, [isConnected, onCommand]);
 
-  const handleLeaveRoom = () => {
-    leaveRoom();
-    stopHeartbeat();
-    navigate('/lobby');
+  const handleLeaveRoom = async () => {
+    if (leavingRoom) return;
+    setLeavingRoom(true);
+    try {
+      const token = await getBackendToken(currentUser);
+      if (!token) {
+        throw new Error('Your session has expired. Please sign in again.');
+      }
+      await roomApi.leaveRoom(roomId, token);
+      leaveRoom();
+      stopHeartbeat();
+      navigate('/lobby', { replace: true });
+    } catch (error) {
+      console.error('Leave room error:', error);
+      toast.error(error.message || 'Could not leave the room. Please try again.');
+    } finally {
+      setLeavingRoom(false);
+    }
+  };
+
+  const handleDeactivateRoom = async () => {
+    if (!room || room.creatorUid !== currentUser?.uid) return;
+    if (
+      !window.confirm('Deactivate this room? It will no longer accept joins.')
+    ) {
+      return;
+    }
+
+    setLeavingRoom(true);
+    try {
+      const token = await getBackendToken(currentUser);
+      if (!token) {
+        throw new Error('Your session has expired. Please sign in again.');
+      }
+      await roomApi.deactivateRoom(room.id || roomId, token);
+      leaveRoom();
+      stopHeartbeat();
+      navigate('/lobby', { replace: true });
+    } catch (error) {
+      console.error('Deactivate room error:', error);
+      toast.error(error.message || 'Could not deactivate the room. Please try again.');
+    } finally {
+      setLeavingRoom(false);
+    }
   };
 
   const handleResync = () => {
@@ -270,6 +317,12 @@ const VideoPlayer = () => {
       <Navbar
         roomCode={roomId}
         onLeave={handleLeaveRoom}
+        onDeactivate={
+          room?.creatorUid === currentUser?.uid
+            ? handleDeactivateRoom
+            : undefined
+        }
+        isLeaving={leavingRoom}
         isConnected={isConnected}
         syncStatusMessage={isConnected ? syncStatusMessage : 'Waiting'}
         isChatExpanded={isChatExpanded}

@@ -10,11 +10,12 @@
 */
 
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
 const ProtectedRoute = ({ children }) => {
   const { currentUser, loading } = useAuth();
+  const location = useLocation();
 
   // If auth is still loading, show nothing or a loader
   if (loading) {
@@ -23,7 +24,7 @@ const ProtectedRoute = ({ children }) => {
 
   // If user is not logged in, redirect to login
   if (!currentUser) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   // If user is logged in, show the page

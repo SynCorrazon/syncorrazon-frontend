@@ -1,7 +1,7 @@
 // src/components/Auth/Login.jsx
 
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../common/ToastContainer';
 import Loader from '../common/Loader';
@@ -15,12 +15,23 @@ const Login = () => {
   const { login, loginWithGoogle, currentUser } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const requestedPath = location.state?.from;
+  const postLoginPath =
+    requestedPath?.pathname?.startsWith('/') &&
+    !requestedPath.pathname.startsWith('//') &&
+    !requestedPath.pathname.includes('\\')
+      ? `${requestedPath.pathname}${requestedPath.search || ''}${
+          requestedPath.hash || ''
+        }`
+      : '/lobby';
 
   useEffect(() => {
     if (currentUser) {
-      navigate('/lobby');
+      navigate(postLoginPath, { replace: true });
     }
-  }, [currentUser, navigate]);
+  }, [currentUser, navigate, postLoginPath]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,7 +48,7 @@ const Login = () => {
 
       await authApi.verifyToken(idToken);
       toast.success('Welcome back! 🎉');
-      navigate('/lobby');
+      navigate(postLoginPath, { replace: true });
     } catch (error) {
       console.error('Login error:', error);
       toast.error(error.message || 'Failed to log in. Please check your credentials.');
@@ -55,7 +66,7 @@ const Login = () => {
 
       await authApi.verifyToken(idToken);
       toast.success('Welcome back! 🎉');
-      navigate('/lobby');
+      navigate(postLoginPath, { replace: true });
     } catch (error) {
       console.error('Google login error:', error);
       toast.error(error.message || 'Failed to sign in with Google.');

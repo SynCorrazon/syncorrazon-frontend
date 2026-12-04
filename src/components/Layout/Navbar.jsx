@@ -7,6 +7,8 @@ import './Navbar.css';
 const Navbar = ({
   roomCode,
   onLeave,
+  onDeactivate,
+  isLeaving = false,
   isConnected,
   syncStatusMessage,
   isChatExpanded,
@@ -83,12 +85,22 @@ const Navbar = ({
           </>
         )}
 
+        {roomCode && onDeactivate && (
+          <button
+            className="navbar-button navbar-leave-btn"
+            onClick={onDeactivate}
+            disabled={isLeaving}
+          >
+            {isLeaving ? 'Ending…' : 'Deactivate Room'}
+          </button>
+        )}
         {roomCode && onLeave && (
           <button
             className="navbar-button navbar-leave-btn"
             onClick={handleLeave}
+            disabled={isLeaving}
           >
-            Leave Room
+            {isLeaving ? 'Leaving…' : 'Leave Room'}
           </button>
         )}
       </div>
