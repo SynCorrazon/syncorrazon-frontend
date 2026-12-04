@@ -248,12 +248,25 @@ const VideoPlayer = () => {
       ? Math.min(100, (playback.currentTime / playback.duration) * 100)
       : 0;
 
-  if (isLoading) {
-    return <Loader />;
-  }
-
+  // Keep the page mounted while loading: the YouTube player needs #youtube-player
+  // in the DOM to become ready, so the loader is an overlay, not an early return.
   return (
     <div className={`video-player-container theme-${theme}`}>
+      {isLoading && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 1000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: '#0F0F1A',
+          }}
+        >
+          <Loader />
+        </div>
+      )}
       <Navbar
         roomCode={roomId}
         onLeave={handleLeaveRoom}
