@@ -1,5 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { useToast } from '../common/ToastContainer';
 import LogoPlaceholder from '../common/LogoPlaceholder';
 import ThemeSelector from './ThemeSelector';
 import './Navbar.css';
@@ -16,6 +18,8 @@ const Navbar = ({
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { logout } = useAuth();
+  const toast = useToast();
 
   const handleCopyInvite = () => {
     const inviteLink = `${window.location.origin}/room/${roomCode}`;
@@ -23,11 +27,26 @@ const Navbar = ({
     alert('Invite link copied to clipboard!');
   };
 
-  const handleLeave = () => {
+  const handleLeave = async () => {
     if (onLeave) {
-      onLeave();
+      const didLeave = await onLeave();
+      if (didLeave === false) return;
     } else {
       navigate('/lobby');
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      if (roomCode && onLeave) {
+        const didLeave = await onLeave();
+        if (didLeave === false) return;
+      }
+      await logout();
+      navigate('/login', { replace: true });
+    } catch (error) {
+      console.error('Sign-out failed:', error);
+      toast.error('Could not sign out. Please try again.');
     }
   };
 
@@ -38,23 +57,6 @@ const Navbar = ({
       </div>
 
       <div className="navbar-right">
-        {!roomCode && pathname !== '/api-test' && (
-          <button
-            className="navbar-button navbar-api-btn"
-            onClick={() => navigate('/api-test')}
-          >
-            API test
-          </button>
-        )}
-        {!roomCode && pathname === '/api-test' && (
-          <button
-            className="navbar-button navbar-api-btn"
-            onClick={() => navigate('/lobby')}
-          >
-            Back to rooms
-          </button>
-        )}
-        <ThemeSelector placement="navbar" />
         {roomCode && (
           <>
             <button
@@ -75,37 +77,49 @@ const Navbar = ({
               <i /> Sync{' '}
               <strong>{isConnected ? syncStatusMessage : 'Waiting'}</strong>
             </span>
-            <span className="navbar-room-code">Room: {roomCode}</span>
-            <button
-              className="navbar-button navbar-invite-btn"
-              onClick={handleCopyInvite}
-            >
-              Copy Link
-            </button>
           </>
         )}
-
-        {roomCode && onDeactivate && (
-          <button
-            className="navbar-button navbar-leave-btn"
-            onClick={onDeactivate}
-            disabled={isLeaving}
-          >
-            {isLeaving ? 'Ending…' : 'Deactivate Room'}
-          </button>
-        )}
-        {roomCode && onLeave && (
-          <button
-            className="navbar-button navbar-leave-btn"
-            onClick={handleLeave}
-            disabled={isLeaving}
-          >
-            {isLeaving ? 'Leaving…' : 'Leave Room'}
-          </button>
-        )}
+        <details className="navbar-menu">
+          <summary aria-label="Open room and account options">Menu</summary>
+          <div className="navbar-menu-items">
+            {!roomCode && pathname !== '/api-test' && (
+              <button className="navbar-button navbar-api-btn" onClick={() => navigate('/api-test')}>
+                API test
+              </button>
+            )}
+            {!roomCode && pathname === '/api-test' && (
+              <button className="navbar-button navbar-api-btn" onClick={() => navigate('/lobby')}>
+                Back to rooms
+              </button>
+            )}
+            <ThemeSelector placement="navbar" />
+            {roomCode && (
+              <>
+                <span className="navbar-room-code">Room: {roomCode}</span>
+                <button className="navbar-button navbar-invite-btn" onClick={handleCopyInvite}>
+                  Copy Link
+                </button>
+                {onDeactivate && (
+                  <button className="navbar-button navbar-leave-btn" onClick={onDeactivate} disabled={isLeaving}>
+                    {isLeaving ? 'Ending…' : 'Deactivate Room'}
+                  </button>
+                )}
+                {onLeave && (
+                  <button className="navbar-button navbar-leave-btn" onClick={handleLeave} disabled={isLeaving}>
+                    {isLeaving ? 'Leaving…' : 'Leave Room'}
+                  </button>
+                )}
+              </>
+            )}
+            <button className="navbar-button navbar-signout-btn" onClick={handleSignOut} disabled={isLeaving}>
+              Sign out
+            </button>
+          </div>
+        </details>
       </div>
     </nav>
   );
 };
 
 export default Navbar;
+
