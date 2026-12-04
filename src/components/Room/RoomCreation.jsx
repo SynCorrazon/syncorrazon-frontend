@@ -51,6 +51,14 @@ const RoomCreation = () => {
       toast.success(`Room created! Code: ${createdRoomCode}`);
     } catch (error) {
       console.error("Create room error:", error);
+      const activeRoom = error.payload?.activeRoom;
+      if (error.status === 409 && activeRoom) {
+        toast.info("Opening your active room.");
+        navigate(`/room/${activeRoom.roomCode || activeRoom.id}`, {
+          replace: true,
+        });
+        return;
+      }
       toast.error(error.message || "Failed to create room. Please try again.");
     } finally {
       setLoading(false);

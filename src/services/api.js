@@ -230,6 +230,7 @@ export const roomApi = {
     );
     return result.data;
   },
+  deactivateRoom: async (roomId, token) => roomApi.deleteRoom(roomId, token),
 };
 
 export default {
