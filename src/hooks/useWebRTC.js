@@ -20,12 +20,28 @@ const useWebRTC = (roomId, user) => {
   const [peerId, setPeerId] = useState(null);
   const [isLeader, setIsLeader] = useState(false);
   const [participants, setParticipants] = useState([]);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [isSocketConnected, setIsSocketConnected] = useState(false);
 
   const socketRef = useRef(null);
   const peerRef = useRef(null);
   const peerIdRef = useRef(null);
   const commandListenersRef = useRef([]);
   const toast = useToast();
+
+  const mergeChatMessages = useCallback((incoming = []) => {
+    setChatMessages((current) => {
+      const merged = new Map(current.map((message) => [message.id, message]));
+      incoming.forEach((message) => {
+        if (message?.id) merged.set(message.id, message);
+      });
+      return [...merged.values()].sort((a, b) => {
+        const aTime = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+        const bTime = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+        return aTime - bTime;
+      });
+    });
+  }, []);
 
   // Send a command through the data channel
   const sendCommand = useCallback(
@@ -190,16 +206,39 @@ const useWebRTC = (roomId, user) => {
         console.error('Socket room error:', error);
         toast.error(error.message || 'Connection error. Please try again.');
       });
+      socket.on('chat:history', (messages) => mergeChatMessages(messages));
+      socket.on('chat:message', (message) => mergeChatMessages([message]));
+      socket.on('chat:error', (error) => toast.error(error.message || 'Chat is temporarily unavailable.'));
       socket.on('connect_error', (error) => {
         console.error('Socket connection error:', error);
         toast.error(error.message || 'Could not connect to room presence.');
       });
-      socket.on('connect', () => socket.emit('join-room', { roomId }));
+      socket.on('connect', () => {
+        setIsSocketConnected(true);
+        socket.emit('join-room', { roomId });
+      });
+      socket.on('disconnect', () => setIsSocketConnected(false));
     } catch (error) {
       console.error('Could not start room connection:', error);
       toast.error('Could not verify your session for room presence.');
     }
-  }, [roomId, user, toast, initializeConnection]);
+  }, [roomId, user, toast, initializeConnection, mergeChatMessages]);
+
+  const sendChatMessage = useCallback(async (text) => {
+    const socket = socketRef.current;
+    if (!socket?.connected) throw new Error('Chat is not connected to the room.');
+    const messageText = typeof text === 'string' ? text.trim() : '';
+    if (!messageText || messageText.length > 500) throw new Error('Enter a message up to 500 characters.');
+
+    return new Promise((resolve, reject) => {
+      socket.timeout(10000).emit('chat:send', { text: messageText }, (timeoutError, response) => {
+        if (timeoutError) return reject(new Error('Message could not be sent. Please try again.'));
+        if (!response?.success) return reject(new Error(response?.error || 'Message could not be sent.'));
+        if (response.message) mergeChatMessages([response.message]);
+        resolve(response.message);
+      });
+    });
+  }, [mergeChatMessages]);
 
   // Leave the room
   const leaveRoom = useCallback(() => {
@@ -221,6 +260,8 @@ const useWebRTC = (roomId, user) => {
     peerIdRef.current = null;
     setIsLeader(false);
     setParticipants([]);
+    setChatMessages([]);
+    setIsSocketConnected(false);
   }, [roomId, user]);
 
   // Cleanup on unmount
@@ -247,6 +288,9 @@ const useWebRTC = (roomId, user) => {
     peerId,
     isLeader,
     participants,
+    chatMessages,
+    isSocketConnected,
+    sendChatMessage,
     sendCommand,
     onCommand,
     joinRoom,
@@ -255,4 +299,5 @@ const useWebRTC = (roomId, user) => {
 };
 
 export default useWebRTC;
+
 
