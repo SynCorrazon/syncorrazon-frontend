@@ -59,6 +59,9 @@ const VideoPlayer = () => {
     leaveRoom,
     isLeader,
     participants,
+    chatMessages,
+    isSocketConnected,
+    sendChatMessage,
   } = useWebRTC(roomId, currentUser);
 
   const {
@@ -223,10 +226,10 @@ const VideoPlayer = () => {
 
   // Join room when player is ready
   useEffect(() => {
-    if (isPlayerReady && currentUser && roomId) {
+    if (isPlayerReady && currentUser && roomId && room) {
       joinRoom();
     }
-  }, [isPlayerReady, currentUser, roomId, joinRoom]);
+  }, [isPlayerReady, currentUser, roomId, room, joinRoom]);
 
   // Start heartbeat when connected
   useEffect(() => {
@@ -439,8 +442,10 @@ const VideoPlayer = () => {
         {isChatExpanded && (
           <div className="video-player-right">
             <ChatOverlay
-              roomId={roomId}
               currentUser={currentUser}
+              messages={chatMessages}
+              onSendMessage={sendChatMessage}
+              isChatConnected={isSocketConnected}
               isPeerConnected={isConnected}
               isExpanded={isChatExpanded}
               setIsExpanded={setIsChatExpanded}
@@ -449,8 +454,10 @@ const VideoPlayer = () => {
         )}
         {!isChatExpanded && (
           <ChatOverlay
-            roomId={roomId}
             currentUser={currentUser}
+            messages={chatMessages}
+            onSendMessage={sendChatMessage}
+            isChatConnected={isSocketConnected}
             isPeerConnected={isConnected}
             isExpanded={isChatExpanded}
             setIsExpanded={setIsChatExpanded}
@@ -462,4 +469,5 @@ const VideoPlayer = () => {
 };
 
 export default VideoPlayer;
+
 
