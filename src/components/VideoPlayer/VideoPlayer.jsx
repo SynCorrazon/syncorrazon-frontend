@@ -418,7 +418,7 @@ const VideoPlayer = () => {
               </div>
             ))}
             <span className="participant-drift">
-              {isConnected ? `synced ${Math.abs(drift).toFixed(1)}s` : 'Sync waiting'}
+              {isConnected ? `Drift ${Math.abs(drift).toFixed(1)}s` : 'Sync waiting'}
             </span>
           </div>
 
