@@ -11,6 +11,12 @@ export const getConfiguredApiUrl = () => {
   return process.env.REACT_APP_API_URL || "http://localhost:3000";
 };
 
+export const getBackendBaseUrl = () =>
+  getConfiguredApiUrl()
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/\/api(?:\/v1)?$/i, "");
+
 export const saveConfiguredApiUrl = (url) => {
   const trimmedUrl = url.trim().replace(/\/+$/, "");
   if (!trimmedUrl) {
@@ -33,8 +39,7 @@ export const saveConfiguredApiUrl = (url) => {
 };
 
 const getEndpoints = () => {
-  const configuredUrl = getConfiguredApiUrl().trim().replace(/\/+$/, "");
-  const apiRoot = configuredUrl.replace(/\/api(?:\/v1)?$/i, "");
+  const apiRoot = getBackendBaseUrl();
   const requestRoot =
     process.env.NODE_ENV === "production" && apiRoot === PRODUCTION_BACKEND_URL
       ? "/backend"
@@ -238,3 +243,4 @@ export default {
   auth: authApi,
   room: roomApi,
 };
+

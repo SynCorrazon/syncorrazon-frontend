@@ -13,9 +13,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import io from 'socket.io-client';
 import Peer from 'simple-peer';
 import { useToast } from '../components/common/ToastContainer';
-
-// Get the signaling server URL from environment variables
-const SIGNALING_SERVER_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+import { getBackendBaseUrl } from '../services/api';
 
 const useWebRTC = (roomId, user) => {
   const [isConnected, setIsConnected] = useState(false);
@@ -25,6 +23,7 @@ const useWebRTC = (roomId, user) => {
 
   const socketRef = useRef(null);
   const peerRef = useRef(null);
+  const peerIdRef = useRef(null);
   const commandListenersRef = useRef([]);
   const toast = useToast();
 
@@ -81,12 +80,14 @@ const useWebRTC = (roomId, user) => {
   );
 
   // Initialize WebRTC connection
-  const initializeConnection = useCallback(() => {
+  const initializeConnection = useCallback((leader = isLeader) => {
     if (!socketRef.current) return;
+
+    if (peerRef.current) peerRef.current.destroy();
 
     // Create a new peer
     const peer = new Peer({
-      initiator: !isLeader,
+      initiator: !leader,
       trickle: false,
     });
 
@@ -128,64 +129,76 @@ const useWebRTC = (roomId, user) => {
     return peer;
   }, [roomId, user, isLeader, toast, handlePeerData]);
 
-  // Join a room
-  const joinRoom = useCallback(() => {
+  // Join a room after the server verifies both the Firebase identity and membership.
+  const joinRoom = useCallback(async () => {
     if (!roomId || !user) {
       toast.error('Cannot join room: missing room ID or user');
       return;
     }
 
-    // Connect to signaling server
-    const socket = io(SIGNALING_SERVER_URL);
-    socketRef.current = socket;
+    try {
+      const token = await user.getIdToken();
+      if (socketRef.current) return;
+      const socket = io(getBackendBaseUrl(), { auth: { token } });
+      socketRef.current = socket;
 
-    // Join the room
-    socket.emit('join-room', {
-      roomId,
-      userId: user.uid,
-      userName: user.displayName || user.email || 'Anonymous',
-    });
+      // Handle room joined event
+      socket.on('room-joined', (data) => {
+        setPeerId(data.peerId);
+        peerIdRef.current = data.peerId;
+        setIsLeader(data.isLeader);
+        setParticipants(data.participants || []);
 
-    // Handle room joined event
-    socket.on('room-joined', (data) => {
-      setPeerId(data.peerId);
-      setIsLeader(data.isLeader);
-      setParticipants(data.participants || []);
+        if (data.isLeader) {
+          toast.info('You are the leader. Share the room code with your partner.');
+        } else {
+          toast.info('You are the follower. Waiting for the leader to start...');
+        }
 
-      if (data.isLeader) {
-        toast.info('You are the leader. Share the room code with your partner.');
-      } else {
-        toast.info('You are the follower. Waiting for the leader to start...');
-      }
+        initializeConnection(data.isLeader);
+      });
 
-      // Initialize WebRTC connection
-      initializeConnection();
-    });
+      // Handle signal from other peers
+      socket.on('signal', (data) => {
+        if (peerRef.current && data.userId === peerIdRef.current) {
+          peerRef.current.signal(data.signal);
+        }
+      });
 
-    // Handle signal from other peer
-    socket.on('signal', (data) => {
-      if (peerRef.current) {
-        peerRef.current.signal(data.signal);
-      }
-    });
+      // Handle participant joined event
+      socket.on('participant-joined', (data) => {
+        if (!peerIdRef.current) {
+          peerIdRef.current = data.userId;
+          setPeerId(data.userId);
+        }
+        setParticipants((prev) =>
+          prev.some((person) => person.userId === data.userId)
+            ? prev
+            : [...prev, data]
+        );
+        toast.info(`${data.userName} joined the room!`);
+      });
 
-    // Handle participant joined event
-    socket.on('participant-joined', (data) => {
-      setParticipants((prev) => [...prev, data]);
-      toast.info(`${data.userName} joined the room!`);
-    });
+      // Handle participant left event
+      socket.on('participant-left', (data) => {
+        setParticipants((prev) => prev.filter((p) => p.userId !== data.userId));
+        toast.info(`${data.userName} left the room.`);
+      });
 
-    // Handle participant left event
-    socket.on('participant-left', (data) => {
-      setParticipants((prev) => prev.filter((p) => p.userId !== data.userId));
-      toast.info(`${data.userName} left the room.`);
-    });
-
-    // Handle errors
-    socket.on('error', (error) => {
-      console.error('Socket error:', error);
-      toast.error(error.message || 'Connection error. Please try again.');
-    });
+      // Handle errors
+      socket.on('room-error', (error) => {
+        console.error('Socket room error:', error);
+        toast.error(error.message || 'Connection error. Please try again.');
+      });
+      socket.on('connect_error', (error) => {
+        console.error('Socket connection error:', error);
+        toast.error(error.message || 'Could not connect to room presence.');
+      });
+      socket.on('connect', () => socket.emit('join-room', { roomId }));
+    } catch (error) {
+      console.error('Could not start room connection:', error);
+      toast.error('Could not verify your session for room presence.');
+    }
   }, [roomId, user, toast, initializeConnection]);
 
   // Leave the room
@@ -198,13 +211,14 @@ const useWebRTC = (roomId, user) => {
 
     // Disconnect socket
     if (socketRef.current) {
-      socketRef.current.emit('leave-room', { roomId, userId: user?.uid });
+      socketRef.current.emit('leave-room', { roomId });
       socketRef.current.disconnect();
       socketRef.current = null;
     }
 
     setIsConnected(false);
     setPeerId(null);
+    peerIdRef.current = null;
     setIsLeader(false);
     setParticipants([]);
   }, [roomId, user]);
@@ -241,3 +255,4 @@ const useWebRTC = (roomId, user) => {
 };
 
 export default useWebRTC;
+

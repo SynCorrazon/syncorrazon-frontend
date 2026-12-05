@@ -20,6 +20,10 @@
   flex-direction: column;
 }
 
+.video-player-container:fullscreen {
+  background: #000;
+}
+
 .video-player-container.theme-minimalist {
   --surface: #0d1428;
   --surface-raised: #111c32;
@@ -120,12 +124,45 @@
   flex: 0 0 auto;
   width: 100%;
   min-height: 320px;
-  aspect-ratio: 3 / 1;
+  aspect-ratio: 16 / 9;
   background: rgba(0, 0, 0, 0.4);
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 18px 45px var(--shadow);
+}
+
+.video-player-wrapper:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+
+.video-fullscreen-button {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  z-index: 2;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.72);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.video-fullscreen-button:hover,
+.video-fullscreen-button:focus-visible {
+  background: rgba(0, 0, 0, 0.92);
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
 }
 
 .youtube-player,
@@ -183,6 +220,32 @@
   background: var(--surface-soft);
   border-radius: 12px;
   padding: 14px 18px;
+}
+
+.participant-row {
+  flex-wrap: wrap;
+}
+
+.participant-count {
+  color: var(--text);
+  margin-right: 4px;
+}
+
+.participant-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 9px 5px 5px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--surface-raised);
+}
+
+.participant-chip .participant-avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
 }
 
 .video-meta {
@@ -363,6 +426,7 @@
   .video-player-wrapper {
     min-height: 0;
     aspect-ratio: 16 / 9;
+    max-height: 70dvh;
   }
 }
 
@@ -406,6 +470,14 @@
     padding: 12px;
   }
 
+  .participant-row {
+    align-items: flex-start;
+  }
+
+  .participant-count {
+    width: 100%;
+  }
+
   .participant-drift {
     margin-left: auto;
   }
@@ -436,3 +508,4 @@
     display: none;
   }
 }
+
