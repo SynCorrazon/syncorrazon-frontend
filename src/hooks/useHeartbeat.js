@@ -200,7 +200,23 @@ const useHeartbeat = ({
 
   // Manual resync – forces Follower to Leader's timestamp
   const manualResync = useCallback(() => {
-    if (!playerRef.current || !isLeader) return;
+    if (!playerRef.current) return;
+
+    if (!isLeader) {
+      // Follower: jump to the leader's latest heartbeat position.
+      const leaderTime = leaderTimestampRef.current;
+      if (leaderTime > 0) {
+        playerControls.seekTo(playerRef.current, leaderTime);
+        playerControls.play(playerRef.current);
+        setSyncStatusMessage('✅ Sync restored!');
+        setTimeout(() => {
+          const { status, message } = determineSyncStatus(0);
+          setSyncStatus(status);
+          setSyncStatusMessage(message);
+        }, 1500);
+      }
+      return;
+    }
 
     const leaderTime = playerControls.getCurrentTime(playerRef.current);
     sendCommand({ type: 'seek', timestamp: leaderTime });

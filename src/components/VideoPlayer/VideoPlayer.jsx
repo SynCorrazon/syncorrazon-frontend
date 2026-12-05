@@ -120,7 +120,13 @@ const VideoPlayer = () => {
 
   // Wait for the room's valid video ID before creating the YouTube player.
   useEffect(() => {
-    if (!videoUrl) return undefined;
+    if (!room) return undefined;
+    if (!videoUrl) {
+      // Rooms without a saved video must not leave the loading overlay up forever.
+      setIsLoading(false);
+      toast.info('This room has no video yet.');
+      return undefined;
+    }
     if (!videoId) {
       setIsLoading(false);
       toast.error('This room does not contain a valid YouTube video.');
@@ -192,7 +198,7 @@ const VideoPlayer = () => {
         playerRef.current = null;
       }
     };
-  }, [videoId, videoUrl, toast]);
+  }, [room, videoId, videoUrl, toast]);
 
   useEffect(() => {
     if (!isPlayerReady || !playerRef.current) return undefined;
@@ -239,12 +245,13 @@ const VideoPlayer = () => {
     }
   };
 
-  // Join room when player is ready
+  // Open the room socket (presence, chat, WebRTC signaling) as soon as the room
+  // is loaded; it must not depend on the YouTube player becoming ready.
   useEffect(() => {
-    if (isPlayerReady && currentUser && roomId && room) {
+    if (currentUser && roomId && room) {
       joinRoom();
     }
-  }, [isPlayerReady, currentUser, roomId, room, joinRoom]);
+  }, [currentUser, roomId, room, joinRoom]);
 
   // Start heartbeat when connected
   useEffect(() => {
