@@ -120,7 +120,12 @@ const VideoPlayer = () => {
 
   // Wait for the room's valid video ID before creating the YouTube player.
   useEffect(() => {
-    if (!videoId) return undefined;
+    if (!videoUrl) return undefined;
+    if (!videoId) {
+      setIsLoading(false);
+      toast.error('This room does not contain a valid YouTube video.');
+      return undefined;
+    }
 
     const initPlayer = async () => {
       try {
@@ -174,7 +179,7 @@ const VideoPlayer = () => {
         playerRef.current = player;
       } catch (error) {
         console.error('Error initializing YouTube player:', error);
-        toast.error('Failed to initialize YouTube player.');
+        toast.error(error.message || 'Failed to initialize YouTube player.');
         setIsLoading(false);
       }
     };
@@ -187,7 +192,7 @@ const VideoPlayer = () => {
         playerRef.current = null;
       }
     };
-  }, [videoId, toast]);
+  }, [videoId, videoUrl, toast]);
 
   useEffect(() => {
     if (!isPlayerReady || !playerRef.current) return undefined;
