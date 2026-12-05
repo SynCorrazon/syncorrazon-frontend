@@ -1,25 +1,14 @@
 # Product Backlog
 
-## P2 — Mobile viewing experience
+Items deferred while core synchronized playback and room messaging are completed.
 
-### Preserve the video aspect ratio in portrait fullscreen
+## P2 — Experience improvements
 
-When immersive playback is opened on a phone held vertically, keep the video at its native aspect ratio instead of stretching or cropping it to fill the portrait viewport. Scale it to the available width and center it with letterboxing where needed. In landscape orientation, use the available viewport while preserving the same aspect ratio.
+- [ ] **Mobile fullscreen video framing:** Preserve a landscape 16:9 viewing area in portrait orientation, letterboxing as needed instead of stretching the video to the full vertical screen.
+- [ ] **Mobile live-chat overlay:** Add an optional, unobtrusive floating chat mode over video, inspired by live-stream comment overlays. Keep controls readable and avoid covering key video content.
 
-**Acceptance criteria**
+## Future authentication work
 
-- Portrait fullscreen never stretches or crops the video to fill the full screen height.
-- The video remains centered and uses the largest size that fits without changing its aspect ratio.
-- Fullscreen playback remains usable in both portrait and landscape orientations.
-
-### Add a floating chat overlay for mobile rooms
-
-Show recent room messages as subtle, temporary overlays on top of the video, similar to comments during a live stream. Keep the overlay unobtrusive and provide access to the full chat for reading and replying.
-
-**Acceptance criteria**
-
-- Recent messages appear over the video with enough contrast to read while keeping most of the video visible.
-- Messages fade or expire after a short interval, with a user control to hide the overlay.
-- Users can still open the full chat and send messages.
-- Motion respects the device’s reduced-motion preference.
+- [ ] **Password reset:** Record password reset as future work; do not implement it in this pass. Implementation depends on selecting and configuring an email or identity provider.
+- [ ] **Additional social sign-in providers:** Consolidate the existing social-login requests into one scoped item. Select providers and define account-linking behavior before implementation.
 

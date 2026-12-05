@@ -49,8 +49,8 @@ let apiLoadingPromise = null;
 
 // Load the YouTube IFrame API
 export const loadYouTubeAPI = () => {
-  // If already loaded, resolve immediately
-  if (apiLoaded) {
+  if (apiLoaded || (window.YT && window.YT.Player)) {
+    apiLoaded = true;
     return Promise.resolve();
   }
 
@@ -59,33 +59,39 @@ export const loadYouTubeAPI = () => {
     return apiLoadingPromise;
   }
 
-  // Create a new promise to load the API
-  apiLoadingPromise = new Promise((resolve) => {
-    // Create script tag
+  apiLoadingPromise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
     script.src = YOUTUBE_API_URL;
     script.async = true;
+    let settled = false;
 
-    // When the API is ready, it calls window.onYouTubeIframeAPIReady
-    window.onYouTubeIframeAPIReady = () => {
+    const finish = (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      if (error) {
+        apiLoadingPromise = null;
+        script.remove();
+        reject(error);
+        return;
+      }
       apiLoaded = true;
       resolve();
     };
 
-    // Fallback: if the API doesn't load within 10 seconds, resolve anyway
+    const previousReadyCallback = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (window.YT && window.YT.Player) finish();
+      else finish(new Error("YouTube API loaded without a player constructor."));
+      previousReadyCallback?.();
+    };
+
+    script.onerror = () => finish(new Error("Could not download the YouTube player API."));
     const timeout = setTimeout(() => {
-      if (!apiLoaded) {
-        console.warn("YouTube API load timeout – continuing anyway");
-        apiLoaded = true;
-        resolve();
-      }
-    }, 10000);
+      finish(new Error("Timed out while loading the YouTube player API."));
+    }, 15000);
 
-    // Append the script to the head
     document.head.appendChild(script);
-
-    // If the script loads successfully, it will call the callback
-    // If it fails, the timeout will catch it
   });
 
   return apiLoadingPromise;
@@ -93,13 +99,25 @@ export const loadYouTubeAPI = () => {
 
 // Create a YouTube player instance
 export const createYouTubePlayer = (elementId, options = {}) => {
-  return new Promise((resolve) => {
-    // Ensure the API is loaded
+  return new Promise((resolve, reject) => {
+    let player;
+    let settled = false;
+    let readyTimeout;
+    const fail = (error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(readyTimeout);
+      try {
+        player?.destroy?.();
+      } catch (destroyError) {
+        console.warn("Could not clean up the failed YouTube player:", destroyError);
+      }
+      reject(error);
+    };
+
     loadYouTubeAPI().then(() => {
-      // Wait for the API to be fully ready
-      const checkReady = () => {
-        if (window.YT && window.YT.Player) {
-          const player = new window.YT.Player(elementId, {
+      try {
+        player = new window.YT.Player(elementId, {
             height: options.height || "100%",
             width: options.width || "100%",
             videoId: options.videoId || "",
@@ -115,6 +133,9 @@ export const createYouTubePlayer = (elementId, options = {}) => {
             },
             events: {
               onReady: (event) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(readyTimeout);
                 resolve(player);
                 if (options.onReady) options.onReady(event);
               },
@@ -124,16 +145,17 @@ export const createYouTubePlayer = (elementId, options = {}) => {
               onError: (error) => {
                 console.error("YouTube player error:", error);
                 if (options.onError) options.onError(error);
+                if (!settled) fail(new Error(`YouTube player failed before becoming ready (error ${error?.data ?? "unknown"}).`));
               },
             },
           });
-        } else {
-          // If YT is still not ready, retry after a short delay
-          setTimeout(checkReady, 100);
-        }
-      };
-      checkReady();
-    });
+        readyTimeout = setTimeout(() => {
+          fail(new Error("Timed out while initializing the YouTube player."));
+        }, 20000);
+      } catch (error) {
+        fail(error);
+      }
+    }).catch(fail);
   });
 };
 
@@ -250,3 +272,4 @@ export default {
   playerControls,
   PLAYER_STATES,
 };
+

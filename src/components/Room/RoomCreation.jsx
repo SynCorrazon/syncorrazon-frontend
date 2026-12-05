@@ -12,6 +12,7 @@ import "./RoomCreation.css";
 const RoomCreation = () => {
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [roomCode, setRoomCode] = useState("");
+  const [activeRoom, setActiveRoom] = useState(null);
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const { currentUser } = useAuth();
@@ -53,10 +54,8 @@ const RoomCreation = () => {
       console.error("Create room error:", error);
       const activeRoom = error.payload?.activeRoom;
       if (error.status === 409 && activeRoom) {
-        toast.info("Opening your active room.");
-        navigate(`/room/${activeRoom.roomCode || activeRoom.id}`, {
-          replace: true,
-        });
+        setActiveRoom(activeRoom);
+        toast.info("Deactivate your active room before creating one with a different video.");
         return;
       }
       toast.error(error.message || "Failed to create room. Please try again.");
@@ -122,6 +121,22 @@ const RoomCreation = () => {
                 onSubmit={handleCreateRoom}
                 aria-busy={loading}
               >
+                {activeRoom && (
+                  <div className="room-creation-active-room-notice" role="alert">
+                    <p>
+                      Your account already owns active room <strong>{activeRoom.roomCode || activeRoom.id}</strong>.
+                      A new video link will not replace it. Deactivate that room before creating
+                      a room for the new video.
+                    </p>
+                    <button
+                      className="room-creation-btn room-creation-btn-copy"
+                      type="button"
+                      onClick={() => navigate(`/room/${activeRoom.roomCode || activeRoom.id}`)}
+                    >
+                      Open active room
+                    </button>
+                  </div>
+                )}
                 <div className="room-creation-field-heading">
                   <label htmlFor="youtube-url">YouTube video link</label>
                   <span>Required</span>
@@ -179,7 +194,7 @@ const RoomCreation = () => {
                 <button
                   className="room-creation-btn room-creation-btn-create"
                   type="submit"
-                  disabled={loading || !videoLinkIsValid}
+                  disabled={loading || !videoLinkIsValid || Boolean(activeRoom)}
                 >
                   {loading ? (
                     <>
@@ -191,7 +206,8 @@ const RoomCreation = () => {
                     </>
                   ) : (
                     <>
-                      Create watch room <span aria-hidden="true">→</span>
+                      {activeRoom ? "Deactivate active room first" : "Create watch room"}
+                      {!activeRoom && <span aria-hidden="true">→</span>}
                     </>
                   )}
                 </button>
@@ -281,3 +297,4 @@ const RoomCreation = () => {
 };
 
 export default RoomCreation;
+
