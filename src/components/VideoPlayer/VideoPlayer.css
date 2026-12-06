@@ -133,6 +133,8 @@
 }
 
 .video-player-wrapper:fullscreen {
+  display: grid;
+  place-items: center;
   width: 100vw;
   height: 100vh;
   height: 100dvh;
@@ -141,6 +143,17 @@
   border: 0;
   border-radius: 0;
   background: #000;
+}
+
+/* Keep the YouTube viewport at 16:9 while the fullscreen wrapper fills the
+   screen. The unused space becomes black letterboxing instead of stretching
+   or cropping the video, in either device orientation. */
+.video-player-wrapper:fullscreen .youtube-player {
+  width: min(100vw, 177.7778dvh);
+  height: min(100dvh, 56.25vw);
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
 }
 
 .video-fullscreen-button {
