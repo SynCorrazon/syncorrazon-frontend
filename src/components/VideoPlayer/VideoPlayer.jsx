@@ -9,6 +9,7 @@ import useWebRTC from '../../hooks/useWebRTC';
 import useHeartbeat from '../../hooks/useHeartbeat';
 import Navbar from '../Layout/Navbar';
 import ChatOverlay from '../Chat/ChatOverlay';
+import LiveComments from './LiveComments';
 import SyncStatus from './SyncStatus';
 import ResyncButton from './ResyncButton';
 import Loader from '../common/Loader';
@@ -44,6 +45,7 @@ const VideoPlayer = () => {
   const [playback, setPlayback] = useState({ currentTime: 0, duration: 0 });
   const [isPlaying, setIsPlaying] = useState(false);
   const [isChatExpanded, setIsChatExpanded] = useState(false);
+  const [areLiveCommentsEnabled, setAreLiveCommentsEnabled] = useState(true);
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [room, setRoom] = useState(null);
@@ -410,6 +412,23 @@ const VideoPlayer = () => {
             >
               {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
             </button>
+            <button
+              type="button"
+              className={`live-comments-toggle${areLiveCommentsEnabled ? ' is-enabled' : ''}`}
+              onClick={() => setAreLiveCommentsEnabled((enabled) => !enabled)}
+              aria-pressed={areLiveCommentsEnabled}
+              aria-label={`${areLiveCommentsEnabled ? 'Turn off' : 'Turn on'} floating live comments`}
+              title={`${areLiveCommentsEnabled ? 'Hide' : 'Show'} live comments`}
+            >
+              <span aria-hidden="true">◉</span>
+              <span>Live comments {areLiveCommentsEnabled ? 'On' : 'Off'}</span>
+            </button>
+            <LiveComments
+              messages={chatMessages}
+              currentUser={currentUser}
+              enabled={areLiveCommentsEnabled}
+              isChatConnected={isSocketConnected}
+            />
             {isFullscreen && (
               <div className="fullscreen-chat-controls">
                 <ChatOverlay
