@@ -178,6 +178,88 @@
   outline-offset: 2px;
 }
 
+.live-comments-toggle {
+  position: absolute;
+  z-index: 5;
+  top: 16px;
+  left: 112px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 8px;
+  color: #e5e7eb;
+  background: rgba(0, 0, 0, 0.68);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.live-comments-toggle.is-enabled > span:first-child {
+  color: #4ade80;
+}
+
+.live-comments-toggle:hover,
+.live-comments-toggle:focus-visible {
+  background: rgba(0, 0, 0, 0.9);
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.live-comments-overlay {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.live-comment {
+  position: absolute;
+  top: calc(52% + (var(--comment-lane) * 10%));
+  left: 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: fit-content;
+  max-width: min(76%, 620px);
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(5, 10, 18, 0.78);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: live-comment-appear 6.5s ease-out both;
+}
+
+.live-comment-author {
+  flex: 0 0 auto;
+  color: #7dd3fc;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.live-comment-text {
+  min-width: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes live-comment-appear {
+  0% { opacity: 0; transform: translateY(14px); }
+  10%, 78% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
 .fullscreen-chat-controls {
   position: absolute;
   z-index: 4;
@@ -547,6 +629,24 @@
     right: 10px;
     bottom: 10px;
     width: min(340px, calc(100% - 20px));
+  }
+
+  .live-comments-toggle {
+    top: 60px;
+    left: 10px;
+    min-height: 32px;
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+
+  .live-comment {
+    left: 8px;
+    max-width: calc(100% - 16px);
+    padding: 7px 10px;
+  }
+
+  .live-comment-text {
+    font-size: 12px;
   }
 }
 
