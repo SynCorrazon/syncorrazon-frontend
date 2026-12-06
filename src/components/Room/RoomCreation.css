@@ -89,6 +89,33 @@
   width: 100%;
 }
 
+.room-creation-active-room-notice {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 14px;
+  border: 1px solid var(--theme-line);
+  border-left: 3px solid var(--theme-accent);
+  border-radius: 9px;
+  color: var(--theme-text);
+  background: var(--theme-raised);
+}
+
+.room-creation-active-room-notice p {
+  margin: 0;
+  color: var(--theme-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.room-creation-active-room-notice strong {
+  color: var(--theme-text);
+}
+
+.room-creation-active-room-notice .room-creation-btn {
+  justify-self: start;
+}
+
 .room-creation-field-heading {
   display: flex;
   align-items: center;
@@ -568,3 +595,4 @@
     transition-duration: 0.01ms !important;
   }
 }
+

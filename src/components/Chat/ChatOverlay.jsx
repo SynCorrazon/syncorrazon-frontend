@@ -3,8 +3,8 @@
 /*
   INSTRUCTIONS FOR ME (CHISOM):
   1. This is the chat overlay – it sits on top of the video player.
-  2. It uses Firebase Firestore for real-time messages.
-  3. It stores messages in: `/rooms/{roomId}/messages/{messageId}`
+  2. It receives persisted room messages from the authenticated backend socket.
+  3. The backend stores messages under the canonical room document ID.
   4. It shows: user avatar, username, message text, timestamp (on hover).
   5. It collapses into a small bubble icon when not in use.
   6. It's bottom-right corner, semi-transparent with blur effect.
@@ -12,32 +12,25 @@
 */
 
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  collection,
-  query,
-  orderBy,
-  onSnapshot,
-  addDoc,
-  serverTimestamp,
-} from 'firebase/firestore';
-import { firestore } from '../../services/firebase';
-import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../common/ToastContainer';
 import './ChatOverlay.css';
 
 const ChatOverlay = ({
-  roomId,
   currentUser,
+  messages = [],
+  onSendMessage,
+  isChatConnected,
   isPeerConnected,
   isExpanded,
   setIsExpanded,
 }) => {
-  const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
+  const [isSending, setIsSending] = useState(false);
   const [internalExpanded, setInternalExpanded] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const seenMessageIdsRef = useRef(new Set());
   const toast = useToast();
   const chatExpanded =
     typeof isExpanded === 'boolean' ? isExpanded : internalExpanded;
@@ -51,28 +44,13 @@ const ChatOverlay = ({
     }
   };
 
-  // Fetch messages from Firestore
   useEffect(() => {
-    if (!roomId) return;
-
-    const messagesRef = collection(firestore, 'rooms', roomId, 'messages');
-    const q = query(messagesRef, orderBy('timestamp', 'asc'));
-
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const newMessages = [];
-      snapshot.forEach((doc) => {
-        newMessages.push({ id: doc.id, ...doc.data() });
-      });
-      setMessages(newMessages);
-
-      // Update unread count (if not expanded)
-      if (!chatExpanded && newMessages.length > 0) {
-        setUnreadCount((prev) => prev + 1);
-      }
-    });
-
-    return () => unsubscribe();
-  }, [roomId, chatExpanded]);
+    const newMessages = messages.filter((message) => !seenMessageIdsRef.current.has(message.id));
+    if (!chatExpanded && seenMessageIdsRef.current.size > 0) {
+      setUnreadCount((count) => count + newMessages.filter((message) => message.userId !== currentUser?.uid).length);
+    }
+    messages.forEach((message) => seenMessageIdsRef.current.add(message.id));
+  }, [messages, chatExpanded, currentUser?.uid]);
 
   // Auto-scroll to bottom when messages update
   useEffect(() => {
@@ -90,20 +68,17 @@ const ChatOverlay = ({
 
   const sendMessage = async (e) => {
     e.preventDefault();
-    if (!input.trim() || !roomId || !currentUser) return;
+    if (!input.trim() || !onSendMessage || !isChatConnected || isSending) return;
 
     try {
-      const messagesRef = collection(firestore, 'rooms', roomId, 'messages');
-      await addDoc(messagesRef, {
-        text: input.trim(),
-        userId: currentUser.uid,
-        userName: currentUser.displayName || currentUser.email || 'Anonymous',
-        timestamp: serverTimestamp(),
-      });
+      setIsSending(true);
+      await onSendMessage(input.trim());
       setInput('');
     } catch (error) {
       console.error('Error sending message:', error);
-      toast.error('Failed to send message.');
+      toast.error(error.message || 'Failed to send message.');
+    } finally {
+      setIsSending(false);
     }
   };
 
@@ -155,9 +130,11 @@ const ChatOverlay = ({
             <div>
               <span className="chat-header-title">Watch Chat</span>
               <span className="chat-online">
-                {isPeerConnected
-                  ? 'You’re watching together'
-                  : 'Waiting for your friend'}
+                {!isChatConnected
+                  ? 'Connecting chat…'
+                  : isPeerConnected
+                    ? 'You’re watching together'
+                    : 'Chat is ready · Waiting for your friend'}
               </span>
             </div>
             <button
@@ -221,7 +198,7 @@ const ChatOverlay = ({
             <button
               type="submit"
               className="chat-send-btn"
-              disabled={!input.trim()}
+              disabled={!input.trim() || !isChatConnected || isSending}
             >
               Send <span aria-hidden="true">→</span>
             </button>
@@ -233,3 +210,4 @@ const ChatOverlay = ({
 };
 
 export default ChatOverlay;
+

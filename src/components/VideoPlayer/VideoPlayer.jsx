@@ -49,6 +49,7 @@ const VideoPlayer = () => {
   const [room, setRoom] = useState(null);
   const [leavingRoom, setLeavingRoom] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const videoId = extractYouTubeVideoId(videoUrl);
 
   const {
     isConnected,
@@ -59,7 +60,15 @@ const VideoPlayer = () => {
     leaveRoom,
     isLeader,
     participants,
+    chatMessages,
+    isSocketConnected,
+    sendChatMessage,
   } = useWebRTC(roomId, currentUser);
+
+  const syncStateRef = useRef({ isLeader, isConnected, sendCommand });
+  useEffect(() => {
+    syncStateRef.current = { isLeader, isConnected, sendCommand };
+  }, [isLeader, isConnected, sendCommand]);
 
   const {
     drift,
@@ -109,14 +118,27 @@ const VideoPlayer = () => {
     fetchRoomInfo();
   }, [roomId, currentUser, toast, navigate]);
 
-  // Initialize YouTube player
+  // Wait for the room's valid video ID before creating the YouTube player.
   useEffect(() => {
+    if (!room) return undefined;
+    if (!videoUrl) {
+      // Rooms without a saved video must not leave the loading overlay up forever.
+      setIsLoading(false);
+      toast.info('This room has no video yet.');
+      return undefined;
+    }
+    if (!videoId) {
+      setIsLoading(false);
+      toast.error('This room does not contain a valid YouTube video.');
+      return undefined;
+    }
+
     const initPlayer = async () => {
       try {
         const player = await createYouTubePlayer('youtube-player', {
           height: '100%',
           width: '100%',
-          videoId: '',
+          videoId,
           playerVars: {
             controls: 1,
             rel: 0,
@@ -132,27 +154,38 @@ const VideoPlayer = () => {
           },
           onStateChange: (event) => {
             setIsPlaying(event.data === 1);
-            if (event.data === 1 && isLeader && isConnected) {
-              sendCommand({
+            const syncState = syncStateRef.current;
+            if (event.data === 1 && syncState.isLeader && syncState.isConnected) {
+              syncState.sendCommand({
                 type: 'play',
                 timestamp: playerControls.getCurrentTime(player),
               });
-            } else if (event.data === 2 && isLeader && isConnected) {
-              sendCommand({
+            } else if (event.data === 2 && syncState.isLeader && syncState.isConnected) {
+              syncState.sendCommand({
                 type: 'pause',
                 timestamp: playerControls.getCurrentTime(player),
               });
             }
           },
-          onError: (error) => {
-            console.error('YouTube player error:', error);
-            toast.error('Failed to load YouTube player. Please refresh.');
+          onError: (event) => {
+            const errorCode = event?.data;
+            const errorMessages = {
+              2: 'The saved YouTube video ID is invalid.',
+              5: 'YouTube could not play this video in the embedded player.',
+              100: 'This YouTube video was removed or is unavailable.',
+              101: 'The video owner does not allow embedded playback.',
+              150: 'The video owner does not allow embedded playback.',
+              153: 'YouTube could not verify the page requesting this video.',
+            };
+            console.error('YouTube player error:', event);
+            setIsLoading(false);
+            toast.error(errorMessages[errorCode] || `YouTube player failed to load (error ${errorCode ?? 'unknown'}).`);
           },
         });
         playerRef.current = player;
       } catch (error) {
         console.error('Error initializing YouTube player:', error);
-        toast.error('Failed to initialize YouTube player.');
+        toast.error(error.message || 'Failed to initialize YouTube player.');
         setIsLoading(false);
       }
     };
@@ -162,9 +195,10 @@ const VideoPlayer = () => {
     return () => {
       if (playerRef.current) {
         playerControls.destroy(playerRef.current);
+        playerRef.current = null;
       }
     };
-  }, []);
+  }, [room, videoId, videoUrl, toast]);
 
   useEffect(() => {
     if (!isPlayerReady || !playerRef.current) return undefined;
@@ -187,16 +221,6 @@ const VideoPlayer = () => {
     const intervalId = window.setInterval(updatePlaybackDetails, 1000);
     return () => window.clearInterval(intervalId);
   }, [isPlayerReady]);
-
-  // Load video when URL changes
-  useEffect(() => {
-    if (isPlayerReady && playerRef.current && videoUrl) {
-      const videoId = extractYouTubeVideoId(videoUrl);
-      if (videoId) {
-        playerControls.loadVideoById(playerRef.current, videoId);
-      }
-    }
-  }, [videoUrl, isPlayerReady]);
 
   useEffect(() => {
     const updateFullscreenState = () => {
@@ -221,12 +245,13 @@ const VideoPlayer = () => {
     }
   };
 
-  // Join room when player is ready
+  // Open the room socket (presence, chat, WebRTC signaling) as soon as the room
+  // is loaded; it must not depend on the YouTube player becoming ready.
   useEffect(() => {
-    if (isPlayerReady && currentUser && roomId) {
+    if (currentUser && roomId && room) {
       joinRoom();
     }
-  }, [isPlayerReady, currentUser, roomId, joinRoom]);
+  }, [currentUser, roomId, room, joinRoom]);
 
   // Start heartbeat when connected
   useEffect(() => {
@@ -439,8 +464,10 @@ const VideoPlayer = () => {
         {isChatExpanded && (
           <div className="video-player-right">
             <ChatOverlay
-              roomId={roomId}
               currentUser={currentUser}
+              messages={chatMessages}
+              onSendMessage={sendChatMessage}
+              isChatConnected={isSocketConnected}
               isPeerConnected={isConnected}
               isExpanded={isChatExpanded}
               setIsExpanded={setIsChatExpanded}
@@ -449,8 +476,10 @@ const VideoPlayer = () => {
         )}
         {!isChatExpanded && (
           <ChatOverlay
-            roomId={roomId}
             currentUser={currentUser}
+            messages={chatMessages}
+            onSendMessage={sendChatMessage}
+            isChatConnected={isSocketConnected}
             isPeerConnected={isConnected}
             isExpanded={isChatExpanded}
             setIsExpanded={setIsChatExpanded}
@@ -462,4 +491,5 @@ const VideoPlayer = () => {
 };
 
 export default VideoPlayer;
+
 
