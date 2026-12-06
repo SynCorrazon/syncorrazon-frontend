@@ -3,13 +3,14 @@ import React, { useEffect, useRef, useState } from 'react';
 const COMMENT_DURATION_MS = 6500;
 const MAX_VISIBLE_COMMENTS = 5;
 
-const LiveComments = ({ messages = [], currentUser, enabled = true }) => {
+const LiveComments = ({ messages = [], currentUser, enabled = true, isChatConnected = false }) => {
   const [visibleComments, setVisibleComments] = useState([]);
   const seenMessageIdsRef = useRef(new Set());
   const hasInitializedRef = useRef(false);
   const timersRef = useRef(new Map());
 
   useEffect(() => {
+    if (!hasInitializedRef.current && !isChatConnected) return undefined;
     if (!hasInitializedRef.current) {
       messages.forEach((message) => seenMessageIdsRef.current.add(message.id));
       hasInitializedRef.current = true;
@@ -46,7 +47,7 @@ const LiveComments = ({ messages = [], currentUser, enabled = true }) => {
     });
 
     return undefined;
-  }, [messages, currentUser?.uid, enabled]);
+  }, [messages, currentUser?.uid, enabled, isChatConnected]);
 
   useEffect(() => () => {
     timersRef.current.forEach((timer) => window.clearTimeout(timer));
