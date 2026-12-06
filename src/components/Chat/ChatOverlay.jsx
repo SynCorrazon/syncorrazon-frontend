@@ -23,6 +23,7 @@ const ChatOverlay = ({
   isPeerConnected,
   isExpanded,
   setIsExpanded,
+  isFullscreen = false,
 }) => {
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -47,10 +48,17 @@ const ChatOverlay = ({
   useEffect(() => {
     const newMessages = messages.filter((message) => !seenMessageIdsRef.current.has(message.id));
     if (!chatExpanded && seenMessageIdsRef.current.size > 0) {
-      setUnreadCount((count) => count + newMessages.filter((message) => message.userId !== currentUser?.uid).length);
+      const incomingMessages = newMessages.filter((message) => message.userId !== currentUser?.uid);
+      setUnreadCount((count) => count + incomingMessages.length);
+      if (isFullscreen && incomingMessages.length > 0) {
+        const latestMessage = incomingMessages[incomingMessages.length - 1];
+        const sender = latestMessage.userName || 'Your friend';
+        const preview = String(latestMessage.text || '').trim();
+        toast.info(`${sender}: ${preview.slice(0, 90)}${preview.length > 90 ? '…' : ''}`);
+      }
     }
     messages.forEach((message) => seenMessageIdsRef.current.add(message.id));
-  }, [messages, chatExpanded, currentUser?.uid]);
+  }, [messages, chatExpanded, currentUser?.uid, isFullscreen]);
 
   // Auto-scroll to bottom when messages update
   useEffect(() => {
@@ -91,7 +99,7 @@ const ChatOverlay = ({
 
   return (
     <div
-      className={`chat-overlay ${
+      className={`chat-overlay ${isFullscreen ? 'chat-overlay-fullscreen' : ''} ${
         chatExpanded ? 'chat-overlay-expanded' : 'chat-overlay-collapsed'
       }`}
     >
