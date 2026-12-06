@@ -178,6 +178,44 @@
   outline-offset: 2px;
 }
 
+.fullscreen-chat-controls {
+  position: absolute;
+  z-index: 4;
+  top: 64px;
+  right: 16px;
+  bottom: 16px;
+  width: min(360px, calc(100% - 32px));
+  pointer-events: none;
+}
+
+.fullscreen-chat-controls .chat-overlay {
+  pointer-events: none;
+}
+
+.fullscreen-chat-controls .chat-overlay-expanded {
+  pointer-events: auto;
+}
+
+.fullscreen-chat-controls .chat-overlay-collapsed {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+.fullscreen-chat-controls .chat-bubble {
+  pointer-events: auto;
+}
+
+.fullscreen-chat-controls .chat-panel {
+  height: 100%;
+  max-height: 100%;
+  background: rgba(8, 15, 26, 0.88);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
 .youtube-player,
 .youtube-player iframe {
   display: block;
@@ -502,6 +540,13 @@
   .chat-overlay-collapsed .chat-bubble {
     width: 52px;
     height: 52px;
+  }
+
+  .fullscreen-chat-controls {
+    top: 60px;
+    right: 10px;
+    bottom: 10px;
+    width: min(340px, calc(100% - 20px));
   }
 }
 
