@@ -410,6 +410,20 @@ const VideoPlayer = () => {
             >
               {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
             </button>
+            {isFullscreen && (
+              <div className="fullscreen-chat-controls">
+                <ChatOverlay
+                  currentUser={currentUser}
+                  messages={chatMessages}
+                  onSendMessage={sendChatMessage}
+                  isChatConnected={isSocketConnected}
+                  isPeerConnected={isConnected}
+                  isExpanded={isChatExpanded}
+                  setIsExpanded={setIsChatExpanded}
+                  isFullscreen
+                />
+              </div>
+            )}
           </div>
 
           <div className="video-meta">
@@ -461,7 +475,7 @@ const VideoPlayer = () => {
           )}
         </div>
 
-        {isChatExpanded && (
+        {!isFullscreen && isChatExpanded && (
           <div className="video-player-right">
             <ChatOverlay
               currentUser={currentUser}
@@ -474,7 +488,7 @@ const VideoPlayer = () => {
             />
           </div>
         )}
-        {!isChatExpanded && (
+        {!isFullscreen && !isChatExpanded && (
           <ChatOverlay
             currentUser={currentUser}
             messages={chatMessages}
