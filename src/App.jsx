@@ -24,6 +24,7 @@ import AdminAuth from "./components/Admin/AdminAuth";
 import AdminPanel from "./components/Admin/AdminPanel";
 import ApiTester from "./components/ApiTester/ApiTester";
 import AgentBridge from "./components/AgentBridge/AgentBridge";
+import SupportReport from "./components/common/SupportReport";
 
 // 404
 import NotFound from "./components/common/NotFound";
@@ -34,6 +35,7 @@ const GlobalThemeSelector = () => {
     pathname === "/lobby" ||
     pathname === "/create-room" ||
     pathname === "/api-test" ||
+    pathname === "/report-issue" ||
     pathname.startsWith("/room/");
 
   return hasNavbar || pathname === "/" ? null : <ThemeSelector />;
@@ -80,6 +82,15 @@ function App() {
               element={
                 <ProtectedRoute>
                   <ApiTester />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/report-issue"
+              element={
+                <ProtectedRoute>
+                  <SupportReport />
                 </ProtectedRoute>
               }
             />
