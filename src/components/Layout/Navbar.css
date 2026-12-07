@@ -154,6 +154,17 @@
   border: 1px solid var(--theme-line, rgba(148, 163, 184, 0.2));
 }
 
+.navbar-support-btn {
+  color: var(--theme-accent, #5fd4ff);
+  background: color-mix(in srgb, var(--theme-accent, #31d8f5) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--theme-accent, #31d8f5) 35%, transparent);
+  text-align: left;
+}
+
+.navbar-support-btn:hover {
+  border-color: var(--theme-accent, #31d8f5);
+}
+
 .navbar-api-btn:hover {
   border-color: var(--theme-accent, #31d8f5);
   color: var(--theme-accent, #5fd4ff);
