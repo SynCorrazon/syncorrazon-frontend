@@ -89,7 +89,7 @@ const SupportReport = () => {
                 <button type="button" onClick={copyReference}>Copy reference</button>
               </div>
               <p className="support-report-retention">
-                Reports are retained for up to {receipt.retentionDays} days, then scheduled for deletion.
+                Reports have a {receipt.retentionDays}-day retention target. Automatic deletion depends on the support data-retention policy being enabled.
                 We do not promise a response time yet.
               </p>
               <div className="support-report-actions">
@@ -139,7 +139,7 @@ const SupportReport = () => {
                 </div>
 
                 <div className="support-report-policy">
-                  Reports are visible to the support team, linked to your signed-in account, and kept for up to 90 days.
+                  Reports are visible to the support team, linked to your signed-in account, and have a 90-day retention target.
                   Submitting a report does not guarantee an immediate response.
                 </div>
                 <button className="support-primary-button" type="submit" disabled={sending || description.trim().length < 20}>
