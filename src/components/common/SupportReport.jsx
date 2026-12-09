@@ -81,7 +81,7 @@ const SupportReport = () => {
               <p className="support-report-eyebrow">Report received</p>
               <h1 id="support-report-title">We have your report.</h1>
               <p className="support-report-copy">
-                Keep this reference if you need to follow up with the SynCorrazon support team.
+                Your report is linked to this account. You can check its progress from My reports.
               </p>
               <div className="support-reference">
                 <span>Support reference</span>
@@ -90,11 +90,13 @@ const SupportReport = () => {
               </div>
               <p className="support-report-retention">
                 Reports have a {receipt.retentionDays}-day retention target. Automatic deletion depends on the support data-retention policy being enabled.
-                We do not promise a response time yet.
               </p>
               <div className="support-report-actions">
                 <button type="button" className="support-primary-button" onClick={() => setReceipt(null)}>
                   Submit another report
+                </button>
+                <button type="button" className="support-secondary-button" onClick={() => navigate('/my-reports')}>
+                  View report status
                 </button>
                 <button type="button" className="support-secondary-button" onClick={() => navigate('/lobby')}>
                   Back to watch rooms
@@ -106,7 +108,7 @@ const SupportReport = () => {
               <p className="support-report-eyebrow">SynCorrazon support</p>
               <h1 id="support-report-title">Report an issue</h1>
               <p className="support-report-copy">
-                Tell us what went wrong. We will create a support reference you can keep for follow-up.
+                Tell us what went wrong. You can check your report's progress from your account.
               </p>
               <form className="support-report-form" onSubmit={handleSubmit}>
                 <label htmlFor="support-category">What is this about?</label>
