@@ -99,6 +99,11 @@ const Navbar = ({
             >
               Report an issue
             </button>
+            {!roomCode && pathname !== '/my-reports' && (
+              <button className="navbar-button navbar-support-btn" onClick={() => navigate('/my-reports')}>
+                My reports
+              </button>
+            )}
             {roomCode && (
               <>
                 <span className="navbar-room-code">Room: {roomCode}</span>
@@ -128,4 +133,3 @@ const Navbar = ({
 };
 
 export default Navbar;
-
