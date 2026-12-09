@@ -244,6 +244,36 @@ export const supportApi = {
     const result = await apiRequest(`${api}/support-reports`, "POST", report, token);
     return result.data?.data;
   },
+  getMyReports: async (token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/support-reports/mine`, "GET", undefined, token);
+    return result.data?.data || [];
+  },
+  getAdminReports: async (token, filters = {}) => {
+    const { api } = getEndpoints();
+    const query = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value) query.set(key, value);
+    });
+    const suffix = query.toString() ? `?${query.toString()}` : "";
+    const result = await apiRequest(`${api}/support-reports/admin${suffix}`, "GET", undefined, token);
+    return result.data?.data || [];
+  },
+  getAdminReport: async (reference, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/support-reports/admin/${encodeURIComponent(reference)}`, "GET", undefined, token);
+    return result.data?.data;
+  },
+  updateAdminReport: async (reference, updates, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/support-reports/admin/${encodeURIComponent(reference)}/status`, "PATCH", updates, token);
+    return result.data?.data;
+  },
+  addAdminNote: async (reference, note, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/support-reports/admin/${encodeURIComponent(reference)}/notes`, "POST", { note }, token);
+    return result.data?.data;
+  },
 };
 
 export default {
@@ -252,4 +282,3 @@ export default {
   room: roomApi,
   support: supportApi,
 };
-
