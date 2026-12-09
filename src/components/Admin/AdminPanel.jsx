@@ -12,6 +12,7 @@ import React, { useState } from 'react';
 import Announcements from './Announcements';
 import FeedbackManager from './FeedbackManager';
 import ReviewsManager from './ReviewsManager';
+import SupportReportsManager from './SupportReportsManager';
 import './Admin.css';
 
 const AdminPanel = () => {
@@ -21,7 +22,7 @@ const AdminPanel = () => {
     <div className="admin-panel">
       <header className="admin-header">
         <h1>⚙️ SynCorrazon Admin</h1>
-        <p className="admin-subtitle">Manage announcements, feedback, and reviews</p>
+        <p className="admin-subtitle">Manage announcements, feedback, reviews, and user support</p>
       </header>
 
       <div className="admin-tabs">
@@ -43,12 +44,19 @@ const AdminPanel = () => {
         >
           ⭐ Reviews
         </button>
+        <button
+          className={`admin-tab ${activeTab === 'support' ? 'active' : ''}`}
+          onClick={() => setActiveTab('support')}
+        >
+          Support reports
+        </button>
       </div>
 
       <div className="admin-content">
         {activeTab === 'announcements' && <Announcements />}
         {activeTab === 'feedback' && <FeedbackManager />}
         {activeTab === 'reviews' && <ReviewsManager />}
+        {activeTab === 'support' && <SupportReportsManager />}
       </div>
     </div>
   );
