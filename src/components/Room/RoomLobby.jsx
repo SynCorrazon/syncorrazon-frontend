@@ -17,7 +17,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../common/ToastContainer';
 import Navbar from '../Layout/Navbar';
 import Loader from '../common/Loader';
-import FeedbackForm from '../common/FeedbackForm';
 import { getBackendToken, roomApi } from '../../services/api';
 import './RoomLobby.css';
 
@@ -133,8 +132,6 @@ const RoomLobby = () => {
             💡 Watch together. Anywhere. Low data. Nigerian-first.
           </p>
         </div>
-        
-        <FeedbackForm />
       </div>
     </div>
   );

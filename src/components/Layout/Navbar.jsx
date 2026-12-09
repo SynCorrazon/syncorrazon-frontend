@@ -93,6 +93,12 @@ const Navbar = ({
               </button>
             )}
             <ThemeSelector placement="navbar" />
+            <button
+              className="navbar-button navbar-support-btn"
+              onClick={() => navigate('/report-issue', { state: { from: pathname } })}
+            >
+              Report an issue
+            </button>
             {roomCode && (
               <>
                 <span className="navbar-room-code">Room: {roomCode}</span>

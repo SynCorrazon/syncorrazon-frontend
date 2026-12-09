@@ -238,9 +238,18 @@ export const roomApi = {
   deactivateRoom: async (roomId, token) => roomApi.deleteRoom(roomId, token),
 };
 
+export const supportApi = {
+  createReport: async (report, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/support-reports`, "POST", report, token);
+    return result.data?.data;
+  },
+};
+
 export default {
   health: healthApi,
   auth: authApi,
   room: roomApi,
+  support: supportApi,
 };
 
