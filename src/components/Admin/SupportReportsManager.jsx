@@ -29,16 +29,18 @@ const SupportReportsManager = () => {
       const token = await getBackendToken(currentUser);
       const data = await supportApi.getAdminReports(token, filters);
       setReports(data);
-      if (selected) {
-        const updated = data.find((item) => item.reference === selected.reference);
-        if (updated) setSelected(updated);
-      }
+      // Merge list data into the open report without dropping detail-only fields (e.g. description, notes).
+      setSelected((current) => {
+        if (!current) return current;
+        const updated = data.find((item) => item.reference === current.reference);
+        return updated ? { ...current, ...updated } : current;
+      });
     } catch (error) {
       toast.error(error.message || 'Could not load support reports.');
     } finally {
       setLoading(false);
     }
-  }, [currentUser, filters, selected?.reference]);
+  }, [currentUser, filters]);
 
   useEffect(() => { loadReports(); }, [loadReports]);
 
