@@ -263,3 +263,49 @@ textarea:focus {
     transform: translateY(0);
   }
 }
+
+
+/* Additional appearance themes */
+:root[data-theme='crimson-circuit'] {
+  --theme-background: #050505;
+  --theme-surface: #090909;
+  --theme-raised: #0d0b0c;
+  --theme-text: #f7f2f3;
+  --theme-muted: #8e8587;
+  --theme-accent: #ff263f;
+  --theme-line: rgba(255, 38, 63, 0.18);
+  --theme-shadow: rgba(255, 38, 63, 0.14);
+}
+
+:root[data-theme='rosewave'] {
+  --theme-background: #150a14;
+  --theme-surface: rgba(28, 10, 27, 0.88);
+  --theme-raised: rgba(55, 16, 49, 0.76);
+  --theme-text: #fff5fb;
+  --theme-muted: #c49ab5;
+  --theme-accent: #ff5cb8;
+  --theme-line: rgba(255, 92, 184, 0.16);
+  --theme-shadow: rgba(255, 92, 184, 0.18);
+}
+
+:root[data-theme='verdant-pulse'] {
+  --theme-background: #06110d;
+  --theme-surface: #081711;
+  --theme-raised: #0b1d15;
+  --theme-text: #f0fff6;
+  --theme-muted: #8ba99a;
+  --theme-accent: #52f29a;
+  --theme-line: rgba(82, 242, 154, 0.14);
+  --theme-shadow: rgba(82, 242, 154, 0.12);
+}
+
+:root[data-theme='silver-noir'] {
+  --theme-background: #0a0a0a;
+  --theme-surface: #0f0f0f;
+  --theme-raised: #141414;
+  --theme-text: #e8e4dc;
+  --theme-muted: #8d8b87;
+  --theme-accent: #e8e4dc;
+  --theme-line: rgba(232, 228, 220, 0.13);
+  --theme-shadow: rgba(232, 228, 220, 0.06);
+}

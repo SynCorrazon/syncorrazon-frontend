@@ -6,7 +6,16 @@ import React, {
 } from 'react';
 
 const THEME_STORAGE_KEY = 'syncorrazon-theme';
-const THEMES = ['minimalist', 'glass', 'bold', 'warm'];
+const THEMES = [
+  'minimalist',
+  'glass',
+  'bold',
+  'warm',
+  'crimson-circuit',
+  'rosewave',
+  'verdant-pulse',
+  'silver-noir',
+];
 
 const ThemeContext = createContext(null);
 
