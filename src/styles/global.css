@@ -98,7 +98,7 @@ button {
 
 button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(0, 210, 255, 0.15);
+  box-shadow: 0 4px 16px var(--theme-shadow);
 }
 
 input,
@@ -262,4 +262,160 @@ textarea:focus {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+
+/* Figma Make additions: Crimson Circuit, Rosewave, Verdant Pulse, Silver Noir. */
+:root[data-theme='crimson-circuit'] {
+  --theme-background: #050505;
+  --theme-surface: #090909;
+  --theme-raised: #0d0b0c;
+  --theme-text: #f7f2f3;
+  --theme-muted: #8e8587;
+  --theme-accent: #ff263f;
+  --theme-line: rgba(255, 38, 63, 0.18);
+  --theme-shadow: rgba(255, 38, 63, 0.14);
+  --theme-radius: 0.375rem;
+}
+
+:root[data-theme='rosewave'] {
+  --theme-background: #150a14;
+  --theme-surface: rgba(28, 10, 27, 0.88);
+  --theme-raised: rgba(55, 16, 49, 0.76);
+  --theme-text: #fff5fb;
+  --theme-muted: #c49ab5;
+  --theme-accent: #ff5cb8;
+  --theme-line: rgba(255, 92, 184, 0.16);
+  --theme-shadow: rgba(255, 92, 184, 0.18);
+  --theme-radius: 1.35rem;
+}
+
+:root[data-theme='verdant-pulse'] {
+  --theme-background: #06110d;
+  --theme-surface: #081711;
+  --theme-raised: #0b1d15;
+  --theme-text: #f0fff6;
+  --theme-muted: #8ba99a;
+  --theme-accent: #52f29a;
+  --theme-line: rgba(82, 242, 154, 0.14);
+  --theme-shadow: rgba(82, 242, 154, 0.12);
+  --theme-radius: 0.875rem;
+}
+
+:root[data-theme='silver-noir'] {
+  --theme-background: #0a0a0a;
+  --theme-surface: #0f0f0f;
+  --theme-raised: #141414;
+  --theme-text: #e8e4dc;
+  --theme-muted: #8d8b87;
+  --theme-accent: #e8e4dc;
+  --theme-line: rgba(232, 228, 220, 0.13);
+  --theme-shadow: rgba(232, 228, 220, 0.06);
+  --theme-radius: 0.125rem;
+}
+
+/* Keep the existing component structure; only theme tokens and surface treatments change. */
+[data-theme='crimson-circuit'] .auth-card,
+[data-theme='crimson-circuit'] .room-card,
+[data-theme='crimson-circuit'] .room-creation-card,
+[data-theme='crimson-circuit'] .feedback-form,
+[data-theme='crimson-circuit'] .admin-section,
+[data-theme='crimson-circuit'] .admin-auth-card,
+[data-theme='crimson-circuit'] .approved-review {
+  border-radius: var(--theme-radius);
+  box-shadow: 8px 8px 0 rgba(255, 38, 63, 0.07), 0 18px 48px rgba(0, 0, 0, 0.72);
+}
+
+[data-theme='crimson-circuit'] .landing-btn-primary,
+[data-theme='crimson-circuit'] .auth-btn-primary,
+[data-theme='crimson-circuit'] .room-btn-create,
+[data-theme='crimson-circuit'] .admin-btn-primary,
+[data-theme='crimson-circuit'] .not-found-button {
+  box-shadow: 0 0 24px rgba(255, 38, 63, 0.24);
+}
+
+[data-theme='rosewave'] .auth-card,
+[data-theme='rosewave'] .room-card,
+[data-theme='rosewave'] .room-creation-card,
+[data-theme='rosewave'] .feedback-form,
+[data-theme='rosewave'] .admin-section,
+[data-theme='rosewave'] .admin-auth-card,
+[data-theme='rosewave'] .approved-review,
+[data-theme='rosewave'] .theme-selector--floating {
+  border-radius: var(--theme-radius);
+  background: linear-gradient(155deg, rgba(55, 16, 49, 0.88), rgba(21, 8, 22, 0.94));
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  box-shadow: 0 20px 60px rgba(35, 0, 26, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+[data-theme='rosewave'] .landing-btn-primary,
+[data-theme='rosewave'] .auth-btn-primary,
+[data-theme='rosewave'] .room-btn-create,
+[data-theme='rosewave'] .admin-btn-primary,
+[data-theme='rosewave'] .not-found-button {
+  background: linear-gradient(135deg, #ff5cb8, #ff8dcf);
+  box-shadow: 0 10px 28px rgba(255, 92, 184, 0.24);
+}
+
+[data-theme='verdant-pulse'] .auth-card,
+[data-theme='verdant-pulse'] .room-card,
+[data-theme='verdant-pulse'] .room-creation-card,
+[data-theme='verdant-pulse'] .feedback-form,
+[data-theme='verdant-pulse'] .admin-section,
+[data-theme='verdant-pulse'] .admin-auth-card,
+[data-theme='verdant-pulse'] .approved-review {
+  border-radius: var(--theme-radius);
+  box-shadow: 0 18px 55px rgba(0, 8, 4, 0.62), inset 0 1px 0 rgba(133, 255, 187, 0.05);
+}
+
+[data-theme='verdant-pulse'] .landing-btn-primary,
+[data-theme='verdant-pulse'] .auth-btn-primary,
+[data-theme='verdant-pulse'] .room-btn-create,
+[data-theme='verdant-pulse'] .admin-btn-primary,
+[data-theme='verdant-pulse'] .not-found-button {
+  box-shadow: 0 0 22px rgba(82, 242, 154, 0.16);
+}
+
+[data-theme='silver-noir'] .auth-card,
+[data-theme='silver-noir'] .room-card,
+[data-theme='silver-noir'] .room-creation-card,
+[data-theme='silver-noir'] .feedback-form,
+[data-theme='silver-noir'] .admin-section,
+[data-theme='silver-noir'] .admin-auth-card,
+[data-theme='silver-noir'] .approved-review {
+  border-radius: var(--theme-radius);
+  box-shadow: 12px 12px 0 rgba(232, 228, 220, 0.025), 0 24px 60px rgba(0, 0, 0, 0.78);
+}
+
+[data-theme='silver-noir'] .landing-btn-primary,
+[data-theme='silver-noir'] .auth-btn-primary,
+[data-theme='silver-noir'] .room-btn-create,
+[data-theme='silver-noir'] .admin-btn-primary,
+[data-theme='silver-noir'] .not-found-button {
+  box-shadow: none;
+}
+
+[data-theme='crimson-circuit'] .auth-card,
+[data-theme='crimson-circuit'] .room-card,
+[data-theme='crimson-circuit'] .room-creation-card,
+[data-theme='crimson-circuit'] .feedback-form,
+[data-theme='crimson-circuit'] .admin-section,
+[data-theme='crimson-circuit'] .admin-auth-card,
+[data-theme='crimson-circuit'] .approved-review,
+[data-theme='verdant-pulse'] .auth-card,
+[data-theme='verdant-pulse'] .room-card,
+[data-theme='verdant-pulse'] .room-creation-card,
+[data-theme='verdant-pulse'] .feedback-form,
+[data-theme='verdant-pulse'] .admin-section,
+[data-theme='verdant-pulse'] .admin-auth-card,
+[data-theme='verdant-pulse'] .approved-review,
+[data-theme='silver-noir'] .auth-card,
+[data-theme='silver-noir'] .room-card,
+[data-theme='silver-noir'] .room-creation-card,
+[data-theme='silver-noir'] .feedback-form,
+[data-theme='silver-noir'] .admin-section,
+[data-theme='silver-noir'] .admin-auth-card,
+[data-theme='silver-noir'] .approved-review {
+  border-color: var(--theme-line);
 }
