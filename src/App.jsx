@@ -15,6 +15,7 @@ import ThemeSelector from "./components/Layout/ThemeSelector";
 import LandingPage from "./components/Landing/LandingPage";
 import Login from "./components/Auth/Login";
 import Signup from "./components/Auth/Signup";
+import ForgotPassword from "./components/Auth/ForgotPassword";
 
 // Protected pages
 import RoomLobby from "./components/Room/RoomLobby";
@@ -77,6 +78,7 @@ function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
 
             <Route
               path="/api-test"
