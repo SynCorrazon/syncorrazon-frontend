@@ -1,14 +1,16 @@
-/* src/components/Room/Room.css */
+/* Room shell inherits the selected appearance theme. */
 
 .room-container {
   min-height: 100vh;
-  background-color: #1A1A2E;
+  min-height: 100dvh;
+  color: var(--theme-text);
+  background: var(--theme-background-gradient, var(--theme-background));
   display: flex;
   flex-direction: column;
 }
 
-/* Utility class if needed */
 .room-container .room-lobby-container,
 .room-container .room-creation-container {
   min-height: 100vh;
+  min-height: 100dvh;
 }
