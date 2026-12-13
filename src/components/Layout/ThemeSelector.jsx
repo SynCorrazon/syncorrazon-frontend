@@ -6,6 +6,10 @@ const THEME_OPTIONS = [
   { value: 'glass', label: 'Glassmorphism' },
   { value: 'bold', label: 'Bold Accents' },
   { value: 'warm', label: 'Warm & Cozy' },
+  { value: 'crimson-circuit', label: 'Crimson Circuit' },
+  { value: 'rosewave', label: 'Rosewave' },
+  { value: 'verdant-pulse', label: 'Verdant Pulse' },
+  { value: 'silver-noir', label: 'Silver Noir' },
 ];
 
 const ThemeSelector = ({ placement = 'floating' }) => {
