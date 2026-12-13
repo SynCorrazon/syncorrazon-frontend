@@ -311,3 +311,82 @@ textarea:focus {
   --theme-line: rgba(232, 228, 220, 0.13);
   --theme-shadow: rgba(232, 228, 220, 0.06);
 }
+
+
+/* Refined Figma theme treatments: Glassmorphism + Cobalt Signal */
+:root[data-theme='glass'] .landing-container,
+:root[data-theme='glass'] .landing-page,
+:root[data-theme='glass'] .auth-container,
+:root[data-theme='glass'] .room-lobby-container,
+:root[data-theme='glass'] .room-creation-container,
+:root[data-theme='glass'] .room-container,
+:root[data-theme='glass'] .admin-panel {
+  background: var(--theme-background-gradient);
+}
+
+:root[data-theme='glass'] .auth-card,
+:root[data-theme='glass'] .room-card,
+:root[data-theme='glass'] .room-creation-card,
+:root[data-theme='glass'] .feedback-form,
+:root[data-theme='glass'] .admin-section,
+:root[data-theme='glass'] .approved-review,
+:root[data-theme='glass'] .theme-selector--floating {
+  background: linear-gradient(145deg, rgba(255,255,255,0.22) 0%, rgba(177,221,255,0.08) 24%, rgba(155,113,234,0.1) 66%, rgba(7,18,47,0.18) 100%);
+  border: 1px solid rgba(235,248,255,0.38);
+  border-radius: 1.25rem;
+  backdrop-filter: blur(38px) saturate(210%) brightness(1.08);
+  -webkit-backdrop-filter: blur(38px) saturate(210%) brightness(1.08);
+  box-shadow: 0 28px 75px rgba(5,7,28,0.46), inset 0 1px 0 rgba(255,255,255,0.34), inset 1px 0 0 rgba(255,255,255,0.12);
+}
+
+:root[data-theme='glass'] .room-btn-create,
+:root[data-theme='glass'] .auth-btn-primary,
+:root[data-theme='glass'] .admin-btn-primary,
+:root[data-theme='glass'] .landing-btn-primary {
+  background: linear-gradient(135deg, rgba(231,252,255,0.28), rgba(183,142,255,0.18));
+  border: 1px solid rgba(225,249,255,0.54);
+  color: #d9faff;
+  backdrop-filter: blur(22px) saturate(200%);
+  box-shadow: 0 12px 32px rgba(7,9,35,0.32), inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+:root[data-theme='bold'] .landing-container,
+:root[data-theme='bold'] .landing-page,
+:root[data-theme='bold'] .auth-container,
+:root[data-theme='bold'] .room-lobby-container,
+:root[data-theme='bold'] .room-creation-container,
+:root[data-theme='bold'] .room-container,
+:root[data-theme='bold'] .admin-panel {
+  background: var(--theme-background-gradient);
+}
+
+:root[data-theme='bold'] .landing-btn-primary,
+:root[data-theme='bold'] .auth-btn-primary,
+:root[data-theme='bold'] .room-btn-create,
+:root[data-theme='bold'] .admin-btn-primary,
+:root[data-theme='bold'] .not-found-button {
+  border: 2px solid #ffe24a;
+  border-radius: 0.25rem;
+  box-shadow: 6px 6px 0 #f05a3c;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:root[data-theme='bold'] .auth-card,
+:root[data-theme='bold'] .room-card,
+:root[data-theme='bold'] .room-creation-card,
+:root[data-theme='bold'] .admin-section,
+:root[data-theme='bold'] .feedback-form {
+  border: 2px solid #ffe24a;
+  border-radius: 0.25rem;
+  box-shadow: 9px 9px 0 #f05a3c, 0 24px 55px rgba(0,5,20,0.62);
+}
+
+:root[data-theme='bold'] .room-btn-create:hover,
+:root[data-theme='bold'] .auth-btn-primary:hover,
+:root[data-theme='bold'] .admin-btn-primary:hover,
+:root[data-theme='bold'] .landing-btn-primary:hover {
+  box-shadow: 6px 6px 0 #f05a3c;
+  transform: translate(-1px, -1px);
+}
