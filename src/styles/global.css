@@ -13,25 +13,27 @@
 }
 
 :root[data-theme='glass'] {
-  --theme-background: #0c0b18;
-  --theme-surface: rgba(27, 27, 47, 0.78);
-  --theme-raised: rgba(37, 35, 60, 0.82);
-  --theme-text: #f3f1ff;
-  --theme-muted: #b6b2cf;
-  --theme-accent: #56d4f2;
-  --theme-line: rgba(190, 184, 255, 0.2);
-  --theme-shadow: rgba(3, 5, 20, 0.34);
+  --theme-background: #0a1029;
+  --theme-background-gradient: radial-gradient(circle at 18% 5%, rgba(48,174,255,0.2), transparent 34%), radial-gradient(circle at 88% 92%, rgba(184,77,255,0.19), transparent 38%), linear-gradient(145deg, #0A1029 0%, #171139 46%, #071D35 100%);
+  --theme-surface: rgba(255, 255, 255, 0.14);
+  --theme-raised: rgba(244, 249, 255, 0.13);
+  --theme-text: #f3f7ff;
+  --theme-muted: #c4c8e5;
+  --theme-accent: #ddfbff;
+  --theme-line: rgba(226, 242, 255, 0.32);
+  --theme-shadow: rgba(4, 6, 25, 0.46);
 }
 
 :root[data-theme='bold'] {
-  --theme-background: #080b12;
-  --theme-surface: #0d1420;
-  --theme-raised: #121b29;
-  --theme-text: #f4fbff;
-  --theme-muted: #9db8c8;
-  --theme-accent: #00d9ff;
-  --theme-line: rgba(0, 217, 255, 0.24);
-  --theme-shadow: rgba(0, 217, 255, 0.12);
+  --theme-background: #071c3d;
+  --theme-background-gradient: linear-gradient(145deg, #071c3d 0%, #0a2b65 56%, #031128 100%);
+  --theme-surface: #0b2a60;
+  --theme-raised: #071c3d;
+  --theme-text: #f4f8ff;
+  --theme-muted: #92aad0;
+  --theme-accent: #ffe24a;
+  --theme-line: rgba(112, 158, 229, 0.28);
+  --theme-shadow: rgba(240, 90, 60, 0.22);
 }
 
 :root[data-theme='warm'] {
@@ -54,7 +56,7 @@
 html,
 body {
   height: 100%;
-  background-color: var(--theme-background);
+  background: var(--theme-background-gradient, var(--theme-background));
   color: var(--theme-text);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     sans-serif;
