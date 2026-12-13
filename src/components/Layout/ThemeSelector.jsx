@@ -4,7 +4,7 @@ import { useTheme } from '../../contexts/ThemeContext';
 const THEME_OPTIONS = [
   { value: 'minimalist', label: 'Minimalist' },
   { value: 'glass', label: 'Glassmorphism' },
-  { value: 'bold', label: 'Bold Accents' },
+  { value: 'bold', label: 'Cobalt Signal' },
   { value: 'warm', label: 'Warm & Cozy' },
   { value: 'crimson-circuit', label: 'Crimson Circuit' },
   { value: 'rosewave', label: 'Rosewave' },
