@@ -146,6 +146,15 @@ export const healthApi = {
 };
 
 export const authApi = {
+  requestPasswordReset: async (email) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(
+      `${api}/auth/password-reset/request`,
+      "POST",
+      { email: email.trim().toLowerCase() }
+    );
+    return result.data;
+  },
   verifyToken: async (idToken) => {
     const { api } = getEndpoints();
     const metadata = getIdTokenMetadata(idToken);
