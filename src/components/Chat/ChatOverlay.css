@@ -13,13 +13,13 @@
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  background: rgba(22, 33, 62, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
   color: var(--cyan);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 24px var(--shadow);
   cursor: pointer;
 }
 
@@ -53,7 +53,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 18px 40px var(--shadow);
 }
 
 .chat-header {
@@ -128,8 +128,8 @@
 }
 
 .chat-message-own .chat-message-content {
-  background: rgba(49, 216, 245, 0.12);
-  border-color: rgba(49, 216, 245, 0.26);
+  background: color-mix(in srgb, var(--cyan) 14%, var(--surface));
+  border-color: color-mix(in srgb, var(--cyan) 35%, var(--line));
 }
 
 .chat-message-header {
