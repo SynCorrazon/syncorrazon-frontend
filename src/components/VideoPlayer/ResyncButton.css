@@ -7,9 +7,9 @@
   gap: 8px;
   padding: 10px 20px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background-color: rgba(255, 255, 255, 0.05);
-  color: #FFFFFF;
+  border: 1px solid var(--theme-line);
+  background-color: var(--theme-raised);
+  color: var(--theme-text);
   font-family: 'Inter', sans-serif;
   font-size: 14px;
   font-weight: 500;
@@ -20,7 +20,7 @@
 
 .resync-button:hover:not(:disabled) {
   background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(0, 210, 255, 0.3);
+  border-color: var(--theme-accent);
   transform: translateY(-1px);
 }
 
