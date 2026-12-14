@@ -61,14 +61,6 @@
   gap: clamp(12px, 2vw, 24px);
 }
 
-.landing-nav .theme-selector {
-  font-size: 10px;
-}
-
-.landing-nav .theme-selector select {
-  min-width: 128px;
-}
-
 .landing-signin,
 .landing-nav-cta {
   color: var(--theme-text);
@@ -821,17 +813,6 @@
     gap: 11px;
   }
 
-  .landing-nav .theme-selector > span,
-  .landing-signin {
-    display: none;
-  }
-
-  .landing-nav .theme-selector select {
-    min-width: 112px;
-    padding: 8px 22px 8px 8px;
-    font-size: 11px;
-  }
-
   .landing-nav-cta {
     padding: 9px 10px;
     font-size: 11px;
@@ -960,10 +941,6 @@
 
   .landing-nav-actions {
     gap: 8px;
-  }
-
-  .landing-nav .theme-selector select {
-    min-width: 102px;
   }
 
   .landing-nav-cta {
