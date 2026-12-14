@@ -71,11 +71,6 @@ const Navbar = ({
                     {isLeaving ? 'Leaving…' : 'Leave Room'}
                   </button>
                 )}
-                {onDeactivate && (
-                  <button className="navbar-button navbar-leave-btn" onClick={onDeactivate} disabled={isLeaving}>
-                    {isLeaving ? 'Ending…' : 'Deactivate Room'}
-                  </button>
-                )}
               </>
             )}
             {!roomCode && pathname !== '/api-test' && (
@@ -102,6 +97,11 @@ const Navbar = ({
             {pathname !== '/settings' && (
               <button className="navbar-button navbar-support-btn" onClick={() => navigate('/settings')}>
                 Settings
+              </button>
+            )}
+            {roomCode && onDeactivate && (
+              <button className="navbar-button navbar-leave-btn" onClick={onDeactivate} disabled={isLeaving}>
+                {isLeaving ? 'Ending…' : 'Deactivate Room'}
               </button>
             )}
           </div>
