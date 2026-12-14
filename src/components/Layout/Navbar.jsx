@@ -40,39 +40,39 @@ const Navbar = ({
 
       <div className="navbar-right">
         {roomCode && (
-          <>
-            <button
-              type="button"
-              className="navbar-icon-btn navbar-chat-btn"
-              onClick={onChatToggle}
-              aria-pressed={isChatExpanded}
-              aria-label={`${isChatExpanded ? 'Close' : 'Open'} room chat`}
-              title={`${isChatExpanded ? 'Close' : 'Open'} chat`}
-            >
-              {isChatExpanded ? (
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 8.5 12 15l9-6.5" />
-                  <path d="M3 8.5V19h18V8.5" />
-                  <path d="m3 8.5 2-3h14l2 3" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <path d="m4 7 8 6 8-6" />
-                </svg>
-              )}
-            </button>
-            <button
-              type="button"
-              className="navbar-icon-btn navbar-mode-toggle"
-              onClick={toggleMode}
-              aria-label={`Switch to ${nextMode} mode`}
-              title={`Switch to ${nextMode} mode`}
-            >
-              <span aria-hidden="true">{mode === 'dark' ? '☀' : '☾'}</span>
-            </button>
-          </>
+          <button
+            type="button"
+            className="navbar-icon-btn navbar-chat-btn"
+            onClick={onChatToggle}
+            aria-pressed={isChatExpanded}
+            aria-label={`${isChatExpanded ? 'Close' : 'Open'} room chat`}
+            title={`${isChatExpanded ? 'Close' : 'Open'} chat`}
+          >
+            {isChatExpanded ? (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 8.5 12 15l9-6.5" />
+                <path d="M3 8.5V19h18V8.5" />
+                <path d="m3 8.5 2-3h14l2 3" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <path d="m4 7 8 6 8-6" />
+              </svg>
+            )}
+          </button>
         )}
+
+        <button
+          type="button"
+          className="navbar-icon-btn navbar-mode-toggle"
+          onClick={toggleMode}
+          aria-label={`Switch to ${nextMode} mode`}
+          title={`Switch to ${nextMode} mode`}
+        >
+          <span aria-hidden="true">{mode === 'dark' ? '☀' : '☾'}</span>
+        </button>
+
         <details className="navbar-menu">
           <summary aria-label="Open room and account options">Menu</summary>
           <div className="navbar-menu-items">
