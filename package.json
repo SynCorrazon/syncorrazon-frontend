@@ -17,7 +17,6 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "restore:build-output": "git restore --worktree -- build && git clean -fd -- build",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "lint": "eslint src/",
