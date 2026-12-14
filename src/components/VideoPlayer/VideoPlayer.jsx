@@ -112,8 +112,10 @@ const VideoPlayer = () => {
   };
 
   useEffect(() => {
-    if (room?.id && currentUser) void refreshUnreadCount();
-  }, [room?.id, currentUser, refreshUnreadCount]);
+    if (!room?.id || !currentUser) return;
+    if (isChatExpanded) void markChatAsRead();
+    else void refreshUnreadCount();
+  }, [room?.id, currentUser, isChatExpanded, markChatAsRead, refreshUnreadCount]);
 
   useEffect(() => {
     const incoming = latestIncomingMessage;
