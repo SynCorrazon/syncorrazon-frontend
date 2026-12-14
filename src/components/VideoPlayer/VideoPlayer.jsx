@@ -589,8 +589,31 @@ const VideoPlayer = () => {
                 aria-label={isMovieTitleVisible ? 'Hide movie title' : 'Show movie title'}
                 title={isMovieTitleVisible ? 'Hide movie title' : 'Show movie title'}
               >
-                <span aria-hidden="true">{isMovieTitleVisible ? '◉' : '◎'}</span>
-                <span>{isMovieTitleVisible ? 'Hide title' : 'Show title'}</span>
+                <svg
+                  className="video-title-toggle-icon"
+                  viewBox="0 0 24 24"
+                  width="19"
+                  height="19"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  {isMovieTitleVisible ? (
+                    <>
+                      <path d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+                      <circle cx="12" cy="12" r="2.6" />
+                    </>
+                  ) : (
+                    <>
+                      <path d="M3 12c2.2-2.6 5.2-4 9-4s6.8 1.4 9 4" />
+                      <path d="M5 12c1.8 1.9 4.1 3 7 3s5.2-1.1 7-3" />
+                      <path d="M4 6.5 2.5 5M20 6.5 21.5 5" />
+                    </>
+                  )}
+                </svg>
               </button>
               <span className="watching-badge">
                 {isConnected ? 'Watching together' : 'Waiting for your friend'}
