@@ -208,3 +208,31 @@
     transition: none;
   }
 }
+
+/* Chat internals inherit the active room appearance, not a fixed minimalist
+   palette. The outer panel treatment is defined with the room surfaces. */
+.chat-header,
+.chat-input-form {
+  background: transparent;
+}
+
+.chat-message-content {
+  background: var(--theme-raised, var(--surface-raised));
+  border-color: var(--theme-line, var(--line));
+}
+
+.chat-message-own .chat-message-content {
+  background: color-mix(in srgb, var(--theme-accent, var(--cyan)) 16%, var(--theme-surface, var(--surface)));
+  border-color: color-mix(in srgb, var(--theme-accent, var(--cyan)) 42%, var(--theme-line, var(--line)));
+}
+
+.chat-input {
+  background: var(--theme-raised, var(--control));
+  border-color: var(--theme-line, var(--line));
+  color: var(--theme-text, var(--text));
+}
+
+.chat-send-btn {
+  background: var(--theme-accent, var(--cyan));
+  color: var(--theme-background, #07111c);
+}
