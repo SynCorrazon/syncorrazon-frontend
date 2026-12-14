@@ -20,6 +20,7 @@ const useWebRTC = (roomId, user) => {
   const [isLeader, setIsLeader] = useState(false);
   const [participants, setParticipants] = useState([]);
   const [chatMessages, setChatMessages] = useState([]);
+  const [latestIncomingMessage, setLatestIncomingMessage] = useState(null);
   const [isSocketConnected, setIsSocketConnected] = useState(false);
 
   const socketRef = useRef(null);
@@ -121,7 +122,12 @@ const useWebRTC = (roomId, user) => {
         toast.error(error.message || 'Connection error. Please try again.');
       });
       socket.on('chat:history', (messages) => mergeChatMessages(messages));
-      socket.on('chat:message', (message) => mergeChatMessages([message]));
+      socket.on('chat:message', (message) => {
+        mergeChatMessages([message]);
+        if (message?.userId && message.userId !== myUid) {
+          setLatestIncomingMessage(message);
+        }
+      });
       socket.on('chat:error', (error) =>
         toast.error(error.message || 'Chat is temporarily unavailable.')
       );
@@ -140,7 +146,7 @@ const useWebRTC = (roomId, user) => {
       console.error('Could not start room connection:', error);
       toast.error('Could not verify your session for room presence.');
     }
-  }, [roomId, user, toast, notifyCommand, mergeChatMessages]);
+  }, [roomId, user, myUid, toast, notifyCommand, mergeChatMessages]);
 
   const sendChatMessage = useCallback(async (text) => {
     const socket = socketRef.current;
@@ -170,6 +176,7 @@ const useWebRTC = (roomId, user) => {
     setIsLeader(false);
     setParticipants([]);
     setChatMessages([]);
+    setLatestIncomingMessage(null);
     setIsSocketConnected(false);
   }, [roomId]);
 
@@ -189,6 +196,7 @@ const useWebRTC = (roomId, user) => {
     isLeader,
     participants,
     chatMessages,
+    latestIncomingMessage,
     isSocketConnected,
     sendChatMessage,
     sendCommand,

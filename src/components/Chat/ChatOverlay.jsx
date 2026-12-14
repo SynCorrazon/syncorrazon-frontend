@@ -24,14 +24,13 @@ const ChatOverlay = ({
   isExpanded,
   setIsExpanded,
   isFullscreen = false,
+  unreadCount = 0,
 }) => {
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [internalExpanded, setInternalExpanded] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
-  const seenMessageIdsRef = useRef(new Set());
   const toast = useToast();
   const chatExpanded =
     typeof isExpanded === 'boolean' ? isExpanded : internalExpanded;
@@ -45,34 +44,12 @@ const ChatOverlay = ({
     }
   };
 
-  useEffect(() => {
-    const newMessages = messages.filter((message) => !seenMessageIdsRef.current.has(message.id));
-    if (!chatExpanded && seenMessageIdsRef.current.size > 0) {
-      const incomingMessages = newMessages.filter((message) => message.userId !== currentUser?.uid);
-      setUnreadCount((count) => count + incomingMessages.length);
-      if (isFullscreen && incomingMessages.length > 0) {
-        const latestMessage = incomingMessages[incomingMessages.length - 1];
-        const sender = latestMessage.userName || 'Your friend';
-        const preview = String(latestMessage.text || '').trim();
-        toast.info(`${sender}: ${preview.slice(0, 90)}${preview.length > 90 ? '…' : ''}`);
-      }
-    }
-    messages.forEach((message) => seenMessageIdsRef.current.add(message.id));
-  }, [messages, chatExpanded, currentUser?.uid, isFullscreen]);
-
   // Auto-scroll to bottom when messages update
   useEffect(() => {
     if (messagesEndRef.current && chatExpanded) {
       messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, chatExpanded]);
-
-  // Mark messages as read when expanded
-  useEffect(() => {
-    if (chatExpanded) {
-      setUnreadCount(0);
-    }
-  }, [chatExpanded]);
 
   const sendMessage = async (e) => {
     e.preventDefault();
@@ -108,7 +85,7 @@ const ChatOverlay = ({
         <button
           className="chat-bubble"
           onClick={toggleChat}
-          aria-label="Open watch chat"
+          aria-label={unreadCount > 0 ? `Open watch chat, ${unreadCount} unread messages` : 'Open watch chat'}
         >
           <svg
             className="chat-bubble-icon"
@@ -125,7 +102,9 @@ const ChatOverlay = ({
             <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z" />
           </svg>
           {unreadCount > 0 && (
-            <span className="chat-bubble-badge">{unreadCount}</span>
+            <span className="chat-bubble-badge" aria-label={`${unreadCount} unread messages`}>
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
           )}
         </button>
       )}
