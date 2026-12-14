@@ -305,6 +305,29 @@ export const supportApi = {
   },
 };
 
+export const roomReviewApi = {
+  getPromptStatus: async (token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/room-reviews/reminder`, "GET", undefined, token);
+    return result.data?.data ?? result.data;
+  },
+  create: async (review, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/room-reviews`, "POST", review, token);
+    return result.data?.data ?? result.data;
+  },
+  setReminder: async (remindInDays, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(
+      `${api}/room-reviews/reminder`,
+      "POST",
+      { remindInDays },
+      token
+    );
+    return result.data?.data ?? result.data;
+  },
+};
+
 export default {
   health: healthApi,
   auth: authApi,
