@@ -13,7 +13,7 @@ const THEME_OPTIONS = [
   { value: 'ember-grove', label: 'Ember Grove' },
 ];
 
-const ThemeSelector = ({ placement = 'floating' }) => {
+const ThemeSelector = ({ placement = 'floating', showModeToggle = true }) => {
   const { theme, setTheme, mode, toggleMode } = useTheme();
   const nextMode = mode === 'dark' ? 'light' : 'dark';
 
@@ -33,16 +33,18 @@ const ThemeSelector = ({ placement = 'floating' }) => {
           ))}
         </select>
       </label>
-      <button
-        type="button"
-        className="theme-mode-toggle"
-        onClick={toggleMode}
-        aria-label={`Switch to ${nextMode} mode`}
-        title={`Switch to ${nextMode} mode`}
-      >
-        <span aria-hidden="true">{mode === 'dark' ? '☀' : '☾'}</span>
-        <span>{mode === 'dark' ? 'Light mode' : 'Dark mode'}</span>
-      </button>
+      {showModeToggle && (
+        <button
+          type="button"
+          className="theme-mode-toggle"
+          onClick={toggleMode}
+          aria-label={`Switch to ${nextMode} mode`}
+          title={`Switch to ${nextMode} mode`}
+        >
+          <span aria-hidden="true">{mode === 'dark' ? '☀' : '☾'}</span>
+          <span>{mode === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+        </button>
+      )}
     </div>
   );
 };
