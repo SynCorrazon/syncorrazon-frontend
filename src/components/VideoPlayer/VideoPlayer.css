@@ -56,11 +56,6 @@
   width: 100%;
 }
 
-.video-room-status {
-  display: flex;
-  justify-content: center;
-}
-
 .video-player-wrapper {
   position: relative;
   flex: 0 0 auto;
@@ -420,8 +415,23 @@
   font-weight: 700;
 }
 
+.participant-live i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #36d88b;
+  box-shadow: 0 0 12px rgba(54, 216, 139, 0.55);
+}
+
 .participant-live-waiting {
   color: var(--muted);
+}
+
+.participant-live-waiting i {
+  background: var(--theme-muted, #a8a8b3);
+  box-shadow: none;
 }
 
 .video-progress {

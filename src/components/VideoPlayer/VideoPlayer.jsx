@@ -10,7 +10,6 @@ import useHeartbeat from '../../hooks/useHeartbeat';
 import Navbar from '../Layout/Navbar';
 import ChatOverlay from '../Chat/ChatOverlay';
 import LiveComments from './LiveComments';
-import SyncStatus from './SyncStatus';
 import ResyncButton from './ResyncButton';
 import Loader from '../common/Loader';
 import {
@@ -186,11 +185,9 @@ const VideoPlayer = () => {
 
   const {
     drift,
-    syncStatus,
     startHeartbeat,
     stopHeartbeat,
     manualResync,
-    syncStatusMessage,
   } = useHeartbeat({
     isLeader,
     playerRef,
@@ -492,8 +489,6 @@ const VideoPlayer = () => {
             : undefined
         }
         isLeaving={leavingRoom}
-        isConnected={isConnected}
-        syncStatusMessage={isConnected ? syncStatusMessage : 'Waiting'}
         isChatExpanded={isChatExpanded}
         onChatToggle={() => handleChatExpandedChange(!isChatExpanded)}
       />
@@ -504,14 +499,6 @@ const VideoPlayer = () => {
         }`}
       >
         <div className="video-player-left">
-          <div className="video-room-status">
-            <SyncStatus
-              status={isConnected ? syncStatus : 'yellow'}
-              message={
-                isConnected ? syncStatusMessage : 'Waiting for your friend'
-              }
-            />
-          </div>
           <div className="video-player-wrapper" ref={videoWrapperRef}>
             <div
               id="youtube-player"

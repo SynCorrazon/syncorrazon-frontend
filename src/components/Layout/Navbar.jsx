@@ -1,6 +1,7 @@
 import React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import LogoPlaceholder from '../common/LogoPlaceholder';
+import { useTheme } from '../../contexts/ThemeContext';
 import './Navbar.css';
 
 const Navbar = ({
@@ -8,13 +9,13 @@ const Navbar = ({
   onLeave,
   onDeactivate,
   isLeaving = false,
-  isConnected,
-  syncStatusMessage,
   isChatExpanded,
   onChatToggle,
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { mode, toggleMode } = useTheme();
+  const nextMode = mode === 'dark' ? 'light' : 'dark';
 
   const handleCopyInvite = () => {
     const inviteLink = `${window.location.origin}/room/${roomCode}`;
@@ -41,20 +42,35 @@ const Navbar = ({
         {roomCode && (
           <>
             <button
-              className="navbar-chat-btn"
+              type="button"
+              className="navbar-icon-btn navbar-chat-btn"
               onClick={onChatToggle}
               aria-pressed={isChatExpanded}
               aria-label={`${isChatExpanded ? 'Close' : 'Open'} room chat`}
+              title={`${isChatExpanded ? 'Close' : 'Open'} chat`}
             >
-              <span className="navbar-chat-label">Chat</span>
-              <span>{isChatExpanded ? 'Open' : 'Closed'}</span>
+              {isChatExpanded ? (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 8.5 12 15l9-6.5" />
+                  <path d="M3 8.5V19h18V8.5" />
+                  <path d="m3 8.5 2-3h14l2 3" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m4 7 8 6 8-6" />
+                </svg>
+              )}
             </button>
-            <span
-              className={`navbar-sync-status${isConnected ? ' is-connected' : ''}`}
-              aria-live="polite"
+            <button
+              type="button"
+              className="navbar-icon-btn navbar-mode-toggle"
+              onClick={toggleMode}
+              aria-label={`Switch to ${nextMode} mode`}
+              title={`Switch to ${nextMode} mode`}
             >
-              <i /> Sync <strong>{isConnected ? syncStatusMessage : 'Waiting'}</strong>
-            </span>
+              <span aria-hidden="true">{mode === 'dark' ? '☀' : '☾'}</span>
+            </button>
           </>
         )}
         <details className="navbar-menu">
