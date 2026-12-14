@@ -396,3 +396,58 @@
     min-width: 118px;
   }
 }
+
+
+/* Quick appearance switch stays visible in the room header, as in Figma. */
+.navbar-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 1px solid var(--theme-line);
+  border-radius: 8px;
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.navbar-mode-toggle:hover,
+.navbar-mode-toggle:focus-visible {
+  border-color: var(--theme-accent);
+  outline-color: var(--theme-accent);
+}
+.navbar-mode-toggle span:first-child {
+  font-size: 15px;
+  line-height: 1;
+}
+:root[data-mode='light'] .navbar-room-code {
+  color: var(--theme-text);
+}
+:root[data-mode='light'] .navbar-menu-items {
+  box-shadow: 0 14px 35px rgba(30, 48, 78, 0.16);
+}
+:root[data-mode='light'] .navbar-chat-btn,
+:root[data-mode='light'] .navbar-chat-btn span,
+:root[data-mode='light'] .navbar-sync-status,
+:root[data-mode='light'] .navbar-sync-status strong {
+  color: var(--theme-text);
+}
+@media (max-width: 768px) {
+  .navbar-mode-toggle {
+    min-height: 38px;
+    padding: 7px 9px;
+    font-size: 11px;
+  }
+  .navbar-right {
+    gap: 7px;
+  }
+}
+@media (max-width: 380px) {
+  .navbar-mode-toggle span:last-child {
+    display: none;
+  }
+}
