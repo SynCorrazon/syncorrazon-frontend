@@ -415,7 +415,7 @@
 }
 
 
-/* Futuristic heartbeat pill, centred in the top room navbar. */
+/* Futuristic heartbeat pill, blended with the active theme surface. */
 .navbar-sync-indicator {
   --sync-glow: 54, 216, 139;
   display: inline-flex;
@@ -431,18 +431,18 @@
   text-overflow: ellipsis;
   padding: 8px 16px;
   color: rgb(var(--sync-glow));
-  background: rgba(var(--sync-glow), 0.11);
-  border: 1px solid rgba(var(--sync-glow), 0.48);
+  background: color-mix(in srgb, rgb(var(--sync-glow)) 12%, var(--theme-surface));
+  border: 1px solid color-mix(in srgb, rgb(var(--sync-glow)) 42%, var(--theme-line));
   border-radius: 999px;
   box-shadow:
-    0 0 8px rgba(var(--sync-glow), 0.18),
-    0 0 20px rgba(var(--sync-glow), 0.12),
-    inset 0 0 12px rgba(var(--sync-glow), 0.08);
+    0 0 8px rgba(var(--sync-glow), 0.16),
+    0 0 18px rgba(var(--sync-glow), 0.1),
+    inset 0 0 10px rgba(var(--sync-glow), 0.06);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.015em;
   white-space: nowrap;
-  animation: sync-pill-glow 2.8s ease-in-out infinite;
+  animation: sync-pill-glow 3.2s ease-in-out infinite;
   transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -453,7 +453,7 @@
   flex: 0 0 8px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 6px currentColor, 0 0 13px currentColor;
+  box-shadow: 0 0 6px currentColor, 0 0 12px currentColor;
   animation: sync-dot-pulse 1.8s ease-in-out infinite;
 }
 
@@ -462,12 +462,27 @@
 .navbar-sync-indicator.sync-health-orange { --sync-glow: 251, 146, 60; }
 .navbar-sync-indicator.sync-health-red { --sync-glow: 248, 113, 113; }
 
+/* Light mode keeps the connection hue, but uses the active palette's
+   raised surface and darker tinted text instead of a bright neon-on-white chip. */
+:root[data-mode='light'] .navbar-sync-indicator {
+  color: color-mix(in srgb, rgb(var(--sync-glow)) 72%, var(--theme-text));
+  background: color-mix(in srgb, rgb(var(--sync-glow)) 15%, var(--theme-raised));
+  border-color: color-mix(in srgb, rgb(var(--sync-glow)) 38%, var(--theme-line));
+  box-shadow:
+    0 2px 10px color-mix(in srgb, rgb(var(--sync-glow)) 13%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--theme-surface) 55%, transparent);
+}
+
+:root[data-mode='light'] .navbar-sync-indicator i {
+  box-shadow: 0 0 5px currentColor, 0 0 9px color-mix(in srgb, currentColor 65%, transparent);
+}
+
 @keyframes sync-pill-glow {
   0%, 100% {
-    box-shadow: 0 0 7px rgba(var(--sync-glow), 0.16), 0 0 16px rgba(var(--sync-glow), 0.1), inset 0 0 10px rgba(var(--sync-glow), 0.06);
+    box-shadow: 0 0 6px rgba(var(--sync-glow), 0.12), 0 0 14px rgba(var(--sync-glow), 0.08), inset 0 0 8px rgba(var(--sync-glow), 0.04);
   }
   50% {
-    box-shadow: 0 0 11px rgba(var(--sync-glow), 0.3), 0 0 26px rgba(var(--sync-glow), 0.2), inset 0 0 14px rgba(var(--sync-glow), 0.12);
+    box-shadow: 0 0 10px rgba(var(--sync-glow), 0.24), 0 0 21px rgba(var(--sync-glow), 0.14), inset 0 0 11px rgba(var(--sync-glow), 0.08);
   }
 }
 
