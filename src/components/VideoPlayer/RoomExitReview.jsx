@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { roomReviewApi } from '../../services/api';
+import { getBackendToken, roomReviewApi } from '../../services/api';
+import { useAuth } from '../../contexts/AuthContext';
 import './RoomExitReview.css';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -25,7 +26,7 @@ const saveNextPrompt = (userId, days) => {
   );
 };
 
-const RoomExitReview = ({ userId, roomId, onComplete }) => {
+const RoomExitReview = ({ userId, roomId, currentUser, onComplete }) => {
   const [isDue] = useState(() => shouldPrompt(userId));
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
@@ -45,11 +46,13 @@ const RoomExitReview = ({ userId, roomId, onComplete }) => {
     setSubmitting(true);
     setError('');
     try {
+      const token = await getBackendToken(currentUser);
+      if (!token) throw new Error('Your session has expired. Please sign in again.');
       await roomReviewApi.create({
         roomId,
         rating,
         comment: comment.trim(),
-      });
+      }, token);
       saveNextPrompt(userId, 30);
       setSubmitted(true);
     } catch (requestError) {
