@@ -7,16 +7,25 @@ import { useToast } from '../common/ToastContainer';
 import { getBackendToken, supportApi } from '../../services/api';
 import './SettingsPage.css';
 
+const SETTINGS_SECTIONS = [
+  { id: 'profile', label: 'Profile', description: 'Your name and account details', icon: '◎' },
+  { id: 'appearance', label: 'Appearance', description: 'Themes and display mode', icon: '◐' },
+  { id: 'feedback', label: 'Suggestions & feedback', description: 'Help improve SynCorrazon', icon: '✳' },
+  { id: 'account', label: 'Account', description: 'Sign-in and account access', icon: '⚙' },
+];
+
 const SettingsPage = () => {
-  const { currentUser, updateDisplayName } = useAuth();
+  const { currentUser, updateDisplayName, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const [activeSection, setActiveSection] = useState('profile');
   const [displayName, setDisplayName] = useState(currentUser?.displayName || '');
   const [savingName, setSavingName] = useState(false);
   const [feedbackType, setFeedbackType] = useState('suggestion');
   const [feedback, setFeedback] = useState('');
   const [sendingFeedback, setSendingFeedback] = useState(false);
   const [feedbackSent, setFeedbackSent] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     setDisplayName(currentUser?.displayName || '');
@@ -72,6 +81,20 @@ const SettingsPage = () => {
     }
   };
 
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await logout();
+      navigate('/login', { replace: true });
+    } catch (error) {
+      console.error('Sign-out failed:', error);
+      toast.error(error.message || 'Could not sign out. Please try again.');
+      setSigningOut(false);
+    }
+  };
+
+  const activeSectionDetails = SETTINGS_SECTIONS.find((section) => section.id === activeSection);
+
   return (
     <div className="settings-page">
       <Navbar />
@@ -79,115 +102,154 @@ const SettingsPage = () => {
         <header className="settings-heading">
           <p className="settings-eyebrow">Your account</p>
           <h1>Settings</h1>
-          <p>Manage your profile, appearance and how you share feedback with SynCorrazon.</p>
+          <p>Manage your SynCorrazon account and preferences.</p>
         </header>
 
-        <section className="settings-section" aria-labelledby="settings-profile-title">
-          <div className="settings-section-heading">
-            <span className="settings-section-icon" aria-hidden="true">◎</span>
-            <div>
-              <h2 id="settings-profile-title">Profile</h2>
-              <p>Choose how your name appears to people in your watch rooms.</p>
-            </div>
-          </div>
-          <form className="settings-profile-form" onSubmit={handleSaveName}>
-            <label htmlFor="settings-display-name">Display name</label>
-            <div className="settings-inline-field">
-              <input
-                id="settings-display-name"
-                type="text"
-                value={displayName}
-                onChange={(event) => setDisplayName(event.target.value)}
-                minLength={2}
-                maxLength={32}
-                autoComplete="nickname"
-                placeholder="Your display name"
-                disabled={savingName}
-              />
-              <button className="settings-primary-button" type="submit" disabled={savingName || displayName.trim() === (currentUser?.displayName || '')}>
-                {savingName ? 'Saving…' : 'Save changes'}
-              </button>
-            </div>
-            <small>2–32 characters. This is the name other participants see.</small>
-          </form>
-          <div className="settings-account-email">
-            <span>Email address</span>
-            <strong>{currentUser?.email || 'Not available'}</strong>
-            <small>Your sign-in email is managed by your authentication provider.</small>
-          </div>
-        </section>
+        <div className="settings-layout">
+          <aside className="settings-sidebar" aria-label="Settings navigation">
+            <p className="settings-sidebar-label">SETTINGS</p>
+            <nav className="settings-sidebar-nav">
+              {SETTINGS_SECTIONS.map((section) => (
+                <button
+                  key={section.id}
+                  type="button"
+                  className={`settings-nav-item${activeSection === section.id ? ' is-active' : ''}`}
+                  onClick={() => setActiveSection(section.id)}
+                  aria-current={activeSection === section.id ? 'page' : undefined}
+                >
+                  <span className="settings-nav-icon" aria-hidden="true">{section.icon}</span>
+                  <span className="settings-nav-copy">
+                    <strong>{section.label}</strong>
+                    <small>{section.description}</small>
+                  </span>
+                  <span className="settings-nav-chevron" aria-hidden="true">›</span>
+                </button>
+              ))}
+            </nav>
+          </aside>
 
-        <section className="settings-section" aria-labelledby="settings-appearance-title">
-          <div className="settings-section-heading">
-            <span className="settings-section-icon" aria-hidden="true">◐</span>
-            <div>
-              <h2 id="settings-appearance-title">Appearance</h2>
-              <p>Pick a visual theme and choose light or dark mode.</p>
-            </div>
-          </div>
-          <ThemeSelector placement="settings" showModeToggle />
-        </section>
+          <section className="settings-content" aria-live="polite">
+            <header className="settings-content-heading">
+              <div>
+                <p className="settings-eyebrow">SETTINGS / {activeSectionDetails.label.toUpperCase()}</p>
+                <h2>{activeSectionDetails.label}</h2>
+                <p>{activeSectionDetails.description}</p>
+              </div>
+            </header>
 
-        <section className="settings-section" aria-labelledby="settings-feedback-title">
-          <div className="settings-section-heading">
-            <span className="settings-section-icon" aria-hidden="true">✳</span>
-            <div>
-              <h2 id="settings-feedback-title">Suggestions & feedback</h2>
-              <p>Help us improve the watch-together experience. Bug reports remain in Report an issue.</p>
-            </div>
-          </div>
-          {feedbackSent ? (
-            <div className="settings-feedback-success" role="status">
-              <strong>Thanks for helping us improve SynCorrazon.</strong>
-              <span>Your message has been sent to the support team.</span>
-              <button type="button" className="settings-text-button" onClick={() => setFeedbackSent(false)}>Send another message</button>
-            </div>
-          ) : (
-            <form className="settings-feedback-form" onSubmit={handleFeedback}>
-              <label htmlFor="settings-feedback-type">I want to share</label>
-              <select id="settings-feedback-type" value={feedbackType} onChange={(event) => setFeedbackType(event.target.value)} disabled={sendingFeedback}>
-                <option value="suggestion">A feature suggestion</option>
-                <option value="feedback">General feedback</option>
-              </select>
-              <label htmlFor="settings-feedback-message">Your message</label>
-              <textarea
-                id="settings-feedback-message"
-                value={feedback}
-                onChange={(event) => setFeedback(event.target.value)}
-                placeholder={feedbackType === 'suggestion' ? 'What would make SynCorrazon better?' : 'Tell us what is working well or what could be improved.'}
-                rows={5}
-                maxLength={2000}
-                minLength={10}
-                required
-                disabled={sendingFeedback}
-              />
-              <div className="settings-feedback-meta"><span>Do not include passwords or payment details.</span><span>{feedback.length}/2000</span></div>
-              <button className="settings-primary-button" type="submit" disabled={sendingFeedback || feedback.trim().length < 10}>
-                {sendingFeedback ? 'Sending…' : 'Send feedback'}
-              </button>
-            </form>
-          )}
-          <button type="button" className="settings-secondary-button settings-report-link" onClick={() => navigate('/report-issue', { state: { from: '/settings' } })}>
-            Report a technical issue
-          </button>
-        </section>
+            {activeSection === 'profile' && (
+              <div className="settings-panel">
+                <div className="settings-panel-intro">
+                  <h3>Profile information</h3>
+                  <p>Choose how your name appears to people in your watch rooms.</p>
+                </div>
+                <form className="settings-profile-form" onSubmit={handleSaveName}>
+                  <label htmlFor="settings-display-name">Display name</label>
+                  <div className="settings-inline-field">
+                    <input
+                      id="settings-display-name"
+                      type="text"
+                      value={displayName}
+                      onChange={(event) => setDisplayName(event.target.value)}
+                      minLength={2}
+                      maxLength={32}
+                      autoComplete="nickname"
+                      placeholder="Your display name"
+                      disabled={savingName}
+                    />
+                    <button className="settings-primary-button" type="submit" disabled={savingName || displayName.trim() === (currentUser?.displayName || '')}>
+                      {savingName ? 'Saving…' : 'Save changes'}
+                    </button>
+                  </div>
+                  <small>2–32 characters. This is the name other participants see.</small>
+                </form>
+                <div className="settings-account-email">
+                  <span>Email address</span>
+                  <strong>{currentUser?.email || 'Not available'}</strong>
+                  <small>Your sign-in email is managed by your authentication provider.</small>
+                </div>
+              </div>
+            )}
 
-        <section className="settings-section settings-danger-section" aria-labelledby="settings-account-title">
-          <div className="settings-section-heading">
-            <span className="settings-section-icon" aria-hidden="true">!</span>
-            <div>
-              <h2 id="settings-account-title">Account</h2>
-              <p>Account controls and access.</p>
-            </div>
-          </div>
-          <div className="settings-danger-row">
-            <div>
-              <strong>Delete account</strong>
-              <p>Account deletion is not available yet. It needs a secure server-side process to remove your sign-in and associated SynCorrazon data together.</p>
-            </div>
-            <button type="button" className="settings-danger-button" disabled title="Secure account deletion is not available yet">Delete account</button>
-          </div>
-        </section>
+            {activeSection === 'appearance' && (
+              <div className="settings-panel">
+                <div className="settings-panel-intro">
+                  <h3>Personalise your space</h3>
+                  <p>Your theme and light or dark mode preference are saved automatically.</p>
+                </div>
+                <ThemeSelector placement="settings" showModeToggle />
+              </div>
+            )}
+
+            {activeSection === 'feedback' && (
+              <div className="settings-panel">
+                <div className="settings-panel-intro">
+                  <h3>Make SynCorrazon better</h3>
+                  <p>Share a feature idea or general feedback. Technical problems have their own report flow.</p>
+                </div>
+                {feedbackSent ? (
+                  <div className="settings-feedback-success" role="status">
+                    <strong>Thanks for helping us improve SynCorrazon.</strong>
+                    <span>Your message has been sent to the support team.</span>
+                    <button type="button" className="settings-text-button" onClick={() => setFeedbackSent(false)}>Send another message</button>
+                  </div>
+                ) : (
+                  <form className="settings-feedback-form" onSubmit={handleFeedback}>
+                    <label htmlFor="settings-feedback-type">I want to share</label>
+                    <select id="settings-feedback-type" value={feedbackType} onChange={(event) => setFeedbackType(event.target.value)} disabled={sendingFeedback}>
+                      <option value="suggestion">A feature suggestion</option>
+                      <option value="feedback">General feedback</option>
+                    </select>
+                    <label htmlFor="settings-feedback-message">Your message</label>
+                    <textarea
+                      id="settings-feedback-message"
+                      value={feedback}
+                      onChange={(event) => setFeedback(event.target.value)}
+                      placeholder={feedbackType === 'suggestion' ? 'What would make SynCorrazon better?' : 'Tell us what is working well or what could be improved.'}
+                      rows={5}
+                      maxLength={2000}
+                      minLength={10}
+                      required
+                      disabled={sendingFeedback}
+                    />
+                    <div className="settings-feedback-meta"><span>Do not include passwords or payment details.</span><span>{feedback.length}/2000</span></div>
+                    <button className="settings-primary-button" type="submit" disabled={sendingFeedback || feedback.trim().length < 10}>
+                      {sendingFeedback ? 'Sending…' : 'Send feedback'}
+                    </button>
+                  </form>
+                )}
+                <button type="button" className="settings-secondary-button settings-report-link" onClick={() => navigate('/report-issue', { state: { from: '/settings' } })}>
+                  Report a technical issue
+                </button>
+              </div>
+            )}
+
+            {activeSection === 'account' && (
+              <div className="settings-panel settings-account-panel">
+                <div className="settings-panel-intro">
+                  <h3>Account access</h3>
+                  <p>Manage your current session and account access.</p>
+                </div>
+                <div className="settings-account-row">
+                  <div>
+                    <strong>Signed in as</strong>
+                    <p>{currentUser?.email || 'Email unavailable'}</p>
+                  </div>
+                  <button type="button" className="settings-secondary-button" onClick={handleSignOut} disabled={signingOut}>
+                    {signingOut ? 'Signing out…' : 'Sign out'}
+                  </button>
+                </div>
+                <div className="settings-danger-row">
+                  <div>
+                    <strong>Delete account</strong>
+                    <p>Account deletion is not available yet. It needs a secure server-side process to remove your sign-in and associated SynCorrazon data together.</p>
+                  </div>
+                  <button type="button" className="settings-danger-button" disabled title="Secure account deletion is not available yet">Delete account</button>
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
 
         <p className="settings-footer">More account and privacy controls can be added here as they become available.</p>
       </main>
