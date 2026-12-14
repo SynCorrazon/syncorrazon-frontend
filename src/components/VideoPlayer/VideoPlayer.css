@@ -653,6 +653,18 @@
 /* Coarse-pointer landscape phones can be wider than 640px. Keep the same
    keyboard mini-player and fixed composer behavior on those devices too. */
 @media (max-width: 1024px) and (pointer: coarse) {
+  .fullscreen-chat-controls {
+    top: auto;
+    bottom: 10px;
+    height: min(32dvh, 230px);
+  }
+
+  .fullscreen-chat-controls .chat-panel {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+
   .video-player-container:not(.keyboard-open) .video-player-right {
     position: fixed;
     z-index: 95;
