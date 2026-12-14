@@ -138,6 +138,7 @@ const VideoPlayer = () => {
 
   useEffect(() => {
     const viewport = window.visualViewport;
+    let baselineViewportHeight = viewport?.height ?? window.innerHeight;
     const updateKeyboardState = () => {
       const isMobile = window.matchMedia('(max-width: 1024px)').matches ||
         window.matchMedia('(pointer: coarse)').matches;
@@ -145,7 +146,12 @@ const VideoPlayer = () => {
         'input, textarea, [contenteditable="true"]'
       ));
       const viewportHeight = viewport?.height ?? window.innerHeight;
-      const heightLoss = Math.max(0, window.innerHeight - viewportHeight);
+      if (!isTextEntryFocused) baselineViewportHeight = viewportHeight;
+      const heightLoss = Math.max(
+        0,
+        baselineViewportHeight - viewportHeight,
+        window.innerHeight - viewportHeight
+      );
       const keyboardOpen = isMobile && isTextEntryFocused && heightLoss > 100;
       const inset = keyboardOpen && viewport
         ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
