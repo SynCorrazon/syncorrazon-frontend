@@ -650,6 +650,116 @@
   }
 }
 
+/* Coarse-pointer landscape phones can be wider than 640px. Keep the same
+   keyboard mini-player and fixed composer behavior on those devices too. */
+@media (max-width: 1024px) and (pointer: coarse) {
+  .video-player-container:not(.keyboard-open) .video-player-right {
+    position: fixed;
+    z-index: 95;
+    left: 12px;
+    right: 12px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    top: auto;
+    width: auto;
+    height: min(30dvh, 230px);
+  }
+
+  .video-player-container:not(.keyboard-open) .video-player-right .chat-panel {
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+  }
+
+  .video-player-container.keyboard-open .video-player-wrapper {
+    position: fixed;
+    z-index: 110;
+    top: max(8px, env(safe-area-inset-top));
+    right: 10px;
+    left: auto;
+    width: min(42vw, 190px);
+    min-height: 0;
+    max-height: calc(100dvh - var(--keyboard-inset, 0px) - 16px);
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+  }
+
+  .video-player-container.keyboard-open .video-player-wrapper:fullscreen {
+    display: block;
+    inset: auto;
+    top: max(8px, env(safe-area-inset-top));
+    right: 10px;
+    left: auto;
+    width: min(42vw, 190px);
+    height: auto;
+    min-height: 0;
+    max-height: calc(100dvh - var(--keyboard-inset, 0px) - 16px);
+    aspect-ratio: 16 / 9;
+    border-radius: 10px;
+  }
+
+  .video-player-container.keyboard-open .video-player-wrapper:fullscreen .youtube-player {
+    width: 100%;
+    height: 100%;
+  }
+
+  .video-player-container.keyboard-open .video-player-badge,
+  .video-player-container.keyboard-open .video-fullscreen-button,
+  .video-player-container.keyboard-open .live-comments-toggle,
+  .video-player-container.keyboard-open .live-comments-overlay {
+    display: none;
+  }
+
+  .video-player-container.keyboard-open .video-player-right {
+    position: fixed;
+    z-index: 120;
+    left: 10px;
+    right: 10px;
+    bottom: calc(var(--keyboard-inset, 0px) + 6px);
+    top: auto;
+    width: auto;
+    height: 62px;
+  }
+
+  .video-player-container.keyboard-open .video-player-right .chat-panel {
+    height: 62px;
+    max-height: 62px;
+    border-radius: 12px;
+  }
+
+  .video-player-container.keyboard-open .video-player-right .chat-header,
+  .video-player-container.keyboard-open .video-player-right .chat-messages {
+    display: none;
+  }
+
+  .video-player-container.keyboard-open .video-player-right .chat-input-form {
+    height: 62px;
+    align-items: center;
+    padding: 7px;
+  }
+
+  .video-player-container.keyboard-open .fullscreen-chat-controls {
+    position: fixed;
+    z-index: 125;
+    top: auto;
+    right: 10px;
+    bottom: calc(var(--keyboard-inset, 0px) + 6px);
+    left: 10px;
+    width: auto;
+    height: 62px;
+  }
+
+  .video-player-container.keyboard-open .fullscreen-chat-controls .chat-header,
+  .video-player-container.keyboard-open .fullscreen-chat-controls .chat-messages {
+    display: none;
+  }
+
+  .video-player-container.keyboard-open .fullscreen-chat-controls .chat-panel,
+  .video-player-container.keyboard-open .fullscreen-chat-controls .chat-input-form {
+    height: 62px;
+    max-height: 62px;
+  }
+}
+
 @media (max-width: 400px) {
   .video-meta {
     flex-direction: column;
