@@ -39,14 +39,14 @@ const Navbar = ({
       <div className="navbar-left">
         <LogoPlaceholder />
       </div>
+      {roomCode && (
+        <div className={`navbar-sync-indicator sync-health-${syncStatus}`} role="status" aria-live="polite">
+          <i aria-hidden="true" />
+          <span>{syncStatusMessage}</span>
+        </div>
+      )}
 
       <div className="navbar-right">
-        {roomCode && (
-          <div className={`navbar-sync-indicator sync-health-${syncStatus}`} role="status" aria-live="polite">
-            <i aria-hidden="true" />
-            <span>{syncStatusMessage}</span>
-          </div>
-        )}
         {roomCode && (
           <button
             type="button"
