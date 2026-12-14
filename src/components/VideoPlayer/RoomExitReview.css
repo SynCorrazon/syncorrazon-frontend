@@ -1,0 +1,176 @@
+.room-review-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(7, 12, 24, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.room-review-dialog {
+  width: min(100%, 440px);
+  max-height: min(90vh, 720px);
+  overflow-y: auto;
+  padding: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 22px;
+  background: var(--surface, #fff);
+  color: var(--text-primary, #172033);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
+}
+
+.room-review-dialog h2 {
+  margin: 8px 0;
+  font-size: clamp(1.45rem, 4vw, 1.8rem);
+  line-height: 1.2;
+}
+
+.room-review-eyebrow {
+  color: var(--accent, #f5a623);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.room-review-description,
+.room-review-thanks p {
+  margin: 0 0 22px;
+  color: var(--text-secondary, #687386);
+  line-height: 1.55;
+}
+
+.room-review-rating {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0 4px;
+}
+
+.room-review-star {
+  border: 0;
+  padding: 2px;
+  background: transparent;
+  color: #c7cbd3;
+  font-size: 2.35rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 120ms ease, color 120ms ease;
+}
+
+.room-review-star:hover {
+  transform: translateY(-2px);
+}
+
+.room-review-star.is-selected {
+  color: #f5a623;
+}
+
+.room-review-rating-label {
+  min-height: 22px;
+  margin-bottom: 22px;
+  color: var(--text-secondary, #687386);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.room-review-comment-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.room-review-comment-label span,
+.room-review-footnote {
+  color: var(--text-secondary, #687386);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.room-review-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 94px;
+  resize: vertical;
+  padding: 12px 14px;
+  border: 1px solid var(--border, #d9dee7);
+  border-radius: 12px;
+  background: var(--input-bg, #fff);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.room-review-primary,
+.room-review-secondary,
+.room-review-text-button {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.room-review-primary {
+  margin-top: 18px;
+  border: 0;
+  background: var(--accent, #f5a623);
+  color: #171717;
+}
+
+.room-review-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.room-review-secondary {
+  margin-top: 9px;
+  border: 1px solid var(--border, #d9dee7);
+  background: transparent;
+  color: inherit;
+}
+
+.room-review-text-button {
+  min-height: 38px;
+  margin-top: 3px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary, #687386);
+  font-size: 0.88rem;
+}
+
+.room-review-footnote {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+.room-review-error {
+  margin: 10px 0 0;
+  color: #c43d3d;
+  font-size: 0.85rem;
+}
+
+.room-review-thanks {
+  padding: 12px 0 2px;
+  text-align: center;
+}
+
+.room-review-thanks-icon {
+  margin-bottom: 12px;
+  font-size: 2.4rem;
+}
+
+@media (max-width: 480px) {
+  .room-review-dialog {
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+  .room-review-star {
+    font-size: 2.1rem;
+  }
+}
