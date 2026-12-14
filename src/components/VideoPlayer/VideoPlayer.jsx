@@ -535,6 +535,16 @@ const VideoPlayer = () => {
               enabled={areLiveCommentsEnabled}
               isChatConnected={isSocketConnected}
             />
+            {isKeyboardOpen && (
+              <button
+                type="button"
+                className="mini-player-restore"
+                onClick={() => document.activeElement?.blur?.()}
+                aria-label="Close keyboard and return to the full video"
+              >
+                Expand video
+              </button>
+            )}
             {isFullscreen && (
               <div className="fullscreen-chat-controls">
                 <ChatOverlay
@@ -544,7 +554,8 @@ const VideoPlayer = () => {
                   isChatConnected={isSocketConnected}
                   isPeerConnected={isConnected}
                   isExpanded={isChatExpanded}
-                  setIsExpanded={setIsChatExpanded}
+                  setIsExpanded={handleChatExpandedChange}
+                  unreadCount={unreadCount}
                   isFullscreen
                 />
               </div>
