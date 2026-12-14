@@ -305,6 +305,14 @@ export const supportApi = {
   },
 };
 
+export const roomReviewApi = {
+  create: async (review, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/room-reviews`, "POST", review, token);
+    return result.data?.data ?? result.data;
+  },
+};
+
 export default {
   health: healthApi,
   auth: authApi,
