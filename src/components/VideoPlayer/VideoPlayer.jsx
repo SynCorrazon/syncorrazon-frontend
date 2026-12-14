@@ -1,6 +1,6 @@
 // src/components/VideoPlayer/VideoPlayer.jsx
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -51,6 +51,11 @@ const VideoPlayer = () => {
   const [room, setRoom] = useState(null);
   const [leavingRoom, setLeavingRoom] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const [keyboardInset, setKeyboardInset] = useState(0);
+  const unreadRequestVersionRef = useRef(0);
+  const processedIncomingMessageRef = useRef(null);
   const videoId = extractYouTubeVideoId(videoUrl);
 
   const {
@@ -63,6 +68,7 @@ const VideoPlayer = () => {
     isLeader,
     participants,
     chatMessages,
+    latestIncomingMessage,
     isSocketConnected,
     sendChatMessage,
   } = useWebRTC(roomId, currentUser);
