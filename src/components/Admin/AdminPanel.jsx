@@ -16,7 +16,7 @@ import SupportReportsManager from './SupportReportsManager';
 import './Admin.css';
 
 const AdminPanel = () => {
-  const [activeTab, setActiveTab] = useState('announcements');
+  const [activeTab, setActiveTab] = useState('support');
 
   return (
     <div className="admin-panel">
@@ -26,6 +26,12 @@ const AdminPanel = () => {
       </header>
 
       <div className="admin-tabs">
+        <button
+          className={`admin-tab ${activeTab === 'support' ? 'active' : ''}`}
+          onClick={() => setActiveTab('support')}
+        >
+          Support reports
+        </button>
         <button
           className={`admin-tab ${activeTab === 'announcements' ? 'active' : ''}`}
           onClick={() => setActiveTab('announcements')}
@@ -43,12 +49,6 @@ const AdminPanel = () => {
           onClick={() => setActiveTab('reviews')}
         >
           ⭐ Reviews
-        </button>
-        <button
-          className={`admin-tab ${activeTab === 'support' ? 'active' : ''}`}
-          onClick={() => setActiveTab('support')}
-        >
-          Support reports
         </button>
       </div>
 

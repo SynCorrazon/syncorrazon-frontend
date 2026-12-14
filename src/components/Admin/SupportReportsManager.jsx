@@ -56,13 +56,14 @@ const SupportReportsManager = () => {
     }
   };
 
-  const updateStatus = async () => {
+  const updateStatus = async (nextStatus = status) => {
     if (!selected) return;
     setSaving(true);
     try {
       const token = await getBackendToken(currentUser);
-      const updated = await supportApi.updateAdminReport(selected.reference, { status }, token);
-      setSelected((current) => ({ ...current, ...updated }));
+      const updated = await supportApi.updateAdminReport(selected.reference, { status: nextStatus }, token);
+      setSelected((current) => ({ ...current, ...updated, status: updated.status || nextStatus }));
+      setStatus(updated.status || nextStatus);
       toast.success('Report status updated.');
       await loadReports();
     } catch (error) {
@@ -110,10 +111,11 @@ const SupportReportsManager = () => {
       {loading ? <p className="admin-empty">Loading reports…</p> : reports.length === 0 ? <p className="admin-empty">No support reports match these filters.</p> : (
         <div className="support-admin-list">
           {reports.map((report) => (
-            <button type="button" className={`support-admin-row${selected?.reference === report.reference ? ' selected' : ''}`} key={report.reference} onClick={() => openReport(report.reference)}>
-              <span><strong>{report.reference}</strong><small>{report.category} · {formatDate(report.createdAt)}</small></span>
+            <div className={`support-admin-row${selected?.reference === report.reference ? ' selected' : ''}`} key={report.reference}>
+              <span className="support-admin-row-info"><strong>{report.reference}</strong><small>{report.category} · {formatDate(report.createdAt)}</small></span>
               <span className={`support-status support-status--${report.status}`}>{statusLabel(report.status)}</span>
-            </button>
+              <button type="button" className="support-admin-open" onClick={() => openReport(report.reference)}>Open</button>
+            </div>
           ))}
         </div>
       )}
@@ -126,7 +128,8 @@ const SupportReportsManager = () => {
           <div className="support-admin-status-editor">
             <label htmlFor="support-report-status">Report status</label>
             <select id="support-report-status" className="admin-input" value={status} onChange={(e) => setStatus(e.target.value)}>{STATUSES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select>
-            <button type="button" className="admin-btn-primary" disabled={saving || status === selected.status} onClick={updateStatus}>{saving ? 'Saving…' : 'Update status'}</button>
+            <button type="button" className="admin-btn-primary" disabled={saving || status === selected.status} onClick={() => updateStatus()}>{saving ? 'Saving…' : 'Update status'}</button>
+            {selected.status !== 'resolved' && <button type="button" className="support-admin-resolve" disabled={saving} onClick={() => updateStatus('resolved')}>{saving ? 'Saving…' : 'Mark resolved'}</button>}
           </div>
           <div className="support-admin-notes"><h4>Internal notes <span>Only admins can see these</span></h4>
             {(selected.notes || []).length === 0 ? <p className="admin-hint">No internal notes yet.</p> : (selected.notes || []).map((item, index) => <article className="support-admin-note" key={item.id || index}><p>{item.note}</p><small>{item.adminEmail || item.adminUid} · {formatDate(item.createdAt)}</small></article>)}
