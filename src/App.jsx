@@ -28,21 +28,40 @@ import AgentBridge from "./components/AgentBridge/AgentBridge";
 import SupportReport from "./components/common/SupportReport";
 import MySupportReports from "./components/common/MySupportReports";
 import ThemeSelector from "./components/Layout/ThemeSelector";
+import { useTheme } from "./contexts/ThemeContext";
 
 // 404
 import NotFound from "./components/common/NotFound";
 
-const GlobalThemeSelector = () => {
+const GlobalAppearanceControl = () => {
   const { pathname } = useLocation();
+  const { mode, toggleMode } = useTheme();
+  const nextMode = mode === "dark" ? "light" : "dark";
+  const isAdminPage =
+    pathname === "/admin3962" || pathname.startsWith("/admin3962/");
   const hasNavbar =
     pathname === "/lobby" ||
     pathname === "/create-room" ||
     pathname === "/api-test" ||
     pathname === "/report-issue" ||
+    pathname === "/my-reports" ||
     pathname === "/settings" ||
     pathname.startsWith("/room/");
 
-  return hasNavbar || pathname === "/" ? null : <ThemeSelector />;
+  if (isAdminPage) return <ThemeSelector />;
+  if (hasNavbar || pathname === "/") return null;
+
+  return (
+    <button
+      type="button"
+      className="global-mode-toggle"
+      onClick={toggleMode}
+      aria-label={`Switch to ${nextMode} mode`}
+      title={`Switch to ${nextMode} mode`}
+    >
+      <span aria-hidden="true">{mode === "dark" ? "☀" : "☾"}</span>
+    </button>
+  );
 };
 
 const RouteMetadata = () => {
@@ -74,7 +93,7 @@ function App() {
       <ThemeProvider>
         <AuthProvider>
           <RouteMetadata />
-          <GlobalThemeSelector />
+          <GlobalAppearanceControl />
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<Login />} />

@@ -61,14 +61,6 @@
   gap: clamp(12px, 2vw, 24px);
 }
 
-.landing-nav .theme-selector {
-  font-size: 10px;
-}
-
-.landing-nav .theme-selector select {
-  min-width: 128px;
-}
-
 .landing-signin,
 .landing-nav-cta {
   color: var(--theme-text);
@@ -821,17 +813,6 @@
     gap: 11px;
   }
 
-  .landing-nav .theme-selector > span,
-  .landing-signin {
-    display: none;
-  }
-
-  .landing-nav .theme-selector select {
-    min-width: 112px;
-    padding: 8px 22px 8px 8px;
-    font-size: 11px;
-  }
-
   .landing-nav-cta {
     padding: 9px 10px;
     font-size: 11px;
@@ -962,10 +943,6 @@
     gap: 8px;
   }
 
-  .landing-nav .theme-selector select {
-    min-width: 102px;
-  }
-
   .landing-nav-cta {
     font-size: 10px;
   }
@@ -992,33 +969,25 @@
 }
 
 
-/* The public landing page keeps a clean, fixed light appearance.
-   In-app theme and dark-mode preferences apply after visitors enter the app. */
-.landing-page {
-  --theme-background: #F4F7FA;
-  --theme-surface: #FFFFFF;
-  --theme-raised: #F1F5F9;
-  --theme-text: #101726;
-  --theme-muted: #667085;
-  --theme-accent: #0097BE;
-  --theme-line: rgba(16, 24, 40, 0.11);
-  --theme-shadow: rgba(30, 48, 78, 0.12);
+.landing-mode-toggle {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--theme-line);
+  border-radius: 9px;
   color: var(--theme-text);
-  background: radial-gradient(
-      ellipse at 86% 12%,
-      var(--theme-shadow),
-      transparent 34%
-    ),
-    var(--theme-background);
+  background: var(--theme-surface);
+  cursor: pointer;
 }
-
-/* Override app-wide theme backgrounds without changing the user's saved theme. */
-html:root[data-theme] .landing-page {
-  color: var(--theme-text);
-  background: radial-gradient(
-      ellipse at 86% 12%,
-      var(--theme-shadow),
-      transparent 34%
-    ),
-    var(--theme-background);
+.landing-mode-toggle span {
+  font-size: 20px;
+  line-height: 1;
+}
+.landing-mode-toggle:hover,
+.landing-mode-toggle:focus-visible {
+  border-color: var(--theme-accent);
+  outline-color: var(--theme-accent);
 }

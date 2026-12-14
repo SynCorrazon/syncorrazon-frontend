@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../Layout/Navbar';
-import ThemeSelector from '../Layout/ThemeSelector';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../common/ToastContainer';
 import { getBackendToken, supportApi } from '../../services/api';
@@ -9,7 +8,7 @@ import './SettingsPage.css';
 
 const SETTINGS_SECTIONS = [
   { id: 'profile', label: 'Profile', description: 'Your name and account details', icon: '◎' },
-  { id: 'appearance', label: 'Appearance', description: 'Themes and display mode', icon: '◐' },
+  { id: 'appearance', label: 'Appearance', description: 'Light and dark display mode', icon: '◐' },
   { id: 'feedback', label: 'Suggestions & feedback', description: 'Help improve SynCorrazon', icon: '✳' },
   { id: 'account', label: 'Account', description: 'Sign-in and account access', icon: '⚙' },
 ];
@@ -175,9 +174,8 @@ const SettingsPage = () => {
               <div className="settings-panel">
                 <div className="settings-panel-intro">
                   <h3>Personalise your space</h3>
-                  <p>Your theme and light or dark mode preference are saved automatically.</p>
+                  <p>Use the sun and moon button in the top navigation to switch between light and dark mode. Your preference is saved automatically.</p>
                 </div>
-                <ThemeSelector placement="settings" showModeToggle />
               </div>
             )}
 
