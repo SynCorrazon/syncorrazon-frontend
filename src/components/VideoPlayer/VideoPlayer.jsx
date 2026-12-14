@@ -602,11 +602,15 @@ const VideoPlayer = () => {
                   )}
                 </svg>
               </button>
-              <span className="watching-badge">
-                {isConnected ? 'Watching together' : 'Waiting for your friend'}
-              </span>
-              <ResyncButton onClick={handleResync} isConnected={isConnected} />
+
             </div>
+          </div>
+
+          <div className="sync-status-bar" aria-live="polite">
+            <span className="watching-badge">
+              {isConnected ? 'Watching together' : 'Waiting for your friend'}
+            </span>
+            <ResyncButton onClick={handleResync} isConnected={isConnected} />
           </div>
 
           <div className="participant-row" aria-live="polite">
