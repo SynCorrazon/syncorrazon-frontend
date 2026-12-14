@@ -1,6 +1,6 @@
 // src/components/VideoPlayer/VideoPlayer.jsx
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -51,6 +51,11 @@ const VideoPlayer = () => {
   const [room, setRoom] = useState(null);
   const [leavingRoom, setLeavingRoom] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
+  const [keyboardInset, setKeyboardInset] = useState(0);
+  const unreadRequestVersionRef = useRef(0);
+  const processedIncomingMessageRef = useRef(null);
   const videoId = extractYouTubeVideoId(videoUrl);
 
   const {
@@ -63,9 +68,115 @@ const VideoPlayer = () => {
     isLeader,
     participants,
     chatMessages,
+    latestIncomingMessage,
     isSocketConnected,
     sendChatMessage,
   } = useWebRTC(roomId, currentUser);
+
+  const refreshUnreadCount = useCallback(async (incrementOnFailure = false) => {
+    if (!room?.id || !currentUser) return;
+    const requestVersion = ++unreadRequestVersionRef.current;
+    try {
+      const token = await getBackendToken(currentUser);
+      if (!token) return;
+      const count = await roomApi.getUnreadChatCount(room.id, token);
+      if (requestVersion === unreadRequestVersionRef.current) setUnreadCount(count);
+    } catch (error) {
+      if (requestVersion === unreadRequestVersionRef.current && incrementOnFailure) {
+        setUnreadCount((count) => count + 1);
+      }
+      console.warn('Could not refresh unread chat count:', error.message);
+    }
+  }, [room?.id, currentUser]);
+
+  const markChatAsRead = useCallback(async () => {
+    unreadRequestVersionRef.current += 1;
+    setUnreadCount(0);
+    if (!room?.id || !currentUser) return;
+    try {
+      const token = await getBackendToken(currentUser);
+      if (token) await roomApi.markChatRead(room.id, token);
+    } catch (error) {
+      console.warn('Could not save chat read state:', error.message);
+    }
+  }, [room?.id, currentUser]);
+
+  const handleChatExpandedChange = (expanded) => {
+    if (expanded) {
+      void markChatAsRead();
+      if (!isFullscreen && window.matchMedia('(max-width: 1024px)').matches) {
+        videoWrapperRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    setIsChatExpanded(expanded);
+  };
+
+  useEffect(() => {
+    if (!room?.id || !currentUser) return;
+    if (isChatExpanded) void markChatAsRead();
+    else void refreshUnreadCount();
+  }, [room?.id, currentUser, isChatExpanded, markChatAsRead, refreshUnreadCount]);
+
+  useEffect(() => {
+    const incoming = latestIncomingMessage;
+    if (!incoming?.id || processedIncomingMessageRef.current === incoming.id) return;
+    processedIncomingMessageRef.current = incoming.id;
+    if (isChatExpanded) {
+      void markChatAsRead();
+      return;
+    }
+    void refreshUnreadCount(true);
+    if (isFullscreen) {
+      const preview = String(incoming.text || '').trim();
+      toast.info(`${incoming.userName || 'Your friend'}: ${preview.slice(0, 90)}${preview.length > 90 ? '…' : ''}`);
+    }
+  }, [latestIncomingMessage, isChatExpanded, isFullscreen, markChatAsRead, refreshUnreadCount, toast]);
+
+  useEffect(() => {
+    processedIncomingMessageRef.current = null;
+    unreadRequestVersionRef.current += 1;
+    setUnreadCount(0);
+  }, [roomId]);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    let baselineViewportHeight = viewport?.height ?? window.innerHeight;
+    const updateKeyboardState = () => {
+      const isMobile = window.matchMedia('(max-width: 1024px)').matches ||
+        window.matchMedia('(pointer: coarse)').matches;
+      const isTextEntryFocused = Boolean(document.activeElement?.matches?.(
+        'input, textarea, [contenteditable="true"]'
+      ));
+      const viewportHeight = viewport?.height ?? window.innerHeight;
+      if (!isTextEntryFocused) baselineViewportHeight = viewportHeight;
+      const heightLoss = Math.max(
+        0,
+        baselineViewportHeight - viewportHeight,
+        window.innerHeight - viewportHeight
+      );
+      const keyboardOpen = isMobile && isTextEntryFocused && heightLoss > 100;
+      const inset = keyboardOpen && viewport
+        ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+        : 0;
+      setIsKeyboardOpen(keyboardOpen);
+      setKeyboardInset(inset);
+    };
+
+    viewport?.addEventListener('resize', updateKeyboardState);
+    viewport?.addEventListener('scroll', updateKeyboardState);
+    document.addEventListener('focusin', updateKeyboardState);
+    document.addEventListener('focusout', updateKeyboardState);
+    window.addEventListener('resize', updateKeyboardState);
+    updateKeyboardState();
+
+    return () => {
+      viewport?.removeEventListener('resize', updateKeyboardState);
+      viewport?.removeEventListener('scroll', updateKeyboardState);
+      document.removeEventListener('focusin', updateKeyboardState);
+      document.removeEventListener('focusout', updateKeyboardState);
+      window.removeEventListener('resize', updateKeyboardState);
+    };
+  }, []);
 
   const syncStateRef = useRef({ isLeader, isConnected, sendCommand });
   useEffect(() => {
@@ -352,7 +463,10 @@ const VideoPlayer = () => {
   // Keep the page mounted while loading: the YouTube player needs #youtube-player
   // in the DOM to become ready, so the loader is an overlay, not an early return.
   return (
-    <div className={`video-player-container theme-${theme}`}>
+    <div
+      className={`video-player-container theme-${theme}${isKeyboardOpen ? ' keyboard-open' : ''}`}
+      style={{ '--keyboard-inset': `${keyboardInset}px` }}
+    >
       {isLoading && (
         <div
           style={{
@@ -380,7 +494,7 @@ const VideoPlayer = () => {
         isConnected={isConnected}
         syncStatusMessage={isConnected ? syncStatusMessage : 'Waiting'}
         isChatExpanded={isChatExpanded}
-        onChatToggle={() => setIsChatExpanded((expanded) => !expanded)}
+        onChatToggle={() => handleChatExpandedChange(!isChatExpanded)}
       />
 
       <div
@@ -429,6 +543,16 @@ const VideoPlayer = () => {
               enabled={areLiveCommentsEnabled}
               isChatConnected={isSocketConnected}
             />
+            {isKeyboardOpen && (
+              <button
+                type="button"
+                className="mini-player-restore"
+                onClick={() => document.activeElement?.blur?.()}
+                aria-label="Close keyboard and return to the full video"
+              >
+                Expand video
+              </button>
+            )}
             {isFullscreen && (
               <div className="fullscreen-chat-controls">
                 <ChatOverlay
@@ -438,7 +562,8 @@ const VideoPlayer = () => {
                   isChatConnected={isSocketConnected}
                   isPeerConnected={isConnected}
                   isExpanded={isChatExpanded}
-                  setIsExpanded={setIsChatExpanded}
+                  setIsExpanded={handleChatExpandedChange}
+                  unreadCount={unreadCount}
                   isFullscreen
                 />
               </div>
@@ -503,7 +628,8 @@ const VideoPlayer = () => {
               isChatConnected={isSocketConnected}
               isPeerConnected={isConnected}
               isExpanded={isChatExpanded}
-              setIsExpanded={setIsChatExpanded}
+              setIsExpanded={handleChatExpandedChange}
+              unreadCount={unreadCount}
             />
           </div>
         )}
@@ -515,7 +641,8 @@ const VideoPlayer = () => {
             isChatConnected={isSocketConnected}
             isPeerConnected={isConnected}
             isExpanded={isChatExpanded}
-            setIsExpanded={setIsChatExpanded}
+            setIsExpanded={handleChatExpandedChange}
+            unreadCount={unreadCount}
           />
         )}
       </div>

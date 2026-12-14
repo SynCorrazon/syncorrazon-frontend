@@ -245,6 +245,26 @@ export const roomApi = {
     return result.data;
   },
   deactivateRoom: async (roomId, token) => roomApi.deleteRoom(roomId, token),
+  getUnreadChatCount: async (roomId, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(
+      `${api}/rooms/${encodeURIComponent(roomId)}/chat/unread-count`,
+      "GET",
+      undefined,
+      token
+    );
+    return result.data?.data?.unreadCount ?? 0;
+  },
+  markChatRead: async (roomId, token) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(
+      `${api}/rooms/${encodeURIComponent(roomId)}/chat/read`,
+      "POST",
+      undefined,
+      token
+    );
+    return result.data?.data;
+  },
 };
 
 export const supportApi = {
