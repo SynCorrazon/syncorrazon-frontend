@@ -1013,7 +1013,7 @@
 }
 
 /* Override app-wide theme backgrounds without changing the user's saved theme. */
-:root[data-theme] .landing-page {
+html:root[data-theme] .landing-page {
   color: var(--theme-text);
   background: radial-gradient(
       ellipse at 86% 12%,
