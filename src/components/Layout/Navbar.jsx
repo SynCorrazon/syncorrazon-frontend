@@ -11,6 +11,8 @@ const Navbar = ({
   isLeaving = false,
   isChatExpanded,
   onChatToggle,
+  syncStatus = 'yellow',
+  syncStatusMessage = 'Waiting for your friend',
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -37,6 +39,12 @@ const Navbar = ({
       <div className="navbar-left">
         <LogoPlaceholder />
       </div>
+      {roomCode && (
+        <div className={`navbar-sync-indicator sync-health-${syncStatus}`} role="status" aria-live="polite">
+          <i aria-hidden="true" />
+          <span>{syncStatusMessage}</span>
+        </div>
+      )}
 
       <div className="navbar-right">
         {roomCode && (

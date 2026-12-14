@@ -413,3 +413,49 @@
     margin-left: auto;
   }
 }
+
+
+/* Single heartbeat status indicator in the top room navbar. */
+.navbar-sync-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(38vw, 360px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 7px 12px;
+  color: var(--theme-text);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.navbar-sync-indicator i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.navbar-sync-indicator.sync-health-green { color: #36d88b; }
+.navbar-sync-indicator.sync-health-yellow { color: #facc15; }
+.navbar-sync-indicator.sync-health-orange { color: #fb923c; }
+.navbar-sync-indicator.sync-health-red { color: #f87171; }
+
+@media (max-width: 768px) {
+  .navbar-sync-indicator {
+    left: 50%;
+    max-width: 38vw;
+    padding: 6px 4px;
+    font-size: 10px;
+    gap: 6px;
+  }
+}
