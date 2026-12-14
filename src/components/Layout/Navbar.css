@@ -383,3 +383,33 @@
     flex-basis: 38px;
   }
 }
+
+
+/* Keep the room controls grouped at the right edge at compact widths. */
+@media (max-width: 1100px) {
+  .navbar {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+
+  .navbar-right {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: nowrap;
+  }
+
+  .navbar-right {
+    width: auto;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-left: auto;
+  }
+}
