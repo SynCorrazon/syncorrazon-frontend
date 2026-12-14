@@ -58,9 +58,8 @@ const Navbar = ({
           >
             {isChatExpanded ? (
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 8.5 12 15l9-6.5" />
+                <path d="M3 8.5 12 2l9 6.5" />
                 <path d="M3 8.5V19h18V8.5" />
-                <path d="m3 8.5 2-3h14l2 3" />
               </svg>
             ) : (
               <svg viewBox="0 0 24 24" aria-hidden="true">

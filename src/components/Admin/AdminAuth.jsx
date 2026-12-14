@@ -6,6 +6,7 @@ const AdminAuth = ({ children }) => {
   const { currentUser, login, logout, loading: authLoading } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [checking, setChecking] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -96,17 +97,59 @@ const AdminAuth = ({ children }) => {
             required
           />
           <label className="admin-auth-label" htmlFor="admin-password">Password</label>
-          <input
-            id="admin-password"
-            className="admin-auth-input"
-            type="password"
-            autoComplete="current-password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            disabled={submitting}
-            required
-          />
+          <div style={{ position: 'relative', width: '100%' }}>
+            <input
+              id="admin-password"
+              className="admin-auth-input"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              disabled={submitting}
+              required
+              style={{ paddingRight: '48px' }}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((visible) => !visible)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
+              title={showPassword ? 'Hide password' : 'Show password'}
+              disabled={submitting}
+              style={{
+                position: 'absolute',
+                right: '10px',
+                top: '50%',
+                transform: 'translateY(-50%)',
+                display: 'grid',
+                placeItems: 'center',
+                width: '30px',
+                height: '30px',
+                padding: 0,
+                border: 0,
+                borderRadius: '6px',
+                color: 'var(--theme-muted)',
+                background: 'transparent',
+                cursor: submitting ? 'not-allowed' : 'pointer',
+              }}
+            >
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {showPassword ? (
+                  <>
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </>
+                ) : (
+                  <>
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a15.8 15.8 0 0 1-3.1 3.9" />
+                    <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.3 3.3-.7" />
+                  </>
+                )}
+              </svg>
+            </button>
+          </div>
           {error && <p className="admin-auth-error" role="alert">{error}</p>}
           <button className="admin-auth-btn" type="submit" disabled={submitting}>
             {submitting ? 'Signing in…' : 'Sign in to admin'}
