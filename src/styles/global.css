@@ -390,3 +390,170 @@ textarea:focus {
   box-shadow: 6px 6px 0 #f05a3c;
   transform: translate(-1px, -1px);
 }
+
+
+/* Figma light appearance mode. Theme identity remains independent of mode. */
+:root[data-mode='light'] {
+  color-scheme: light;
+  --theme-background: #F4F7FA;
+  --theme-background-gradient: #F4F7FA;
+  --theme-surface: #FFFFFF;
+  --theme-raised: #F1F5F9;
+  --theme-text: #101726;
+  --theme-muted: #667085;
+  --theme-accent: #0097BE;
+  --theme-line: rgba(16, 24, 40, 0.11);
+  --theme-shadow: rgba(30, 48, 78, 0.12);
+}
+
+:root[data-mode='light'][data-theme='glass'] {
+  --theme-background: #EAF7FF;
+  --theme-background-gradient: radial-gradient(circle at 12% 4%, rgba(66,204,255,0.3), transparent 34%), radial-gradient(circle at 92% 92%, rgba(196,104,255,0.26), transparent 38%), linear-gradient(145deg, #EAF7FF 0%, #F4EEFF 48%, #E7FBFF 100%);
+  --theme-surface: rgba(255,255,255,0.65);
+  --theme-raised: rgba(255,255,255,0.48);
+  --theme-text: #19203C;
+  --theme-muted: #65708F;
+  --theme-accent: #315F88;
+  --theme-line: rgba(255,255,255,0.82);
+  --theme-shadow: rgba(62,67,126,0.14);
+}
+
+:root[data-mode='light'][data-theme='bold'] {
+  --theme-background: #EEF2F8;
+  --theme-background-gradient: #EEF2F8;
+  --theme-surface: #FFFFFF;
+  --theme-raised: #EDF2F8;
+  --theme-text: #071C3D;
+  --theme-muted: #64748B;
+  --theme-accent: #0A2B65;
+  --theme-line: rgba(7,28,61,0.18);
+  --theme-shadow: rgba(20,43,80,0.15);
+}
+
+:root[data-mode='light'][data-theme='warm'] {
+  --theme-background: #F8F4FF;
+  --theme-background-gradient: #F8F4FF;
+  --theme-surface: rgba(255,253,255,0.92);
+  --theme-raised: #F2EBFC;
+  --theme-text: #29233B;
+  --theme-muted: #756D8D;
+  --theme-accent: #7546AA;
+  --theme-line: rgba(145,105,201,0.2);
+  --theme-shadow: rgba(83,54,121,0.14);
+}
+
+:root[data-mode='light'][data-theme='crimson-circuit'] {
+  --theme-background: #F5F2F2;
+  --theme-background-gradient: #F5F2F2;
+  --theme-surface: #FFFFFF;
+  --theme-raised: #F8EDEF;
+  --theme-text: #211719;
+  --theme-muted: #776A6D;
+  --theme-accent: #B20E2B;
+  --theme-line: rgba(190,25,51,0.18);
+  --theme-shadow: rgba(72,20,29,0.13);
+}
+
+:root[data-mode='light'][data-theme='rosewave'] {
+  --theme-background: #FFF2F9;
+  --theme-background-gradient: linear-gradient(145deg, #FFF2F9, #FCEBFF 58%, #FFF5FA);
+  --theme-surface: rgba(255,255,255,0.9);
+  --theme-raised: #FFF5FA;
+  --theme-text: #3B1930;
+  --theme-muted: #8B627C;
+  --theme-accent: #B52C7C;
+  --theme-line: rgba(222,86,165,0.24);
+  --theme-shadow: rgba(127,39,91,0.14);
+}
+
+:root[data-mode='light'][data-theme='verdant-pulse'] {
+  --theme-background: #EFF8F2;
+  --theme-background-gradient: #EFF8F2;
+  --theme-surface: rgba(251,255,252,0.94);
+  --theme-raised: #E6F5EB;
+  --theme-text: #153126;
+  --theme-muted: #617A6D;
+  --theme-accent: #187243;
+  --theme-line: rgba(38,155,88,0.22);
+  --theme-shadow: rgba(31,91,58,0.14);
+}
+
+:root[data-mode='light'][data-theme='silver-noir'] {
+  --theme-background: #F1F0ED;
+  --theme-background-gradient: #F1F0ED;
+  --theme-surface: #FAF9F6;
+  --theme-raised: #E8E6E1;
+  --theme-text: #171717;
+  --theme-muted: #6F6D68;
+  --theme-accent: #242424;
+  --theme-line: rgba(20,20,20,0.18);
+  --theme-shadow: rgba(20,20,20,0.12);
+}
+
+:root[data-theme='ember-grove'] {
+  --theme-background: #17180F;
+  --theme-background-gradient: linear-gradient(145deg, #17180F, #202016 58%, #0C0E08);
+  --theme-surface: #202016;
+  --theme-raised: #292B18;
+  --theme-text: #F4F0DF;
+  --theme-muted: #AAA78A;
+  --theme-accent: #D56A32;
+  --theme-line: rgba(190,110,51,0.2);
+  --theme-shadow: rgba(5,6,2,0.45);
+}
+
+:root[data-mode='light'][data-theme='ember-grove'] {
+  --theme-background: #F5F1E7;
+  --theme-background-gradient: #F5F1E7;
+  --theme-surface: #FFF9EE;
+  --theme-raised: #EAEAD5;
+  --theme-text: #302A1D;
+  --theme-muted: #7E765E;
+  --theme-accent: #A34C24;
+  --theme-line: rgba(181,91,42,0.23);
+  --theme-shadow: rgba(79,61,25,0.15);
+}
+
+/* Light-mode surfaces use the active palette across every app section. */
+:root[data-mode='light'] body,
+:root[data-mode='light'] #root {
+  background: var(--theme-background-gradient, var(--theme-background));
+  color: var(--theme-text);
+}
+
+:root[data-mode='light'] .video-player-container .video-meta,
+:root[data-mode='light'] .video-player-container .participant-row,
+:root[data-mode='light'] .video-player-container .chat-panel,
+:root[data-mode='light'] .video-player-container .chat-message-content,
+:root[data-mode='light'] .navbar-menu-items {
+  color: var(--theme-text);
+  background: var(--theme-surface);
+  border-color: var(--theme-line);
+  box-shadow: 0 12px 30px var(--theme-shadow);
+}
+
+:root[data-mode='light'] .video-player-container .participant-chip,
+:root[data-mode='light'] .video-player-container .chat-input,
+:root[data-mode='light'] .navbar-menu summary,
+:root[data-mode='light'] .navbar-menu-items .navbar-button,
+:root[data-mode='light'] .theme-selector select {
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  border-color: var(--theme-line);
+}
+
+:root[data-mode='light'] .video-player-container .chat-message-own .chat-message-content {
+  background: color-mix(in srgb, var(--theme-accent) 14%, var(--theme-surface));
+  border-color: color-mix(in srgb, var(--theme-accent) 30%, var(--theme-line));
+}
+
+:root[data-mode='light'] .theme-selector option {
+  color: #101726;
+  background: #FFFFFF;
+}
+
+:root[data-mode='light'] .theme-mode-toggle {
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  border-color: var(--theme-line);
+}

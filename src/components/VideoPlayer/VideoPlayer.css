@@ -855,3 +855,97 @@
   border-color: rgba(232,228,220,0.26);
   box-shadow: 0 14px 34px rgba(0,0,0,0.52), inset 0 1px 0 rgba(232,228,220,0.08);
 }
+
+
+/* Ember Grove: warm ember accents with a muted olive countertone. */
+:root[data-theme='ember-grove'] .video-player-container .video-meta,
+:root[data-theme='ember-grove'] .video-player-container .participant-row,
+:root[data-theme='ember-grove'] .video-player-container .chat-panel {
+  background: linear-gradient(155deg, #292B18, #18190F);
+  border-color: rgba(213,106,50,0.28);
+  box-shadow: 0 18px 42px rgba(5,6,2,0.48), inset 0 1px 0 rgba(204,206,143,0.06);
+}
+:root[data-theme='ember-grove'] .video-player-container .chat-message-own .chat-message-content {
+  background: linear-gradient(135deg, rgba(213,106,50,0.23), rgba(174,73,31,0.14));
+  border-color: rgba(213,106,50,0.36);
+}
+:root[data-theme='ember-grove'] .video-player-container .chat-message:not(.chat-message-own) .chat-message-content {
+  background: rgba(113,121,53,0.13);
+  border-color: rgba(139,148,67,0.2);
+}
+
+/* Explicit light-mode overrides prevent dark-only theme treatments from
+   leaking through on the watch-room panels. */
+:root[data-mode='light'] .video-player-container.theme-glass .video-meta,
+:root[data-mode='light'] .video-player-container.theme-glass .participant-row,
+:root[data-mode='light'] .video-player-container.theme-glass .chat-panel,
+:root[data-mode='light'] .video-player-container.theme-bold .video-meta,
+:root[data-mode='light'] .video-player-container.theme-bold .participant-row,
+:root[data-mode='light'] .video-player-container.theme-bold .chat-panel,
+:root[data-mode='light'] .video-player-container.theme-warm .video-meta,
+:root[data-mode='light'] .video-player-container.theme-warm .participant-row,
+:root[data-mode='light'] .video-player-container.theme-warm .chat-panel,
+:root[data-mode='light'] .video-player-container.theme-crimson-circuit .video-meta,
+:root[data-mode='light'] .video-player-container.theme-crimson-circuit .participant-row,
+:root[data-mode='light'] .video-player-container.theme-crimson-circuit .chat-panel,
+:root[data-mode='light'] .video-player-container.theme-rosewave .video-meta,
+:root[data-mode='light'] .video-player-container.theme-rosewave .participant-row,
+:root[data-mode='light'] .video-player-container.theme-rosewave .chat-panel,
+:root[data-mode='light'] .video-player-container.theme-verdant-pulse .video-meta,
+:root[data-mode='light'] .video-player-container.theme-verdant-pulse .participant-row,
+:root[data-mode='light'] .video-player-container.theme-verdant-pulse .chat-panel,
+:root[data-mode='light'] .video-player-container.theme-silver-noir .video-meta,
+:root[data-mode='light'] .video-player-container.theme-silver-noir .participant-row,
+:root[data-mode='light'] .video-player-container.theme-silver-noir .chat-panel,
+:root[data-mode='light'] .video-player-container.theme-ember-grove .video-meta,
+:root[data-mode='light'] .video-player-container.theme-ember-grove .participant-row,
+:root[data-mode='light'] .video-player-container.theme-ember-grove .chat-panel {
+  color: var(--theme-text);
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-line);
+  box-shadow: 0 12px 30px var(--theme-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-mode='light'] .video-player-container .participant-chip,
+:root[data-mode='light'] .video-player-container .chat-message-content,
+:root[data-mode='light'] .video-player-container .chat-input {
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  border-color: var(--theme-line);
+}
+
+:root[data-mode='light'] .video-player-container .chat-message-own .chat-message-content {
+  background: color-mix(in srgb, var(--theme-accent) 14%, var(--theme-surface));
+  border-color: color-mix(in srgb, var(--theme-accent) 30%, var(--theme-line));
+}
+:root[data-mode='light'] .video-player-container.theme-bold .video-meta,
+:root[data-mode='light'] .video-player-container.theme-bold .participant-row,
+:root[data-mode='light'] .video-player-container.theme-bold .chat-panel {
+  border: 2px solid #0A2B65;
+  box-shadow: 8px 8px 0 #FFE24A, 0 20px 45px rgba(20,43,80,0.15);
+  border-radius: 4px;
+}
+:root[data-mode='light'] .video-player-container.theme-glass .video-meta,
+:root[data-mode='light'] .video-player-container.theme-glass .participant-row,
+:root[data-mode='light'] .video-player-container.theme-glass .chat-panel {
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+}
+:root[data-mode='light'] .video-player-container .chat-header,
+:root[data-mode='light'] .video-player-container .chat-input-form {
+  border-color: var(--theme-line);
+}
+:root[data-mode='light'] .video-player-container .chat-header-title,
+:root[data-mode='light'] .video-player-container .chat-message-username,
+:root[data-mode='light'] .video-player-container .chat-message-text,
+:root[data-mode='light'] .video-player-container .participant-row strong,
+:root[data-mode='light'] .video-player-container .video-meta h1 {
+  color: var(--theme-text);
+}
+:root[data-mode='light'] .video-player-container .chat-message-time,
+:root[data-mode='light'] .video-player-container .video-meta p,
+:root[data-mode='light'] .video-player-container .participant-identity > span {
+  color: var(--theme-muted);
+}
