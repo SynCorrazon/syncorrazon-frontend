@@ -73,6 +73,103 @@ const VideoPlayer = () => {
     sendChatMessage,
   } = useWebRTC(roomId, currentUser);
 
+  const refreshUnreadCount = useCallback(async (incrementOnFailure = false) => {
+    if (!room?.id || !currentUser) return;
+    const requestVersion = ++unreadRequestVersionRef.current;
+    try {
+      const token = await getBackendToken(currentUser);
+      if (!token) return;
+      const count = await roomApi.getUnreadChatCount(room.id, token);
+      if (requestVersion === unreadRequestVersionRef.current) setUnreadCount(count);
+    } catch (error) {
+      if (requestVersion === unreadRequestVersionRef.current && incrementOnFailure) {
+        setUnreadCount((count) => count + 1);
+      }
+      console.warn('Could not refresh unread chat count:', error.message);
+    }
+  }, [room?.id, currentUser]);
+
+  const markChatAsRead = useCallback(async () => {
+    unreadRequestVersionRef.current += 1;
+    setUnreadCount(0);
+    if (!room?.id || !currentUser) return;
+    try {
+      const token = await getBackendToken(currentUser);
+      if (token) await roomApi.markChatRead(room.id, token);
+    } catch (error) {
+      console.warn('Could not save chat read state:', error.message);
+    }
+  }, [room?.id, currentUser]);
+
+  const handleChatExpandedChange = (expanded) => {
+    if (expanded) {
+      void markChatAsRead();
+      if (!isFullscreen && window.matchMedia('(max-width: 1024px)').matches) {
+        videoWrapperRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    setIsChatExpanded(expanded);
+  };
+
+  useEffect(() => {
+    if (room?.id && currentUser) void refreshUnreadCount();
+  }, [room?.id, currentUser, refreshUnreadCount]);
+
+  useEffect(() => {
+    const incoming = latestIncomingMessage;
+    if (!incoming?.id || processedIncomingMessageRef.current === incoming.id) return;
+    processedIncomingMessageRef.current = incoming.id;
+    if (isChatExpanded) {
+      void markChatAsRead();
+      return;
+    }
+    void refreshUnreadCount(true);
+    if (isFullscreen) {
+      const preview = String(incoming.text || '').trim();
+      toast.info(`${incoming.userName || 'Your friend'}: ${preview.slice(0, 90)}${preview.length > 90 ? '…' : ''}`);
+    }
+  }, [latestIncomingMessage, isChatExpanded, isFullscreen, markChatAsRead, refreshUnreadCount, toast]);
+
+  useEffect(() => {
+    processedIncomingMessageRef.current = null;
+    unreadRequestVersionRef.current += 1;
+    setUnreadCount(0);
+  }, [roomId]);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const updateKeyboardState = () => {
+      const isMobile = window.matchMedia('(max-width: 1024px)').matches ||
+        window.matchMedia('(pointer: coarse)').matches;
+      const isTextEntryFocused = Boolean(document.activeElement?.matches?.(
+        'input, textarea, [contenteditable="true"]'
+      ));
+      const viewportHeight = viewport?.height ?? window.innerHeight;
+      const heightLoss = Math.max(0, window.innerHeight - viewportHeight);
+      const keyboardOpen = isMobile && isTextEntryFocused && heightLoss > 100;
+      const inset = keyboardOpen && viewport
+        ? Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop)
+        : 0;
+      setIsKeyboardOpen(keyboardOpen);
+      setKeyboardInset(inset);
+    };
+
+    viewport?.addEventListener('resize', updateKeyboardState);
+    viewport?.addEventListener('scroll', updateKeyboardState);
+    document.addEventListener('focusin', updateKeyboardState);
+    document.addEventListener('focusout', updateKeyboardState);
+    window.addEventListener('resize', updateKeyboardState);
+    updateKeyboardState();
+
+    return () => {
+      viewport?.removeEventListener('resize', updateKeyboardState);
+      viewport?.removeEventListener('scroll', updateKeyboardState);
+      document.removeEventListener('focusin', updateKeyboardState);
+      document.removeEventListener('focusout', updateKeyboardState);
+      window.removeEventListener('resize', updateKeyboardState);
+    };
+  }, []);
+
   const syncStateRef = useRef({ isLeader, isConnected, sendCommand });
   useEffect(() => {
     syncStateRef.current = { isLeader, isConnected, sendCommand };
