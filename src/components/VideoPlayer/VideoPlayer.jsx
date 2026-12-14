@@ -185,6 +185,8 @@ const VideoPlayer = () => {
 
   const {
     drift,
+    syncStatus,
+    syncStatusMessage,
     startHeartbeat,
     stopHeartbeat,
     manualResync,
@@ -609,6 +611,10 @@ const VideoPlayer = () => {
           <div className="sync-status-bar" aria-live="polite">
             <span className="watching-badge">
               {isConnected ? 'Watching together' : 'Waiting for your friend'}
+            </span>
+            <span className={`sync-health-indicator sync-health-${isConnected ? syncStatus : 'yellow'}`}>
+              <i aria-hidden="true" />
+              {isConnected ? syncStatusMessage : 'Waiting for your friend'}
             </span>
             <ResyncButton onClick={handleResync} isConnected={isConnected} />
           </div>
