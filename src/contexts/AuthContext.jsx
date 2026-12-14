@@ -6,13 +6,12 @@ import {
   GoogleAuthProvider,
   signOut,
   onAuthStateChanged,
+  updateProfile,
 } from 'firebase/auth';
 import { auth } from '../services/firebase';
 
-// Create the context
 const AuthContext = createContext();
 
-// Custom hook to use AuthContext anywhere
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -21,33 +20,39 @@ export const useAuth = () => {
   return context;
 };
 
-// AuthProvider component – wraps the whole app
 export const AuthProvider = ({ children }) => {
   const [currentUser, setCurrentUser] = useState(null);
+  const [, setUserVersion] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  // Signup with email/password
   const signup = (email, password) => {
     return createUserWithEmailAndPassword(auth, email, password);
   };
 
-  // Login with email/password
   const login = (email, password) => {
     return signInWithEmailAndPassword(auth, email, password);
   };
 
-  // Login with Google
   const loginWithGoogle = () => {
     const provider = new GoogleAuthProvider();
     return signInWithPopup(auth, provider);
   };
 
-  // Logout
   const logout = () => {
     return signOut(auth);
   };
 
-  // Listen for auth state changes
+  const updateDisplayName = async (displayName) => {
+    if (!currentUser) throw new Error('You must be signed in to update your profile.');
+    const normalizedName = displayName.trim();
+    if (normalizedName.length < 2 || normalizedName.length > 32) {
+      throw new Error('Display name must be between 2 and 32 characters.');
+    }
+    await updateProfile(currentUser, { displayName: normalizedName });
+    setUserVersion((version) => version + 1);
+    return normalizedName;
+  };
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setCurrentUser(user);
@@ -56,7 +61,6 @@ export const AuthProvider = ({ children }) => {
     return unsubscribe;
   }, []);
 
-  // Value object provided to all children
   const value = {
     currentUser,
     loading,
@@ -64,6 +68,7 @@ export const AuthProvider = ({ children }) => {
     login,
     loginWithGoogle,
     logout,
+    updateDisplayName,
   };
 
   return (
