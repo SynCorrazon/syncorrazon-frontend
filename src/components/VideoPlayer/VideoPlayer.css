@@ -605,3 +605,122 @@
   }
 }
 
+/* Watch-room surfaces: give every appearance theme a visible, consistent
+   treatment instead of letting the metadata and presence panels fall back
+   to the minimalist surface. */
+.video-player-container .video-meta,
+.video-player-container .participant-row,
+.video-player-container .chat-panel {
+  color: var(--theme-text);
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-line);
+  box-shadow: 0 12px 30px var(--theme-shadow);
+}
+
+.video-player-container .participant-chip {
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  border-color: var(--theme-line);
+}
+
+.video-player-container .chat-panel {
+  overflow: hidden;
+}
+
+.video-player-container .chat-header,
+.video-player-container .chat-input-form {
+  border-color: var(--theme-line);
+}
+
+.video-player-container .chat-message-content {
+  background: var(--theme-raised);
+  border-color: var(--theme-line);
+}
+
+.video-player-container .chat-message-own .chat-message-content {
+  background: color-mix(in srgb, var(--theme-accent) 16%, var(--theme-surface));
+  border-color: color-mix(in srgb, var(--theme-accent) 42%, var(--theme-line));
+}
+
+.video-player-container .chat-input {
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  border-color: var(--theme-line);
+}
+
+.video-player-container .chat-send-btn {
+  color: var(--theme-background);
+  background: var(--theme-accent);
+}
+
+/* Glassmorphism */
+:root[data-theme='glass'] .video-player-container .video-meta,
+:root[data-theme='glass'] .video-player-container .participant-row,
+:root[data-theme='glass'] .video-player-container .chat-panel {
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(177,221,255,0.07) 48%, rgba(155,113,234,0.12));
+  border-color: rgba(235,248,255,0.42);
+  box-shadow: 0 22px 55px rgba(5,7,28,0.42), inset 0 1px 0 rgba(255,255,255,0.28);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+}
+
+/* Cobalt Signal */
+:root[data-theme='bold'] .video-player-container .video-meta,
+:root[data-theme='bold'] .video-player-container .participant-row,
+:root[data-theme='bold'] .video-player-container .chat-panel {
+  background: linear-gradient(145deg, #0b2a60, #071c3d);
+  border: 2px solid rgba(255,226,74,0.78);
+  border-radius: 8px;
+  box-shadow: 6px 6px 0 rgba(240,90,60,0.82), 0 18px 38px rgba(0,5,20,0.45);
+}
+
+:root[data-theme='bold'] .video-player-container .participant-chip {
+  border-radius: 5px;
+  border-color: rgba(255,226,74,0.48);
+}
+
+/* Warm & Cozy */
+:root[data-theme='warm'] .video-player-container .video-meta,
+:root[data-theme='warm'] .video-player-container .participant-row,
+:root[data-theme='warm'] .video-player-container .chat-panel {
+  background: linear-gradient(145deg, #241a31, #1a1424);
+  border-color: rgba(183,131,246,0.34);
+  border-radius: 18px;
+  box-shadow: 0 14px 36px rgba(8,3,15,0.38), 0 0 22px rgba(183,131,246,0.08);
+}
+
+/* Crimson Circuit */
+:root[data-theme='crimson-circuit'] .video-player-container .video-meta,
+:root[data-theme='crimson-circuit'] .video-player-container .participant-row,
+:root[data-theme='crimson-circuit'] .video-player-container .chat-panel {
+  background: linear-gradient(145deg, #10090b, #090708);
+  border-color: rgba(255,38,63,0.42);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.5), 0 0 20px rgba(255,38,63,0.1);
+}
+
+/* Rosewave */
+:root[data-theme='rosewave'] .video-player-container .video-meta,
+:root[data-theme='rosewave'] .video-player-container .participant-row,
+:root[data-theme='rosewave'] .video-player-container .chat-panel {
+  background: linear-gradient(135deg, rgba(65,20,57,0.94), rgba(28,10,27,0.96));
+  border-color: rgba(255,92,184,0.34);
+  box-shadow: 0 14px 38px rgba(0,0,0,0.36), 0 0 24px rgba(255,92,184,0.1);
+}
+
+/* Verdant Pulse */
+:root[data-theme='verdant-pulse'] .video-player-container .video-meta,
+:root[data-theme='verdant-pulse'] .video-player-container .participant-row,
+:root[data-theme='verdant-pulse'] .video-player-container .chat-panel {
+  background: linear-gradient(145deg, #0b1d15, #081711);
+  border-color: rgba(82,242,154,0.3);
+  box-shadow: 0 14px 34px rgba(0,0,0,0.38), 0 0 20px rgba(82,242,154,0.07);
+}
+
+/* Silver Noir */
+:root[data-theme='silver-noir'] .video-player-container .video-meta,
+:root[data-theme='silver-noir'] .video-player-container .participant-row,
+:root[data-theme='silver-noir'] .video-player-container .chat-panel {
+  background: linear-gradient(145deg, #191919, #0f0f0f);
+  border-color: rgba(232,228,220,0.26);
+  box-shadow: 0 14px 34px rgba(0,0,0,0.52), inset 0 1px 0 rgba(232,228,220,0.08);
+}
