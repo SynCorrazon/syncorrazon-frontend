@@ -20,6 +20,7 @@ import {
 } from '../../utils/youtube';
 import { getBackendToken, roomApi } from '../../services/api';
 import './VideoPlayer.css';
+import RoomExitReview from './RoomExitReview';
 
 const formatTime = (seconds) => {
   const totalSeconds = Math.max(0, Math.floor(seconds || 0));
@@ -50,6 +51,7 @@ const VideoPlayer = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [room, setRoom] = useState(null);
   const [leavingRoom, setLeavingRoom] = useState(false);
+  const [showExitReview, setShowExitReview] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
@@ -412,7 +414,7 @@ const VideoPlayer = () => {
       await roomApi.leaveRoom(roomId, token);
       leaveRoom();
       stopHeartbeat();
-      navigate('/lobby', { replace: true });
+      setShowExitReview(true);
       return true;
     } catch (error) {
       console.error('Leave room error:', error);
@@ -440,7 +442,7 @@ const VideoPlayer = () => {
       await roomApi.deactivateRoom(room.id || roomId, token);
       leaveRoom();
       stopHeartbeat();
-      navigate('/lobby', { replace: true });
+      setShowExitReview(true);
     } catch (error) {
       console.error('Deactivate room error:', error);
       toast.error(error.message || 'Could not deactivate the room. Please try again.');
@@ -481,6 +483,14 @@ const VideoPlayer = () => {
         >
           <Loader />
         </div>
+      )}
+      {showExitReview && (
+        <RoomExitReview
+          userId={currentUser?.uid}
+          currentUser={currentUser}
+          roomId={room?.id || roomId}
+          onComplete={() => navigate('/lobby', { replace: true })}
+        />
       )}
       <Navbar
         roomCode={roomId}
