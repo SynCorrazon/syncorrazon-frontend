@@ -17,7 +17,6 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
-    "clean:generated": "node -e \"require('child_process').execSync('git restore -- build')\"",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "lint": "eslint src/",
