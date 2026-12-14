@@ -42,6 +42,7 @@ const VideoPlayer = () => {
   const [videoUrl, setVideoUrl] = useState('');
   const [videoTitle, setVideoTitle] = useState('Your video');
   const [videoAuthor, setVideoAuthor] = useState('');
+  const [isMovieTitleVisible, setIsMovieTitleVisible] = useState(true);
   const [playback, setPlayback] = useState({ currentTime: 0, duration: 0 });
   const [isPlaying, setIsPlaying] = useState(false);
   const [isChatExpanded, setIsChatExpanded] = useState(false);
@@ -570,12 +571,27 @@ const VideoPlayer = () => {
             )}
           </div>
 
-          <div className="video-meta">
-            <div>
-              <h1>{videoTitle}</h1>
-              {videoAuthor && <p>{videoAuthor}</p>}
+          <div className={`video-meta${isMovieTitleVisible ? '' : ' movie-title-hidden'}`}>
+            <div className="video-title-details" aria-live="polite">
+              {isMovieTitleVisible && (
+                <>
+                  <h1>{videoTitle}</h1>
+                  {videoAuthor && <p>{videoAuthor}</p>}
+                </>
+              )}
             </div>
             <div className="video-meta-actions">
+              <button
+                type="button"
+                className="video-title-toggle"
+                onClick={() => setIsMovieTitleVisible((visible) => !visible)}
+                aria-pressed={!isMovieTitleVisible}
+                aria-label={isMovieTitleVisible ? 'Hide movie title' : 'Show movie title'}
+                title={isMovieTitleVisible ? 'Hide movie title' : 'Show movie title'}
+              >
+                <span aria-hidden="true">{isMovieTitleVisible ? '◉' : '◎'}</span>
+                <span>{isMovieTitleVisible ? 'Hide title' : 'Show title'}</span>
+              </button>
               <span className="watching-badge">
                 {isConnected ? 'Watching together' : 'Waiting for your friend'}
               </span>
