@@ -10,26 +10,40 @@ const THEME_OPTIONS = [
   { value: 'rosewave', label: 'Rosewave' },
   { value: 'verdant-pulse', label: 'Verdant Pulse' },
   { value: 'silver-noir', label: 'Silver Noir' },
+  { value: 'ember-grove', label: 'Ember Grove' },
 ];
 
 const ThemeSelector = ({ placement = 'floating' }) => {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, mode, toggleMode } = useTheme();
+  const nextMode = mode === 'dark' ? 'light' : 'dark';
 
   return (
-    <label className={`theme-selector theme-selector--${placement}`}>
-      <span>Theme</span>
-      <select
-        aria-label="Choose appearance theme"
-        value={theme}
-        onChange={(event) => setTheme(event.target.value)}
+    <div className={`theme-controls theme-controls--${placement}`}>
+      <label className="theme-selector">
+        <span>Theme</span>
+        <select
+          aria-label="Choose appearance theme"
+          value={theme}
+          onChange={(event) => setTheme(event.target.value)}
+        >
+          {THEME_OPTIONS.map(({ value, label }) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        type="button"
+        className="theme-mode-toggle"
+        onClick={toggleMode}
+        aria-label={`Switch to ${nextMode} mode`}
+        title={`Switch to ${nextMode} mode`}
       >
-        {THEME_OPTIONS.map(({ value, label }) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
-    </label>
+        <span aria-hidden="true">{mode === 'dark' ? '☀' : '☾'}</span>
+        <span>{mode === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+      </button>
+    </div>
   );
 };
 
