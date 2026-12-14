@@ -52,6 +52,7 @@ const VideoPlayer = () => {
   const [room, setRoom] = useState(null);
   const [leavingRoom, setLeavingRoom] = useState(false);
   const [showExitReview, setShowExitReview] = useState(false);
+  const finishExitReview = useCallback(() => navigate('/lobby', { replace: true }), [navigate]);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
@@ -489,7 +490,7 @@ const VideoPlayer = () => {
           userId={currentUser?.uid}
           currentUser={currentUser}
           roomId={room?.id || roomId}
-          onComplete={() => navigate('/lobby', { replace: true })}
+          onComplete={finishExitReview}
         />
       )}
       <Navbar
