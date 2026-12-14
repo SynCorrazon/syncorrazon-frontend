@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import ApprovedReviews from '../common/ApprovedReviews';
-import ThemeSelector from '../Layout/ThemeSelector';
 import './LandingPage.css';
 
 const FAQ_ITEMS = [
@@ -72,10 +71,6 @@ const LandingPage = () => (
         <span>SynCorrazon</span>
       </Link>
       <div className="landing-nav-actions">
-        <ThemeSelector placement="navbar" />
-        <Link to="/login" className="landing-signin">
-          Sign in
-        </Link>
         <Link to="/signup" className="landing-nav-cta">
           Start watching
         </Link>

@@ -990,3 +990,35 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* The public landing page keeps a clean, fixed light appearance.
+   In-app theme and dark-mode preferences apply after visitors enter the app. */
+.landing-page {
+  --theme-background: #F4F7FA;
+  --theme-surface: #FFFFFF;
+  --theme-raised: #F1F5F9;
+  --theme-text: #101726;
+  --theme-muted: #667085;
+  --theme-accent: #0097BE;
+  --theme-line: rgba(16, 24, 40, 0.11);
+  --theme-shadow: rgba(30, 48, 78, 0.12);
+  color: var(--theme-text);
+  background: radial-gradient(
+      ellipse at 86% 12%,
+      var(--theme-shadow),
+      transparent 34%
+    ),
+    var(--theme-background);
+}
+
+/* Override app-wide theme backgrounds without changing the user's saved theme. */
+html:root[data-theme] .landing-page {
+  color: var(--theme-text);
+  background: radial-gradient(
+      ellipse at 86% 12%,
+      var(--theme-shadow),
+      transparent 34%
+    ),
+    var(--theme-background);
+}
