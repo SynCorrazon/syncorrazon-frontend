@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { getBackendToken, roomReviewApi } from '../../services/api';
-import { useAuth } from '../../contexts/AuthContext';
 import './RoomExitReview.css';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
