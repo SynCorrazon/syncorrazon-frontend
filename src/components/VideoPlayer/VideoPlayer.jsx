@@ -185,7 +185,6 @@ const VideoPlayer = () => {
 
   const {
     drift,
-    syncStatus,
     startHeartbeat,
     stopHeartbeat,
     manualResync,
