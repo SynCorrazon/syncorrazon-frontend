@@ -3,8 +3,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../common/ToastContainer';
 import LogoPlaceholder from '../common/LogoPlaceholder';
-import ThemeSelector from './ThemeSelector';
-import { useTheme } from '../../contexts/ThemeContext';
 import './Navbar.css';
 
 const Navbar = ({
@@ -21,7 +19,6 @@ const Navbar = ({
   const { pathname } = useLocation();
   const { logout } = useAuth();
   const toast = useToast();
-  const { mode, toggleMode } = useTheme();
 
   const handleCopyInvite = () => {
     const inviteLink = `${window.location.origin}/room/${roomCode}`;
@@ -71,26 +68,13 @@ const Navbar = ({
               <span>{isChatExpanded ? 'Open' : 'Closed'}</span>
             </button>
             <span
-              className={`navbar-sync-status${
-                isConnected ? ' is-connected' : ''
-              }`}
+              className={`navbar-sync-status${isConnected ? ' is-connected' : ''}`}
               aria-live="polite"
             >
-              <i /> Sync{' '}
-              <strong>{isConnected ? syncStatusMessage : 'Waiting'}</strong>
+              <i /> Sync <strong>{isConnected ? syncStatusMessage : 'Waiting'}</strong>
             </span>
           </>
         )}
-        <button
-          type="button"
-          className="navbar-mode-toggle"
-          onClick={toggleMode}
-          aria-label={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}
-          title={`Switch to ${mode === 'dark' ? 'light' : 'dark'} mode`}
-        >
-          <span aria-hidden="true">{mode === 'dark' ? '☀' : '☾'}</span>
-          <span>{mode === 'dark' ? 'Light mode' : 'Dark mode'}</span>
-        </button>
         <details className="navbar-menu">
           <summary aria-label="Open room and account options">Menu</summary>
           <div className="navbar-menu-items">
@@ -104,7 +88,11 @@ const Navbar = ({
                 Back to rooms
               </button>
             )}
-            <ThemeSelector placement="navbar" showModeToggle={false} />
+            {pathname !== '/settings' && (
+              <button className="navbar-button navbar-support-btn" onClick={() => navigate('/settings')}>
+                Settings
+              </button>
+            )}
             <button
               className="navbar-button navbar-support-btn"
               onClick={() => navigate('/report-issue', { state: { from: pathname } })}
