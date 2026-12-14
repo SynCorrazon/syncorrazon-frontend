@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import ApprovedReviews from '../common/ApprovedReviews';
+import { useTheme } from '../../contexts/ThemeContext';
 import './LandingPage.css';
 
 const FAQ_ITEMS = [
@@ -59,7 +60,11 @@ const appStructuredData = {
   ],
 };
 
-const LandingPage = () => (
+const LandingPage = () => {
+  const { mode, toggleMode } = useTheme();
+  const nextMode = mode === 'dark' ? 'light' : 'dark';
+
+  return (
   <main className="landing-page">
     <script type="application/ld+json">
       {JSON.stringify([appStructuredData, faqStructuredData])}
@@ -71,6 +76,15 @@ const LandingPage = () => (
         <span>SynCorrazon</span>
       </Link>
       <div className="landing-nav-actions">
+        <button
+          type="button"
+          className="landing-mode-toggle"
+          onClick={toggleMode}
+          aria-label={`Switch to ${nextMode} mode`}
+          title={`Switch to ${nextMode} mode`}
+        >
+          <span aria-hidden="true">{mode === 'dark' ? '☀' : '☾'}</span>
+        </button>
         <Link to="/signup" className="landing-nav-cta">
           Start watching
         </Link>
@@ -322,6 +336,7 @@ const LandingPage = () => (
       <Link to="/signup">Create a watch room</Link>
     </footer>
   </main>
-);
+  );
+};
 
 export default LandingPage;
