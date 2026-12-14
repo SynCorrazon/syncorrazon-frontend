@@ -620,7 +620,8 @@ const VideoPlayer = () => {
               isChatConnected={isSocketConnected}
               isPeerConnected={isConnected}
               isExpanded={isChatExpanded}
-              setIsExpanded={setIsChatExpanded}
+              setIsExpanded={handleChatExpandedChange}
+              unreadCount={unreadCount}
             />
           </div>
         )}
@@ -632,7 +633,8 @@ const VideoPlayer = () => {
             isChatConnected={isSocketConnected}
             isPeerConnected={isConnected}
             isExpanded={isChatExpanded}
-            setIsExpanded={setIsChatExpanded}
+            setIsExpanded={handleChatExpandedChange}
+            unreadCount={unreadCount}
           />
         )}
       </div>
