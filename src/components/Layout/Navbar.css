@@ -415,12 +415,13 @@
 }
 
 
-/* Single heartbeat status indicator in the top room navbar. */
+/* Futuristic heartbeat pill, centred in the top room navbar. */
 .navbar-sync-indicator {
+  --sync-glow: 54, 216, 139;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 9px;
   min-width: 0;
   position: absolute;
   left: 50%;
@@ -428,33 +429,64 @@
   max-width: min(38vw, 360px);
   overflow: hidden;
   text-overflow: ellipsis;
-  padding: 7px 12px;
-  color: var(--theme-text);
+  padding: 8px 16px;
+  color: rgb(var(--sync-glow));
+  background: rgba(var(--sync-glow), 0.11);
+  border: 1px solid rgba(var(--sync-glow), 0.48);
+  border-radius: 999px;
+  box-shadow:
+    0 0 8px rgba(var(--sync-glow), 0.18),
+    0 0 20px rgba(var(--sync-glow), 0.12),
+    inset 0 0 12px rgba(var(--sync-glow), 0.08);
   font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.015em;
   white-space: nowrap;
+  animation: sync-pill-glow 2.8s ease-in-out infinite;
+  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .navbar-sync-indicator i {
   display: inline-block;
-  width: 9px;
-  height: 9px;
-  flex: 0 0 9px;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 10px currentColor;
+  box-shadow: 0 0 6px currentColor, 0 0 13px currentColor;
+  animation: sync-dot-pulse 1.8s ease-in-out infinite;
 }
 
-.navbar-sync-indicator.sync-health-green { color: #36d88b; }
-.navbar-sync-indicator.sync-health-yellow { color: #facc15; }
-.navbar-sync-indicator.sync-health-orange { color: #fb923c; }
-.navbar-sync-indicator.sync-health-red { color: #f87171; }
+.navbar-sync-indicator.sync-health-green { --sync-glow: 54, 216, 139; }
+.navbar-sync-indicator.sync-health-yellow { --sync-glow: 250, 204, 21; }
+.navbar-sync-indicator.sync-health-orange { --sync-glow: 251, 146, 60; }
+.navbar-sync-indicator.sync-health-red { --sync-glow: 248, 113, 113; }
+
+@keyframes sync-pill-glow {
+  0%, 100% {
+    box-shadow: 0 0 7px rgba(var(--sync-glow), 0.16), 0 0 16px rgba(var(--sync-glow), 0.1), inset 0 0 10px rgba(var(--sync-glow), 0.06);
+  }
+  50% {
+    box-shadow: 0 0 11px rgba(var(--sync-glow), 0.3), 0 0 26px rgba(var(--sync-glow), 0.2), inset 0 0 14px rgba(var(--sync-glow), 0.12);
+  }
+}
+
+@keyframes sync-dot-pulse {
+  0%, 100% { opacity: 0.82; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-sync-indicator,
+  .navbar-sync-indicator i {
+    animation: none;
+  }
+}
 
 @media (max-width: 768px) {
   .navbar-sync-indicator {
-    left: 50%;
     max-width: 38vw;
-    padding: 6px 4px;
+    padding: 6px 10px;
     font-size: 10px;
     gap: 6px;
   }
