@@ -455,7 +455,10 @@ const VideoPlayer = () => {
   // Keep the page mounted while loading: the YouTube player needs #youtube-player
   // in the DOM to become ready, so the loader is an overlay, not an early return.
   return (
-    <div className={`video-player-container theme-${theme}`}>
+    <div
+      className={`video-player-container theme-${theme}${isKeyboardOpen ? ' keyboard-open' : ''}`}
+      style={{ '--keyboard-inset': `${keyboardInset}px` }}
+    >
       {isLoading && (
         <div
           style={{
@@ -483,7 +486,7 @@ const VideoPlayer = () => {
         isConnected={isConnected}
         syncStatusMessage={isConnected ? syncStatusMessage : 'Waiting'}
         isChatExpanded={isChatExpanded}
-        onChatToggle={() => setIsChatExpanded((expanded) => !expanded)}
+        onChatToggle={() => handleChatExpandedChange(!isChatExpanded)}
       />
 
       <div
