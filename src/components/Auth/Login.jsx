@@ -150,6 +150,10 @@ const Login = () => {
         </button>
 
         <p className="auth-footer">
+          <Link to="/forgot-password">Forgot password?</Link>
+        </p>
+
+        <p className="auth-footer">
           Don't have an account? <Link to="/signup">Sign up</Link>
         </p>
       </div>
