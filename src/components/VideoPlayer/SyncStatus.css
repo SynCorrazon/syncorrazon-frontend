@@ -6,14 +6,14 @@
   gap: 8px;
   padding: 7px 14px 7px 10px;
   border-radius: 20px;
-  background-color: rgba(22, 33, 62, 0.85);
+  background-color: var(--theme-surface, var(--surface));
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--theme-line, var(--line));
   font-family: 'Inter', sans-serif;
   font-size: 12px;
   font-weight: 500;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 4px 16px var(--theme-shadow, var(--shadow));
   user-select: none;
   pointer-events: none;
 }
@@ -27,7 +27,7 @@
 }
 
 .sync-status-text {
-  color: #ffffff;
+  color: var(--theme-text, var(--text));
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.3px;
