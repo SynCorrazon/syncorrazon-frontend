@@ -1,14 +1,5 @@
-// src/components/Admin/AdminPanel.jsx
-
-/*
-  INSTRUCTIONS FOR ME (CHISOM):
-  1. This is the Admin Panel – a dashboard for managing SynCorrazon.
-  2. It includes: Announcements, Feedback, Reviews Manager.
-  3. It's password-protected (AdminAuth) and only visible to me.
-  4. It uses Firebase to read/write data.
-*/
-
 import React, { useState } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
 import Announcements from './Announcements';
 import FeedbackManager from './FeedbackManager';
 import ReviewsManager from './ReviewsManager';
@@ -17,39 +8,45 @@ import './Admin.css';
 
 const AdminPanel = () => {
   const [activeTab, setActiveTab] = useState('support');
+  const { logout } = useAuth();
+
+  const sections = [
+    { id: 'support', label: 'Support reports', description: 'Read user issues, update their status, and leave private admin notes.' },
+    { id: 'announcements', label: 'Announcements', description: 'Publish or hide messages that appear to users.' },
+    { id: 'feedback', label: 'Feedback', description: 'Review suggestions and mark feedback as handled.' },
+    { id: 'reviews', label: 'Reviews', description: 'Approve, reject, or remove public user reviews.' },
+  ];
+
+  const activeSection = sections.find((section) => section.id === activeTab);
 
   return (
-    <div className="admin-panel">
+    <main className="admin-panel">
       <header className="admin-header">
-        <h1>⚙️ SynCorrazon Admin</h1>
-        <p className="admin-subtitle">Manage announcements, feedback, reviews, and user support</p>
+        <div>
+          <p className="admin-eyebrow">SYN CORRAZON · CONTROL CENTRE</p>
+          <h1>Admin dashboard</h1>
+          <p className="admin-subtitle">Manage support, announcements, feedback, and reviews from one place.</p>
+        </div>
+        <button type="button" className="admin-signout-btn" onClick={logout}>Sign out</button>
       </header>
 
-      <div className="admin-tabs">
-        <button
-          className={`admin-tab ${activeTab === 'support' ? 'active' : ''}`}
-          onClick={() => setActiveTab('support')}
-        >
-          Support reports
-        </button>
-        <button
-          className={`admin-tab ${activeTab === 'announcements' ? 'active' : ''}`}
-          onClick={() => setActiveTab('announcements')}
-        >
-          📢 Announcements
-        </button>
-        <button
-          className={`admin-tab ${activeTab === 'feedback' ? 'active' : ''}`}
-          onClick={() => setActiveTab('feedback')}
-        >
-          Feedback
-        </button>
-        <button
-          className={`admin-tab ${activeTab === 'reviews' ? 'active' : ''}`}
-          onClick={() => setActiveTab('reviews')}
-        >
-          ⭐ Reviews
-        </button>
+      <nav className="admin-tabs" aria-label="Admin sections">
+        {sections.map((section) => (
+          <button
+            key={section.id}
+            type="button"
+            className={`admin-tab ${activeTab === section.id ? 'active' : ''}`}
+            aria-current={activeTab === section.id ? 'page' : undefined}
+            onClick={() => setActiveTab(section.id)}
+          >
+            {section.label}
+          </button>
+        ))}
+      </nav>
+
+      <div className="admin-section-intro">
+        <h2>{activeSection.label}</h2>
+        <p>{activeSection.description}</p>
       </div>
 
       <div className="admin-content">
@@ -58,7 +55,7 @@ const AdminPanel = () => {
         {activeTab === 'reviews' && <ReviewsManager />}
         {activeTab === 'support' && <SupportReportsManager />}
       </div>
-    </div>
+    </main>
   );
 };
 
