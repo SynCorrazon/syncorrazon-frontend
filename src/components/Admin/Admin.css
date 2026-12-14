@@ -534,3 +534,267 @@
     grid-row: 1 / span 2;
   }
 }
+
+
+/* Theme-aware admin experience */
+:root[data-theme] .admin-panel,
+:root[data-theme] .admin-auth-container {
+  min-height: 100vh;
+  color: var(--theme-text);
+  background: var(--theme-background-gradient, var(--theme-background));
+}
+
+:root[data-theme] .admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-color: var(--theme-line);
+}
+
+:root[data-theme] .admin-header h1,
+:root[data-theme] .admin-section h2,
+:root[data-theme] .admin-section h3,
+:root[data-theme] .admin-section h4,
+:root[data-theme] .support-admin-detail h3,
+:root[data-theme] .support-admin-notes h4,
+:root[data-theme] .admin-section-intro h2 {
+  color: var(--theme-text);
+}
+
+:root[data-theme] .admin-subtitle,
+:root[data-theme] .admin-section-intro p,
+:root[data-theme] .admin-eyebrow,
+:root[data-theme] .support-admin-heading p,
+:root[data-theme] .support-admin-meta,
+:root[data-theme] .support-admin-row small,
+:root[data-theme] .support-admin-status-editor label,
+:root[data-theme] .support-admin-notes h4 span,
+:root[data-theme] .support-admin-note small,
+:root[data-theme] .admin-hint,
+:root[data-theme] .admin-empty,
+:root[data-theme] .admin-feedback-date {
+  color: var(--theme-muted);
+}
+
+.admin-eyebrow,
+.admin-auth-eyebrow {
+  color: var(--theme-accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  margin: 0 0 8px;
+}
+
+.admin-section-intro {
+  margin: 0 0 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--theme-line);
+  border-radius: 12px;
+  background: var(--theme-surface);
+}
+.admin-section-intro h2 { margin: 0 0 5px; font-size: 17px; }
+.admin-section-intro p { font-size: 13px; line-height: 1.5; }
+
+:root[data-theme] .admin-tabs {
+  border-color: var(--theme-line);
+  overflow-x: auto;
+}
+:root[data-theme] .admin-tab {
+  color: var(--theme-muted);
+  border: 1px solid transparent;
+}
+:root[data-theme] .admin-tab:hover,
+:root[data-theme] .admin-tab.active {
+  color: var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-accent) 12%, var(--theme-surface));
+}
+:root[data-theme] .admin-tab.active {
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 38%, var(--theme-line));
+  border-bottom: 2px solid var(--theme-accent);
+}
+
+:root[data-theme] .admin-section,
+:root[data-theme] .admin-auth-card {
+  color: var(--theme-text);
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-line);
+  box-shadow: 0 12px 32px var(--theme-shadow);
+}
+:root[data-theme] .admin-list-item,
+:root[data-theme] .support-admin-note {
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  border-color: var(--theme-line);
+}
+:root[data-theme] .admin-list-text,
+:root[data-theme] .support-admin-note p,
+:root[data-theme] .support-admin-row,
+:root[data-theme] .support-admin-description {
+  color: var(--theme-text);
+}
+:root[data-theme] .admin-list-text strong,
+:root[data-theme] .admin-list-text strong a {
+  color: var(--theme-accent);
+}
+:root[data-theme] .support-admin-row {
+  background: var(--theme-raised);
+  border-color: var(--theme-line);
+}
+:root[data-theme] .support-admin-row.selected,
+:root[data-theme] .support-admin-row:hover {
+  border-color: var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-accent) 9%, var(--theme-surface));
+}
+:root[data-theme] .support-admin-detail {
+  background: var(--theme-raised);
+  border-color: var(--theme-line);
+}
+:root[data-theme] .support-admin-description {
+  background: var(--theme-surface);
+  line-height: 1.65;
+}
+:root[data-theme] .support-admin-notes {
+  border-color: var(--theme-line);
+}
+:root[data-theme] .admin-input,
+:root[data-theme] .support-admin-status-editor select,
+:root[data-theme] .support-admin-notes textarea {
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  border: 1px solid var(--theme-line);
+}
+:root[data-theme] .admin-input::placeholder,
+:root[data-theme] .support-admin-notes textarea::placeholder {
+  color: var(--theme-muted);
+  opacity: 1;
+}
+:root[data-theme] .admin-input option {
+  color: var(--theme-text);
+  background: var(--theme-surface);
+}
+
+:root[data-theme] .admin-btn-primary,
+:root[data-theme] .admin-auth-btn {
+  color: var(--theme-background);
+  background: var(--theme-accent);
+  border: 1px solid var(--theme-accent);
+}
+:root[data-theme] .admin-btn-primary:hover:not(:disabled),
+:root[data-theme] .admin-auth-btn:hover:not(:disabled) {
+  color: var(--theme-background);
+  background: color-mix(in srgb, var(--theme-accent) 88%, var(--theme-text));
+}
+:root[data-theme] .support-admin-open,
+:root[data-theme] .support-admin-resolve,
+:root[data-theme] .admin-btn-toggle {
+  color: var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-accent) 12%, var(--theme-surface));
+  border-color: color-mix(in srgb, var(--theme-accent) 38%, var(--theme-line));
+}
+:root[data-theme] .support-admin-open:hover,
+:root[data-theme] .support-admin-resolve:hover:not(:disabled),
+:root[data-theme] .admin-btn-toggle:hover {
+  background: color-mix(in srgb, var(--theme-accent) 20%, var(--theme-surface));
+}
+:root[data-theme] .admin-filter-btn {
+  color: var(--theme-muted);
+  border-color: var(--theme-line);
+}
+:root[data-theme] .admin-filter-btn.active {
+  color: var(--theme-accent);
+  border-color: color-mix(in srgb, var(--theme-accent) 45%, var(--theme-line));
+  background: color-mix(in srgb, var(--theme-accent) 12%, var(--theme-surface));
+}
+:root[data-theme] .admin-signout-btn,
+:root[data-theme] .admin-auth-switch {
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  border: 1px solid var(--theme-line);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+:root[data-theme] .admin-signout-btn:hover,
+:root[data-theme] .admin-auth-switch:hover {
+  border-color: var(--theme-accent);
+  color: var(--theme-accent);
+}
+
+:root[data-theme] .admin-auth-card {
+  max-width: 440px;
+  padding: 36px;
+  text-align: left;
+  border-radius: 18px;
+}
+.admin-auth-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 20px;
+  border-radius: 12px;
+  color: var(--theme-background);
+  background: var(--theme-accent);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.admin-auth-eyebrow,
+.admin-auth-title,
+.admin-auth-subtitle,
+.admin-auth-footnote { text-align: center; }
+.admin-auth-title { color: var(--theme-text); }
+.admin-auth-label {
+  color: var(--theme-text);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+}
+:root[data-theme] .admin-auth-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  border: 1px solid var(--theme-line);
+  border-radius: 9px;
+  text-align: left;
+}
+:root[data-theme] .admin-auth-input::placeholder { color: var(--theme-muted); opacity: 1; }
+:root[data-theme] .admin-auth-input:focus {
+  border-color: var(--theme-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 18%, transparent);
+}
+:root[data-theme] .admin-auth-btn {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+  border-radius: 9px;
+}
+.admin-auth-error {
+  color: #d43f50;
+  background: color-mix(in srgb, #d43f50 10%, var(--theme-surface));
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.admin-auth-footnote {
+  color: var(--theme-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  margin-top: 18px;
+}
+.admin-auth-switch {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+@media (max-width: 600px) {
+  :root[data-theme] .admin-auth-card { padding: 26px 20px; }
+  :root[data-theme] .admin-header { align-items: flex-start; }
+  .admin-signout-btn { flex: 0 0 auto; }
+}
