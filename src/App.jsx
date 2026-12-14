@@ -23,6 +23,7 @@ import RoomCreation from "./components/Room/RoomCreation";
 import VideoPlayer from "./components/VideoPlayer/VideoPlayer";
 import AdminAuth from "./components/Admin/AdminAuth";
 import AdminPanel from "./components/Admin/AdminPanel";
+import AdminSupportReportPage from "./components/Admin/AdminSupportReportPage";
 import ApiTester from "./components/ApiTester/ApiTester";
 import AgentBridge from "./components/AgentBridge/AgentBridge";
 import SupportReport from "./components/common/SupportReport";
@@ -139,6 +140,15 @@ function App() {
                 <ProtectedRoute>
                   <AgentBridge />
                 </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/admin3962/support-reports/:reference"
+              element={
+                <AdminAuth>
+                  <AdminSupportReportPage />
+                </AdminAuth>
               }
             />
 
