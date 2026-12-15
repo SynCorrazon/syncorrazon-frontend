@@ -1,11 +1,12 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import './LogoPlaceholder.css';
 
 const LogoPlaceholder = () => {
   return (
-    <div className="logo-placeholder" aria-label="SynCorrazon">
+    <Link to="/" className="logo-placeholder" aria-label="SynCorrazon home">
       <img src="/assets/synco-logo.png" alt="SynCorrazon" />
-    </div>
+    </Link>
   );
 };
 

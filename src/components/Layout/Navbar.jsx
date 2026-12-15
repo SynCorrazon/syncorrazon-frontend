@@ -126,7 +126,7 @@ const Navbar = ({
                 )}
               </>
             )}
-            {!roomCode && (
+            {!roomCode && pathname !== '/lobby' && (
               <button className="navbar-button navbar-api-btn" onClick={handleBackToRoom}>
                 Back to room
               </button>
