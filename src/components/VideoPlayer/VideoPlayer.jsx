@@ -46,6 +46,34 @@ const VideoPlayer = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isChatExpanded, setIsChatExpanded] = useState(false);
   const [areLiveCommentsEnabled, setAreLiveCommentsEnabled] = useState(true);
+  const [liveEyeOffset, setLiveEyeOffset] = useState({ x: 0, y: 0 });
+  const [movieControlsIdle, setMovieControlsIdle] = useState(false);
+  const liveEyeDragRef = useRef(null);
+  const liveEyeMovedRef = useRef(false);
+  const movieControlsTimerRef = useRef(null);
+  const revealMovieControls = useCallback(() => {
+    setMovieControlsIdle(false);
+    window.clearTimeout(movieControlsTimerRef.current);
+    movieControlsTimerRef.current = window.setTimeout(() => setMovieControlsIdle(true), 2600);
+  }, []);
+  useEffect(() => { revealMovieControls(); return () => window.clearTimeout(movieControlsTimerRef.current); }, [revealMovieControls]);
+  const handleLiveEyePointerDown = (event) => {
+    if (event.button !== 0) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    liveEyeDragRef.current = { pointerId:event.pointerId, startX:event.clientX, startY:event.clientY, originX:liveEyeOffset.x, originY:liveEyeOffset.y, rect, moved:false };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+  const handleLiveEyePointerMove = (event) => {
+    const drag = liveEyeDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx,dy) < 5) return;
+    drag.moved = true; liveEyeMovedRef.current = true;
+    const minX=8-(drag.rect.left-drag.originX), maxX=window.innerWidth-8-(drag.rect.right-drag.originX);
+    const minY=8-(drag.rect.top-drag.originY), maxY=window.innerHeight-8-(drag.rect.bottom-drag.originY);
+    setLiveEyeOffset({ x:Math.min(maxX,Math.max(minX,drag.originX+dx)), y:Math.min(maxY,Math.max(minY,drag.originY+dy)) });
+  };
+  const handleLiveEyePointerUp = (event) => { if (liveEyeDragRef.current && liveEyeDragRef.current.pointerId === event.pointerId) liveEyeDragRef.current=null; };
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [room, setRoom] = useState(null);
@@ -580,8 +608,11 @@ const VideoPlayer = () => {
       >
         <div className="video-player-left">
           <div
-            className={`video-player-wrapper${isFullscreen ? ` fullscreen-${fullscreenOrientation}` : ''}${isPseudoFullscreen ? ' app-fullscreen' : ''}`}
             ref={videoWrapperRef}
+            onPointerMove={revealMovieControls}
+            onPointerDown={revealMovieControls}
+            onTouchStart={revealMovieControls}
+            className={"video-player-wrapper" + (isFullscreen ? " fullscreen-" + fullscreenOrientation : "") + (isPseudoFullscreen ? " app-fullscreen" : "") + (movieControlsIdle ? " controls-idle" : "")}
           >
             <div className="fullscreen-video-canvas">
               <div
@@ -601,15 +632,18 @@ const VideoPlayer = () => {
               className="video-fullscreen-button"
               onClick={handleFullscreenToggle}
               aria-label={isFullscreen ? 'Exit fullscreen video' : 'Enter fullscreen video'}
-              title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={isFullscreen ? "M8 3v5H3M16 3v5h5M8 21v-5H3m13 5v-5h5" : "M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"} /></svg>
-              <span className="video-control-label">{isFullscreen ? 'Exit' : 'Fullscreen'}</span>
             </button>
             <button
               type="button"
               className={`live-comments-toggle${areLiveCommentsEnabled ? ' is-enabled' : ''}`}
-              onClick={() => setAreLiveCommentsEnabled((enabled) => !enabled)}
+              style={{ transform: "translate(" + liveEyeOffset.x + "px, " + liveEyeOffset.y + "px)" }}
+              onPointerDown={handleLiveEyePointerDown}
+              onPointerMove={handleLiveEyePointerMove}
+              onPointerUp={handleLiveEyePointerUp}
+              onPointerCancel={handleLiveEyePointerUp}
+              onClick={() => { if (liveEyeMovedRef.current) { liveEyeMovedRef.current=false; return; } setAreLiveCommentsEnabled((enabled) => !enabled); }}
               aria-pressed={areLiveCommentsEnabled}
               aria-label={`${areLiveCommentsEnabled ? 'Turn off' : 'Turn on'} floating live comments`}
               title={`${areLiveCommentsEnabled ? 'Hide' : 'Show'} live comments`}
