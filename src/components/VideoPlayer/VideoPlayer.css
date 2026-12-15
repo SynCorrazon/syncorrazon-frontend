@@ -93,6 +93,39 @@
   aspect-ratio: 16 / 9;
 }
 
+/* If a mobile browser refuses the landscape orientation lock, rotate the
+   fullscreen presentation itself. The wrapper becomes a landscape canvas
+   sized from the viewport's height/width, then rotates into the portrait
+   viewport. This keeps the YouTube iframe genuinely landscape without
+   stretching or cropping it. Browsers that successfully rotate the device
+   continue using the normal fullscreen sizing above. */
+@media (max-width: 1024px) and (orientation: portrait) {
+  .video-player-wrapper:fullscreen.fullscreen-landscape {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    width: 100dvh;
+    height: 100vw;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: 16 / 9;
+    transform: translate(-50%, -50%) rotate(90deg);
+    transform-origin: center center;
+  }
+
+  .video-player-wrapper:fullscreen.fullscreen-landscape .youtube-player {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+}
+
 /* Portrait is an explicit viewer choice; preserve the video's proportions and
    letterbox it rather than stretching or cropping the YouTube frame. */
 .video-player-wrapper:fullscreen.fullscreen-portrait .youtube-player {
