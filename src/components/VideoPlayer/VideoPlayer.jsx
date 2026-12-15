@@ -702,7 +702,12 @@ const VideoPlayer = () => {
 
           <div className="sync-status-bar" aria-live="polite">
             <span className="watching-badge">
-              {isConnected ? 'Watching together' : 'Waiting'}
+              {isConnected ? 'Watching together' : (
+                <>
+                  <span className="waiting-status-full">Waiting for your friend</span>
+                  <span className="waiting-status-compact">Waiting</span>
+                </>
+              )}
             </span>
             <ResyncButton onClick={handleResync} isConnected={isConnected} />
           </div>
