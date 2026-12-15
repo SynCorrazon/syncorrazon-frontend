@@ -41,7 +41,6 @@ const GlobalAppearanceControl = () => {
   const hasNavbar =
     pathname === "/lobby" ||
     pathname === "/create-room" ||
-    pathname === "/api-test" ||
     pathname === "/report-issue" ||
     pathname === "/my-reports" ||
     pathname === "/settings" ||
@@ -100,10 +99,6 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
 
             <Route
-              path="/api-test"
-              element={<ProtectedRoute><ApiTester /></ProtectedRoute>}
-            />
-            <Route
               path="/report-issue"
               element={<ProtectedRoute><SupportReport /></ProtectedRoute>}
             />
@@ -130,6 +125,10 @@ function App() {
             <Route
               path="/agent-bridge"
               element={<ProtectedRoute><AgentBridge /></ProtectedRoute>}
+            />
+            <Route
+              path="/admin3962/api-test"
+              element={<AdminAuth><ApiTester adminMode /></AdminAuth>}
             />
             <Route
               path="/admin3962/support-reports/:reference"
