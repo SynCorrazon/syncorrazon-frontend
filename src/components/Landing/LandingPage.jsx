@@ -90,7 +90,7 @@ const LandingPage = () => {
             </svg>
           ) : (
             <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
-              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" fill="currentColor" />
             </svg>
           )}</span>
         </button>
