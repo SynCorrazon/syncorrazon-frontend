@@ -267,6 +267,20 @@ export const roomApi = {
   },
 };
 
+
+export const notificationsApi = {
+  registerPushToken: async (token, authToken) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/notifications/push-token`, "PUT", { token }, authToken);
+    return result.data?.data;
+  },
+  removePushToken: async (token, authToken) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/notifications/push-token`, "DELETE", { token }, authToken);
+    return result.data?.data;
+  },
+};
+
 export const supportApi = {
   createReport: async (report, token) => {
     const { api } = getEndpoints();
@@ -310,4 +324,5 @@ export default {
   auth: authApi,
   room: roomApi,
   support: supportApi,
+  notifications: notificationsApi,
 };
