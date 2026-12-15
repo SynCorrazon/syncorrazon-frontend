@@ -1,6 +1,6 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
-import Navbar from "../Layout/Navbar";
 import {
   authApi,
   getBackendToken,
@@ -11,7 +11,7 @@ import {
 } from "../../services/api";
 import "./ApiTester.css";
 
-const ApiTester = () => {
+const ApiTester = ({ adminMode = false }) => {
   const { currentUser } = useAuth();
   const [apiUrl, setApiUrl] = useState(getConfiguredApiUrl());
   const [savedUrl, setSavedUrl] = useState(getConfiguredApiUrl());
@@ -130,7 +130,11 @@ const ApiTester = () => {
 
   return (
     <div className="api-tester-page">
-      <Navbar />
+      {adminMode && (
+        <div className="api-tester-admin-nav">
+          <Link to="/admin3962">← Back to admin dashboard</Link>
+        </div>
+      )}
       <main className="api-tester-content">
         <header className="api-tester-heading">
           <p className="api-tester-eyebrow">DEVELOPER TOOL</p>

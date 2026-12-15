@@ -41,7 +41,6 @@ const GlobalAppearanceControl = () => {
   const hasNavbar =
     pathname === "/lobby" ||
     pathname === "/create-room" ||
-    pathname === "/api-test" ||
     pathname === "/report-issue" ||
     pathname === "/my-reports" ||
     pathname === "/settings" ||
@@ -58,7 +57,7 @@ const GlobalAppearanceControl = () => {
       aria-label={`Switch to ${nextMode} mode`}
       title={`Switch to ${nextMode} mode`}
     >
-      <span aria-hidden="true">{mode === "dark" ? "☀" : "☾"}</span>
+      <span aria-hidden="true">{mode === "dark" ? "☀" : <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" clipRule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM7.5 3.1a8.8 8.8 0 0 1 0 17.8 7 8.9 0 0 0 0-17.8Z" /></svg>}</span>
     </button>
   );
 };
@@ -100,10 +99,6 @@ function App() {
             <Route path="/forgot-password" element={<ForgotPassword />} />
 
             <Route
-              path="/api-test"
-              element={<ProtectedRoute><ApiTester /></ProtectedRoute>}
-            />
-            <Route
               path="/report-issue"
               element={<ProtectedRoute><SupportReport /></ProtectedRoute>}
             />
@@ -130,6 +125,10 @@ function App() {
             <Route
               path="/agent-bridge"
               element={<ProtectedRoute><AgentBridge /></ProtectedRoute>}
+            />
+            <Route
+              path="/admin3962/api-test"
+              element={<AdminAuth><ApiTester adminMode /></AdminAuth>}
             />
             <Route
               path="/admin3962/support-reports/:reference"

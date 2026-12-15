@@ -1,4 +1,6 @@
 import React from 'react';
+import { useAuth } from '../../contexts/AuthContext';
+import { getBackendToken, roomApi } from '../../services/api';
 import { useLocation, useNavigate } from 'react-router-dom';
 import LogoPlaceholder from '../common/LogoPlaceholder';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -16,8 +18,31 @@ const Navbar = ({
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { currentUser } = useAuth();
   const { mode, toggleMode } = useTheme();
   const nextMode = mode === 'dark' ? 'light' : 'dark';
+
+  const handleBackToRoom = async () => {
+    const lobby = () => navigate('/lobby');
+    if (!currentUser?.uid) return lobby();
+    const storageKey = `syncorrazon-last-room-${currentUser.uid}`;
+    let savedRoom;
+    try { savedRoom = JSON.parse(window.localStorage.getItem(storageKey) || 'null'); } catch { savedRoom = null; }
+    if (!savedRoom?.roomCode) return lobby();
+    try {
+      const token = await getBackendToken(currentUser);
+      if (!token) return lobby();
+      const room = await roomApi.getRoom(savedRoom.roomCode, token);
+      if (!room?.isActive || !room.participants?.includes(currentUser.uid)) {
+        window.localStorage.removeItem(storageKey);
+        return lobby();
+      }
+      navigate(`/room/${room.roomCode || savedRoom.roomCode}`);
+    } catch {
+      window.localStorage.removeItem(storageKey);
+      lobby();
+    }
+  };
 
   const handleCopyInvite = () => {
     const inviteLink = `${window.location.origin}/room/${roomCode}`;
@@ -77,11 +102,11 @@ const Navbar = ({
           aria-label={`Switch to ${nextMode} mode`}
           title={`Switch to ${nextMode} mode`}
         >
-          <span aria-hidden="true">{mode === 'dark' ? '☀' : '☾'}</span>
+          <span aria-hidden="true">{mode === 'dark' ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM7.5 3.1a8.8 8.8 0 0 1 0 17.8 7 8.9 0 0 0 0-17.8Z" clipRule="evenodd" /></svg>}</span>
         </button>
 
         <details className="navbar-menu">
-          <summary aria-label="Open room and account options">Menu</summary>
+          <summary aria-label="Open navigation menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></summary>
           <div className="navbar-menu-items">
             {roomCode && (
               <>
@@ -96,14 +121,9 @@ const Navbar = ({
                 )}
               </>
             )}
-            {!roomCode && pathname !== '/api-test' && (
-              <button className="navbar-button navbar-api-btn" onClick={() => navigate('/api-test')}>
-                API test
-              </button>
-            )}
-            {!roomCode && pathname === '/api-test' && (
-              <button className="navbar-button navbar-api-btn" onClick={() => navigate('/lobby')}>
-                Back to rooms
+            {!roomCode && (
+              <button className="navbar-button navbar-api-btn" onClick={handleBackToRoom}>
+                Back to room
               </button>
             )}
             <button

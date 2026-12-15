@@ -41,7 +41,7 @@ const ThemeSelector = ({ placement = 'floating', showModeToggle = true }) => {
           aria-label={`Switch to ${nextMode} mode`}
           title={`Switch to ${nextMode} mode`}
         >
-          <span aria-hidden="true">{mode === 'dark' ? '☀' : '☾'}</span>
+          <span aria-hidden="true">{mode === 'dark' ? '☀' : <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" clipRule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM7.5 3.1a8.8 8.8 0 0 1 0 17.8 7 8.9 0 0 0 0-17.8Z" /></svg>}</span>
           <span>{mode === 'dark' ? 'Light mode' : 'Dark mode'}</span>
         </button>
       )}
