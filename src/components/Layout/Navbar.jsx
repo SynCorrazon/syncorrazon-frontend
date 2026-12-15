@@ -11,8 +11,6 @@ const Navbar = ({
   onLeave,
   onDeactivate,
   isLeaving = false,
-  isChatExpanded,
-  onChatToggle,
   syncStatus = 'yellow',
   syncStatusMessage = 'Waiting for your friend',
 }) => {
@@ -72,29 +70,6 @@ const Navbar = ({
       )}
 
       <div className="navbar-right">
-        {roomCode && (
-          <button
-            type="button"
-            className="navbar-icon-btn navbar-chat-btn"
-            onClick={onChatToggle}
-            aria-pressed={isChatExpanded}
-            aria-label={`${isChatExpanded ? 'Close' : 'Open'} room chat`}
-            title={`${isChatExpanded ? 'Close' : 'Open'} chat`}
-          >
-            {isChatExpanded ? (
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 8.5 12 2l9 6.5" />
-                <path d="M3 8.5V19h18V8.5" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <path d="m4 7 8 6 8-6" />
-              </svg>
-            )}
-          </button>
-        )}
-
         <button
           type="button"
           className="navbar-icon-btn navbar-mode-toggle"
@@ -113,6 +88,9 @@ const Navbar = ({
         <details className="navbar-menu">
           <summary aria-label="Open navigation menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></summary>
           <div className="navbar-menu-items">
+            <button className="navbar-button navbar-api-btn" onClick={() => navigate('/lobby')}><span aria-hidden="true">⌂</span><span>Watch rooms</span></button>
+            <button className="navbar-button navbar-api-btn" onClick={() => navigate('/active-rooms')}><span aria-hidden="true">▣</span><span>Active rooms</span></button>
+            <button className="navbar-button navbar-api-btn" onClick={() => navigate('/how-to')}><span aria-hidden="true">ⓘ</span><span>How to use</span></button>
             {roomCode && (
               <>
                 <span className="navbar-room-code">Room: {roomCode}</span>
@@ -131,17 +109,7 @@ const Navbar = ({
                 Back to room
               </button>
             )}
-            <button
-              className="navbar-button navbar-support-btn"
-              onClick={() => navigate('/report-issue', { state: { from: pathname } })}
-            >
-              Report
-            </button>
-            {!roomCode && pathname !== '/my-reports' && (
-              <button className="navbar-button navbar-support-btn" onClick={() => navigate('/my-reports')}>
-                My reports
-              </button>
-            )}
+            <button className="navbar-button navbar-support-btn" onClick={() => navigate('/my-reports')}><span aria-hidden="true">⚑</span><span>Reports</span></button>
             {pathname !== '/settings' && (
               <button className="navbar-button navbar-support-btn" onClick={() => navigate('/settings')}>
                 Settings
