@@ -96,6 +96,65 @@
   cursor: not-allowed;
 }
 
+
+/* Password visibility */
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 48px;
+}
+
+.password-visibility-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #A8A8B3;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.password-visibility-toggle:hover:not(:disabled) {
+  color: #00D2FF;
+  background: rgba(255, 255, 255, 0.06);
+  transform: translateY(-50%);
+  box-shadow: none;
+}
+
+.password-visibility-toggle:focus-visible {
+  outline: 2px solid #00D2FF;
+  outline-offset: 2px;
+}
+
+.password-visibility-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.password-visibility-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Buttons */
 .auth-btn {
   width: 100%;

@@ -11,7 +11,9 @@ import './Auth.css';
 const Signup = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const { signup, loginWithGoogle, currentUser } = useAuth();
   const toast = useToast();
@@ -104,28 +106,56 @@ const Signup = () => {
 
           <div className="form-group">
             <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              placeholder="Min 6 characters"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={loading}
-              required
-            />
+            <div className="password-input-wrapper">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                id="password"
+                placeholder="Min 6 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
+                required
+              />
+              <button
+                type="button"
+                className="password-visibility-toggle"
+                onClick={() => setShowPassword((shown) => !shown)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                disabled={loading}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {showPassword ? <><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8" /><path d="M9.9 5.2A11.8 11.8 0 0112 5c5.2 0 9 4.5 10 7-.4 1.1-1.4 2.5-2.8 3.8M6.2 6.2C3.9 7.6 2.5 9.6 2 12c1 2.5 4.8 7 10 7 1.1 0 2.1-.2 3-.5" /></> : <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>}
+                </svg>
+              </button>
+            </div>
           </div>
 
           <div className="form-group">
             <label htmlFor="confirm-password">Confirm password</label>
-            <input
-              type="password"
-              id="confirm-password"
-              placeholder="Re-enter your password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              disabled={loading}
-              required
-            />
+            <div className="password-input-wrapper">
+              <input
+                type={showConfirmPassword ? 'text' : 'password'}
+                id="confirm-password"
+                placeholder="Re-enter your password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                disabled={loading}
+                required
+              />
+              <button
+                type="button"
+                className="password-visibility-toggle"
+                onClick={() => setShowConfirmPassword((shown) => !shown)}
+                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                aria-pressed={showConfirmPassword}
+                disabled={loading}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {showConfirmPassword ? <><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8" /><path d="M9.9 5.2A11.8 11.8 0 0112 5c5.2 0 9 4.5 10 7-.4 1.1-1.4 2.5-2.8 3.8M6.2 6.2C3.9 7.6 2.5 9.6 2 12c1 2.5 4.8 7 10 7 1.1 0 2.1-.2 3-.5" /></> : <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>}
+                </svg>
+              </button>
+            </div>
           </div>
 
           <button type="submit" className="auth-btn auth-btn-primary" disabled={loading}>
