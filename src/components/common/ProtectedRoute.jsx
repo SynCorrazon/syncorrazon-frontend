@@ -17,17 +17,19 @@ const ProtectedRoute = ({ children }) => {
   const { currentUser, loading } = useAuth();
   const location = useLocation();
 
-  // If auth is still loading, show nothing or a loader
   if (loading) {
-    return <div className="loading-screen">Loading...</div>;
+    return (
+      <div className="app-loading-screen" aria-label="SynCorrazon is starting">
+        <span className="app-loading-wordmark">SynCorrazon</span>
+        <span className="app-loading-indicator" aria-hidden="true" />
+      </div>
+    );
   }
 
-  // If user is not logged in, redirect to login
   if (!currentUser) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // If user is logged in, show the page
   return children;
 };
 
