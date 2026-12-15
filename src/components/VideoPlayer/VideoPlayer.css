@@ -1217,7 +1217,7 @@
   border-radius: 50%;
 }
 .video-player-wrapper .live-comments-toggle .video-control-label { display: none; }
-.fullscreen-orientation-toggle { display: none; }
+.video-player-wrapper .fullscreen-orientation-toggle { display: none; }
 @media (max-width: 1024px) and (pointer: coarse) {
   .video-player-wrapper .fullscreen-orientation-toggle { display: inline-flex; }
 }

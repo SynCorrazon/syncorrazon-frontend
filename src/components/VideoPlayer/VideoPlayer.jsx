@@ -499,7 +499,7 @@ const VideoPlayer = () => {
   const handleDeactivateRoom = async () => {
     if (!room || room.creatorUid !== currentUser?.uid) return;
     if (
-      !window.confirm('Deactivate this room? It will no longer accept joins.')
+      !window.confirm('Deactivate this room? This ends the room for everyone and prevents anyone from joining again. You will be returned to the lobby. This cannot be undone. Continue?')
     ) {
       return;
     }
