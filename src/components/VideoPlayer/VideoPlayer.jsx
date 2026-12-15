@@ -220,6 +220,9 @@ const VideoPlayer = () => {
         const result = await roomApi.joinRoom(roomId, token);
         const roomData = result.data || result;
         setRoom(roomData);
+        try {
+          window.localStorage.setItem(`syncorrazon-last-room-${currentUser.uid}`, JSON.stringify({ roomCode: roomData.roomCode || roomId }));
+        } catch { /* Room navigation still works when storage is unavailable. */ }
         setVideoUrl(roomData.videoUrl || '');
       } catch (error) {
         console.error('Error fetching room:', error);
@@ -410,6 +413,7 @@ const VideoPlayer = () => {
         throw new Error('Your session has expired. Please sign in again.');
       }
       await roomApi.leaveRoom(roomId, token);
+      try { window.localStorage.removeItem(`syncorrazon-last-room-${currentUser.uid}`); } catch { /* Ignore unavailable storage. */ }
       leaveRoom();
       stopHeartbeat();
       navigate('/lobby', { replace: true });
@@ -438,6 +442,7 @@ const VideoPlayer = () => {
         throw new Error('Your session has expired. Please sign in again.');
       }
       await roomApi.deactivateRoom(room.id || roomId, token);
+      try { window.localStorage.removeItem(`syncorrazon-last-room-${currentUser.uid}`); } catch { /* Ignore unavailable storage. */ }
       leaveRoom();
       stopHeartbeat();
       navigate('/lobby', { replace: true });
