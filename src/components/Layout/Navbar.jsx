@@ -71,7 +71,7 @@ const Navbar = ({
           </div>
         ) : (
           <details className="navbar-menu">
-            <summary aria-label="Open navigation menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></summary>
+            <summary aria-label="Open navigation menu" title="Menu">Menu</summary>
             <div className="navbar-menu-items">
               <button className="navbar-button navbar-api-btn" onClick={() => navigate('/active-rooms')}>Active rooms</button>
               <button className="navbar-button navbar-support-btn" onClick={() => navigate('/my-reports')}>Reports</button>
