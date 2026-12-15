@@ -676,7 +676,7 @@
     bottom: max(10px, env(safe-area-inset-bottom));
     top: auto;
     width: auto;
-    height: min(30dvh, 230px);
+    height: min(28dvh, 210px);
   }
 
   .video-player-container:not(.keyboard-open) .video-player-right .chat-panel {
@@ -1177,5 +1177,168 @@
   .video-player-container .sync-health-indicator {
     font-size: 10px;
     gap: 5px;
+  }
+}
+
+/* Final compact room controls and calmer live comments. */
+.video-player-wrapper .video-fullscreen-button,
+.video-player-wrapper .live-comments-toggle,
+.video-player-wrapper .fullscreen-orientation-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 10px;
+  color: #fff;
+  background: rgba(8,12,20,.48);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 3px 12px rgba(0,0,0,.12);
+}
+.video-player-wrapper .video-fullscreen-button svg,
+.video-player-wrapper .live-comments-toggle svg,
+.video-player-wrapper .fullscreen-orientation-toggle svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.video-player-wrapper .live-comments-toggle { left: 152px; }
+.video-player-wrapper .live-comments-toggle {
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
+  border-radius: 50%;
+}
+.video-player-wrapper .live-comments-toggle .video-control-label { display: none; }
+.video-player-wrapper .fullscreen-orientation-toggle { display: none; }
+@media (max-width: 1024px) and (pointer: coarse) {
+  .video-player-wrapper .fullscreen-orientation-toggle { display: inline-flex; }
+  .video-player-wrapper .video-control-label { display: none; }
+  .video-player-wrapper .live-comments-toggle { left: 52px; }
+}
+.video-player-wrapper .fullscreen-orientation-toggle { top: 16px; right: 16px; }
+.video-player-wrapper .live-comments-toggle.is-enabled { color: #a7f3d0; }
+.video-player-wrapper .video-fullscreen-button:hover,
+.video-player-wrapper .live-comments-toggle:hover,
+.video-player-wrapper .fullscreen-orientation-toggle:hover {
+  background: rgba(8,12,20,.72);
+  border-color: rgba(255,255,255,.42);
+}
+.video-player-container .sync-status-bar {
+  min-height: 48px;
+  margin-top: 0;
+}
+.waiting-status-compact { display: none; }
+.live-comment {
+  max-width: min(68%, 520px);
+  padding: 6px 10px;
+  background: rgba(5,10,18,.48);
+  border-color: rgba(255,255,255,.12);
+  box-shadow: 0 2px 10px rgba(0,0,0,.12);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.live-comment-author { font-size: 10px; opacity: .86; }
+.live-comment-text { font-size: 12px; font-weight: 500; }
+
+@media (max-width: 640px) {
+  .video-player-wrapper .video-fullscreen-button,
+  .video-player-wrapper .live-comments-toggle,
+  .video-player-wrapper .fullscreen-orientation-toggle {
+    top: 8px;
+    min-width: 36px;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    gap: 0;
+  }
+  .video-player-wrapper .video-fullscreen-button { left: 8px; }
+  .video-player-wrapper .live-comments-toggle { left: 52px; }
+  .video-player-wrapper .fullscreen-orientation-toggle { right: 8px; }
+  .video-control-label { display: none; }
+  .video-player-wrapper .video-fullscreen-button svg,
+  .video-player-wrapper .live-comments-toggle svg,
+  .video-player-wrapper .fullscreen-orientation-toggle svg { width: 16px; height: 16px; }
+  .live-comment {
+    left: 8px;
+    max-width: calc(100% - 16px);
+    padding: 4px 8px;
+    gap: 5px;
+    border-radius: 10px;
+  }
+  .live-comment-author { font-size: 9px; }
+  .live-comment-text { font-size: 10px; }
+  .video-player-container .sync-status-bar {
+    min-height: 42px;
+    padding: 7px 10px;
+    border-radius: 10px;
+  }
+  .video-player-container .sync-status-bar .watching-badge {
+    font-size: 10px;
+    padding: 5px 8px;
+  }
+  .waiting-status-full { display: none; }
+  .waiting-status-compact { display: inline; }
+}
+
+@media (max-width: 1024px) and (orientation: landscape) {
+  .video-player-container.keyboard-open .video-player-wrapper {
+    width: min(34vw, 210px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .video-player-wrapper .video-fullscreen-button,
+  .video-player-wrapper .live-comments-toggle,
+  .video-player-wrapper .fullscreen-orientation-toggle,
+  .live-comment {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(5,10,18,.88);
+  }
+}
+
+/* Keep the non-fullscreen mobile chat as a compact floating drawer.
+   The stronger selectors override the desktop expanded-chat grid sizing. */
+@media (max-width: 768px) {
+  .video-player-container:not(.fullscreen) .video-player-right {
+    position: fixed;
+    z-index: 120;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: auto;
+    top: auto;
+    width: min(86vw, 320px);
+    height: min(28dvh, 210px);
+    max-height: min(28dvh, 210px);
+  }
+
+  .video-player-container:not(.fullscreen) .video-player-right .chat-overlay-expanded,
+  .video-player-container:not(.fullscreen) .video-player-right .chat-overlay-expanded .chat-panel {
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+  }
+}
+
+/* On phones held sideways, stack the two left-side video actions vertically. */
+@media (max-width: 1024px) and (orientation: landscape) and (pointer: coarse) {
+  .video-player-wrapper .video-fullscreen-button {
+    top: 8px;
+    left: 8px;
+  }
+
+  .video-player-wrapper .live-comments-toggle {
+    top: 54px;
+    left: 8px;
   }
 }

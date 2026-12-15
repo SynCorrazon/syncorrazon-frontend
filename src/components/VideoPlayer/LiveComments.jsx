@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const COMMENT_DURATION_MS = 6500;
-const MAX_VISIBLE_COMMENTS = 5;
+const MAX_VISIBLE_COMMENTS = 3;
 
 const LiveComments = ({ messages = [], currentUser, enabled = true, isChatConnected = false }) => {
   const [visibleComments, setVisibleComments] = useState([]);

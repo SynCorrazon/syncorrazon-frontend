@@ -49,6 +49,8 @@ export const AuthProvider = ({ children }) => {
       throw new Error('Display name must be between 2 and 32 characters.');
     }
     await updateProfile(currentUser, { displayName: normalizedName });
+    // Refresh the Firebase ID token so room presence receives the new name claim.
+    await currentUser.getIdToken(true);
     setUserVersion((version) => version + 1);
     return normalizedName;
   };

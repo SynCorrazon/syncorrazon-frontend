@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { getBackendToken, supportApi } from '../../services/api';
 import { useToast } from './ToastContainer';
 import './SupportReport.css';
+import { useNavigate } from 'react-router-dom';
 
 const STATUS_LABELS = {
   received: 'Received',
@@ -15,6 +16,7 @@ const STATUS_LABELS = {
 const MySupportReports = () => {
   const { currentUser } = useAuth();
   const toast = useToast();
+  const navigate = useNavigate();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -41,6 +43,7 @@ const MySupportReports = () => {
           <p className="support-report-eyebrow">SynCorrazon support</p>
           <h1>Your reported issues</h1>
           <p className="support-report-copy">Check the latest status of reports submitted from your account. Updates appear here when our team reviews them.</p>
+          <button type="button" className="support-primary-button" onClick={() => navigate('/report-issue')}>Send new report</button>
           <div className="support-my-reports-toolbar"><span>{reports.length} report{reports.length === 1 ? '' : 's'}</span><button type="button" className="support-secondary-button" onClick={loadReports} disabled={loading}>Refresh</button></div>
           {loading ? <p className="support-report-empty">Loading your reports…</p> : reports.length === 0 ? <p className="support-report-empty">You have not submitted any issue reports yet.</p> : (
             <div className="support-my-report-list">
