@@ -128,6 +128,19 @@ const LiveComments = ({ messages = [], currentUser, enabled = true, isChatConnec
           role="group"
           aria-label={`Live comment from ${comment.userName || 'Anonymous'}. Swipe to dismiss.`}
         >
+          <button
+            type="button"
+            className="live-comment-dismiss"
+            aria-label="Remove live comment"
+            title="Remove comment"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+              dismissComment(comment.liveCommentKey);
+            }}
+          >
+            ×
+          </button>
           <span className="live-comment-author">{comment.userName || 'Anonymous'}</span>
           <span className="live-comment-text">{comment.text}</span>
         </div>
