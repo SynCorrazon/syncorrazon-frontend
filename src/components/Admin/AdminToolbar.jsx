@@ -1,9 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import ThemeSelector from '../Layout/ThemeSelector';
 
 const AdminToolbar = () => {
+  const { logout } = useAuth();
   const { mode, toggleMode } = useTheme();
   const nextMode = mode === 'dark' ? 'light' : 'dark';
 
@@ -33,7 +35,8 @@ const AdminToolbar = () => {
             <span className="admin-settings-label">Themes</span>
             <ThemeSelector placement="admin-menu" showModeToggle={false} />
           </div>
-          <Link className="admin-settings-signup" to="/signup">Sign up</Link>
+          <Link className="admin-settings-signup" to="/create-room">Go to app</Link>
+          <button type="button" className="admin-settings-signout" onClick={logout}>Sign out</button>
         </div>
       </details>
     </div>
