@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import {
   authApi,
@@ -131,7 +132,7 @@ const ApiTester = ({ adminMode = false }) => {
     <div className="api-tester-page">
       {adminMode && (
         <div className="api-tester-admin-nav">
-          <a href="/admin3962">← Back to admin dashboard</a>
+          <Link to="/admin3962">← Back to admin dashboard</Link>
         </div>
       )}
       <main className="api-tester-content">
