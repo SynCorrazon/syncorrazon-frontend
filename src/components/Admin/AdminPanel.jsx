@@ -4,6 +4,7 @@ import Announcements from './Announcements';
 import FeedbackManager from './FeedbackManager';
 import ReviewsManager from './ReviewsManager';
 import SupportReportsManager from './SupportReportsManager';
+import AdminToolbar from './AdminToolbar';
 import './Admin.css';
 
 const AdminPanel = () => {
@@ -27,7 +28,10 @@ const AdminPanel = () => {
           <h1>Admin dashboard</h1>
           <p className="admin-subtitle">Manage support, announcements, feedback, and reviews from one place.</p>
         </div>
-        <button type="button" className="admin-signout-btn" onClick={logout}>Sign out</button>
+        <div className="admin-header-actions">
+          <AdminToolbar />
+          <button type="button" className="admin-signout-btn" onClick={logout}>Sign out</button>
+        </div>
       </header>
 
       <nav className="admin-tabs" aria-label="Admin sections">
