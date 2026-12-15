@@ -30,9 +30,11 @@ const ChatOverlay = ({
   const [isSending, setIsSending] = useState(false);
   const [internalExpanded, setInternalExpanded] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [panelDragOffset, setPanelDragOffset] = useState({ x: 0, y: 0 });
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const bubbleDragRef = useRef(null);
+  const panelDragRef = useRef(null);
   const suppressBubbleClickRef = useRef(false);
   const toast = useToast();
   const chatExpanded =
@@ -91,6 +93,40 @@ const ChatOverlay = ({
       return;
     }
     toggleChat();
+  };
+
+  const handlePanelPointerDown = (event) => {
+    if (event.button !== 0 || event.target.closest('button')) return;
+    panelDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: panelDragOffset.x,
+      originY: panelDragOffset.y,
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handlePanelPointerMove = (event) => {
+    const drag = panelDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const panel = event.currentTarget.closest('.chat-overlay')?.querySelector('.chat-panel');
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    const nextX = drag.originX + event.clientX - drag.startX;
+    const nextY = drag.originY + event.clientY - drag.startY;
+    const minX = 8 - (rect.left - panelDragOffset.x);
+    const maxX = window.innerWidth - 8 - (rect.right - panelDragOffset.x);
+    const minY = 8 - (rect.top - panelDragOffset.y);
+    const maxY = window.innerHeight - 8 - (rect.bottom - panelDragOffset.y);
+    setPanelDragOffset({
+      x: Math.min(maxX, Math.max(minX, nextX)),
+      y: Math.min(maxY, Math.max(minY, nextY)),
+    });
+  };
+
+  const handlePanelPointerUp = (event) => {
+    if (panelDragRef.current?.pointerId === event.pointerId) panelDragRef.current = null;
   };
 
   const toggleChat = () => {
@@ -175,9 +211,15 @@ const ChatOverlay = ({
 
       {/* Expanded state – chat panel */}
       {isExpanded && (
-        <div className="chat-panel">
+        <div className="chat-panel" style={{ '--chat-drag-x': `${panelDragOffset.x}px`, '--chat-drag-y': `${panelDragOffset.y}px` }}>
           {/* Header */}
-          <div className="chat-header">
+          <div
+            className="chat-header"
+            onPointerDown={handlePanelPointerDown}
+            onPointerMove={handlePanelPointerMove}
+            onPointerUp={handlePanelPointerUp}
+            onPointerCancel={handlePanelPointerUp}
+          >
             <div>
               <span className="chat-header-title">Watch Chat</span>
               <span className="chat-online">
