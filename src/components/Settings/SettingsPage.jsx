@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../Layout/Navbar';
+import ThemeSelector from '../Layout/ThemeSelector';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../common/ToastContainer';
 import { getBackendToken, supportApi } from '../../services/api';
@@ -8,7 +9,7 @@ import './SettingsPage.css';
 
 const SETTINGS_SECTIONS = [
   { id: 'profile', label: 'Profile', description: 'Your name and account details', icon: '◎' },
-  { id: 'appearance', label: 'Appearance', description: 'Light and dark display mode', icon: '◐' },
+  { id: 'appearance', label: 'Appearance', description: 'Themes, colours and display mode', icon: '◐' },
   { id: 'feedback', label: 'Suggestions & feedback', description: 'Help improve SynCorrazon', icon: '✳' },
   { id: 'account', label: 'Account', description: 'Sign-in and account access', icon: '⚙' },
 ];
@@ -66,7 +67,7 @@ const SettingsPage = () => {
       }
       await supportApi.createReport({
         category: 'other',
-        description: `[${feedbackType === 'suggestion' ? 'Suggestion' : 'General feedback'}]\n\n${message}`,
+        description: `[${feedbackType === 'appearance' ? 'Suggest an appearance' : feedbackType === 'suggestion' ? 'Feature suggestion' : 'General feedback'}]\n\n${message}`,
         pagePath: '/settings',
       }, token);
       setFeedback('');
@@ -174,7 +175,21 @@ const SettingsPage = () => {
               <div className="settings-panel">
                 <div className="settings-panel-intro">
                   <h3>Personalise your space</h3>
-                  <p>Use the sun and moon button in the top navigation to switch between light and dark mode. Your preference is saved automatically.</p>
+                  <p>Choose a visual theme and switch between light and dark mode. Your preferences are saved automatically.</p>
+                </div>
+                <ThemeSelector placement="settings" />
+                <div className="settings-appearance-feedback">
+                  <span>Have an idea for a new colour palette or visual style?</span>
+                  <button
+                    type="button"
+                    className="settings-text-button"
+                    onClick={() => {
+                      setFeedbackType('appearance');
+                      setActiveSection('feedback');
+                    }}
+                  >
+                    Suggest an appearance
+                  </button>
                 </div>
               </div>
             )}
@@ -196,6 +211,7 @@ const SettingsPage = () => {
                     <label htmlFor="settings-feedback-type">I want to share</label>
                     <select id="settings-feedback-type" value={feedbackType} onChange={(event) => setFeedbackType(event.target.value)} disabled={sendingFeedback}>
                       <option value="suggestion">A feature suggestion</option>
+                      <option value="appearance">Suggest an appearance</option>
                       <option value="feedback">General feedback</option>
                     </select>
                     <label htmlFor="settings-feedback-message">Your message</label>
@@ -203,7 +219,7 @@ const SettingsPage = () => {
                       id="settings-feedback-message"
                       value={feedback}
                       onChange={(event) => setFeedback(event.target.value)}
-                      placeholder={feedbackType === 'suggestion' ? 'What would make SynCorrazon better?' : 'Tell us what is working well or what could be improved.'}
+                      placeholder={feedbackType === 'appearance' ? 'Describe the colours, theme or visual style you would like to see.' : feedbackType === 'suggestion' ? 'What would make SynCorrazon better?' : 'Tell us what is working well or what could be improved.'}
                       rows={5}
                       maxLength={2000}
                       minLength={10}
