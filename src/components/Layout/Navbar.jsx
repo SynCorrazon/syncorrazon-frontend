@@ -73,10 +73,10 @@ const Navbar = ({
           <details className="navbar-menu">
             <summary aria-label="Open navigation menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></summary>
             <div className="navbar-menu-items">
-              <button className="navbar-button navbar-api-btn" onClick={() => navigate('/active-rooms')}><span aria-hidden="true">▣</span><span>Active rooms</span></button>
-              <button className="navbar-button navbar-support-btn" onClick={() => navigate('/my-reports')}><span aria-hidden="true">⚑</span><span>Reports</span></button>
-              {pathname !== '/settings' && <button className="navbar-button navbar-support-btn" onClick={() => navigate('/settings')}><span aria-hidden="true">⚙</span><span>Settings</span></button>}
-              {pathname !== '/lobby' && <button className="navbar-button navbar-api-btn" onClick={() => navigate('/lobby')}><span aria-hidden="true">⌂</span><span>Back to lobby</span></button>}
+              <button className="navbar-button navbar-api-btn" onClick={() => navigate('/active-rooms')}>Active rooms</button>
+              <button className="navbar-button navbar-support-btn" onClick={() => navigate('/my-reports')}>Reports</button>
+              {pathname !== '/settings' && <button className="navbar-button navbar-support-btn" onClick={() => navigate('/settings')}>Settings</button>}
+              {pathname !== '/lobby' && <button className="navbar-button navbar-api-btn" onClick={() => navigate('/lobby')}>Back to lobby</button>}
             </div>
           </details>
         )}
