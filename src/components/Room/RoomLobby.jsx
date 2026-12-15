@@ -12,7 +12,7 @@
 */
 
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../common/ToastContainer';
 import Navbar from '../Layout/Navbar';
@@ -80,6 +80,7 @@ const RoomLobby = () => {
           <p className="room-lobby-subtitle">Watch YouTube together with someone special</p>
         </div>
 
+        <div className="room-lobby-main-layout">
         <div className="room-lobby-actions">
           {/* Create Room Card */}
           <div className="room-card">
@@ -124,6 +125,16 @@ const RoomLobby = () => {
               </button>
             </form>
           </div>
+        </div>
+        <aside className="room-lobby-guide-card">
+          <span className="room-lobby-guide-icon" aria-hidden="true">✦</span>
+          <div>
+            <p className="room-lobby-guide-eyebrow">New to SynCorrazon?</p>
+            <h2>Get the quick tour</h2>
+            <p>Learn how rooms, shared playback and chat work before you start.</p>
+            <Link to="/how-to">Read the how-to guide <span aria-hidden="true">→</span></Link>
+          </div>
+        </aside>
         </div>
 
         {/* Optional: Reviews / Testimonials placeholder */}
