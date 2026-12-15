@@ -81,11 +81,26 @@
 }
 
 .chat-header-close {
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  font-size: 18px;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1;
   cursor: pointer;
+}
+.chat-header-close:hover,
+.chat-header-close:focus-visible {
+  background: var(--surface-soft);
+  border-color: var(--cyan);
+  outline: 2px solid color-mix(in srgb, var(--cyan) 40%, transparent);
+  outline-offset: 2px;
 }
 
 .chat-messages {

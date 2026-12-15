@@ -1306,3 +1306,39 @@
     background: rgba(5,10,18,.88);
   }
 }
+
+/* Keep the non-fullscreen mobile chat as a compact floating drawer.
+   The stronger selectors override the desktop expanded-chat grid sizing. */
+@media (max-width: 768px) {
+  .video-player-container:not(.fullscreen) .video-player-right {
+    position: fixed;
+    z-index: 120;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: auto;
+    top: auto;
+    width: min(86vw, 320px);
+    height: min(28dvh, 210px);
+    max-height: min(28dvh, 210px);
+  }
+
+  .video-player-container:not(.fullscreen) .video-player-right .chat-overlay-expanded,
+  .video-player-container:not(.fullscreen) .video-player-right .chat-overlay-expanded .chat-panel {
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+  }
+}
+
+/* On phones held sideways, stack the two left-side video actions vertically. */
+@media (max-width: 1024px) and (orientation: landscape) and (pointer: coarse) {
+  .video-player-wrapper .video-fullscreen-button {
+    top: 8px;
+    left: 8px;
+  }
+
+  .video-player-wrapper .live-comments-toggle {
+    top: 54px;
+    left: 8px;
+  }
+}
