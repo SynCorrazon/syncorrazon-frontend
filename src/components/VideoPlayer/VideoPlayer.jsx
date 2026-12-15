@@ -528,7 +528,11 @@ const VideoPlayer = () => {
     toast.info('Syncing... 🔄');
   };
 
-  const onlineParticipants = participants;
+  const onlineParticipants = participants.map((participant) =>
+    participant.userId === currentUser?.uid && currentUser?.displayName
+      ? { ...participant, userName: currentUser.displayName }
+      : participant
+  );
   const progressPercent =
     playback.duration > 0
       ? Math.min(100, (playback.currentTime / playback.duration) * 100)
@@ -631,7 +635,6 @@ const VideoPlayer = () => {
                 title={`Switch to ${fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape'}`}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" transform={fullscreenOrientation === 'landscape' ? 'rotate(90 12 12)' : undefined}/><path d="M10 6h4"/></svg>
-                <span className="video-control-label">{fullscreenOrientation === 'landscape' ? 'Portrait' : 'Landscape'}</span>
               </button>
             )}
             {isFullscreen && (

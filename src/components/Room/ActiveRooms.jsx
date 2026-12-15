@@ -81,7 +81,7 @@ const ActiveRooms = () => {
             <button type="submit" disabled={joining || roomCode.trim().length !== 6}>{joining ? 'Joining…' : 'Join room'}</button></div>
         </form>
         {loading ? <Loader /> : rooms.length === 0 ? (
-          <section className="active-rooms-empty"><span aria-hidden="true">🎬</span><h2>No active rooms yet</h2><p>Join a friend's room or create a new one to start watching together.</p><button type="button" onClick={() => navigate('/lobby')}>Explore watch rooms</button></section>
+          <section className="active-rooms-empty" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}><span aria-hidden="true">🎬</span><h2>No active rooms yet</h2><p>Join a friend's room or create a new one to start watching together.</p><button type="button" onClick={() => navigate('/lobby')}>Go to lobby</button></section>
         ) : (
           <section className="active-rooms-grid" aria-label="Your active rooms">
             {rooms.map((room) => (

@@ -676,7 +676,7 @@
     bottom: max(10px, env(safe-area-inset-bottom));
     top: auto;
     width: auto;
-    height: min(30dvh, 230px);
+    height: min(28dvh, 210px);
   }
 
   .video-player-container:not(.keyboard-open) .video-player-right .chat-panel {
@@ -1209,7 +1209,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.video-player-wrapper .live-comments-toggle { left: 116px; }
+.video-player-wrapper .live-comments-toggle { left: 152px; }
 .video-player-wrapper .live-comments-toggle {
   width: 36px;
   min-width: 36px;
@@ -1220,6 +1220,8 @@
 .video-player-wrapper .fullscreen-orientation-toggle { display: none; }
 @media (max-width: 1024px) and (pointer: coarse) {
   .video-player-wrapper .fullscreen-orientation-toggle { display: inline-flex; }
+  .video-player-wrapper .video-control-label { display: none; }
+  .video-player-wrapper .live-comments-toggle { left: 52px; }
 }
 .video-player-wrapper .fullscreen-orientation-toggle { top: 16px; right: 16px; }
 .video-player-wrapper .live-comments-toggle.is-enabled { color: #a7f3d0; }
