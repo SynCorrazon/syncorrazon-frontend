@@ -608,7 +608,6 @@ const VideoPlayer = () => {
       >
         <div className="video-player-left">
           <div
-            className={`video-player-wrapper${isFullscreen ? ` fullscreen-${fullscreenOrientation}` : ''}${isPseudoFullscreen ? ' app-fullscreen' : ''}`}
             ref={videoWrapperRef}
             onPointerMove={revealMovieControls}
             onPointerDown={revealMovieControls}
