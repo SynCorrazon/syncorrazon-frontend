@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useAuth } from '../../contexts/AuthContext';
 import Announcements from './Announcements';
 import FeedbackManager from './FeedbackManager';
 import ReviewsManager from './ReviewsManager';
@@ -9,7 +8,6 @@ import './Admin.css';
 
 const AdminPanel = () => {
   const [activeTab, setActiveTab] = useState('support');
-  const { logout } = useAuth();
 
   const sections = [
     { id: 'support', label: 'Support reports', description: 'Read user issues, update their status, and leave private admin notes.' },
@@ -30,7 +28,6 @@ const AdminPanel = () => {
         </div>
         <div className="admin-header-actions">
           <AdminToolbar />
-          <button type="button" className="admin-signout-btn" onClick={logout}>Sign out</button>
         </div>
       </header>
 
