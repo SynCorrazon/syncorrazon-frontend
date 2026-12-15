@@ -35,6 +35,7 @@ const AdminToolbar = () => {
             <span className="admin-settings-label">Themes</span>
             <ThemeSelector placement="admin-menu" showModeToggle={false} />
           </div>
+          <Link className="admin-settings-signup" to="/admin3962/api-test">API test bench</Link>
           <Link className="admin-settings-signup" to="/create-room">Go to app</Link>
           <button type="button" className="admin-settings-signout" onClick={logout}>Sign out</button>
         </div>
