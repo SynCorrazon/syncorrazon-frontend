@@ -102,7 +102,12 @@ const Navbar = ({
           aria-label={`Switch to ${nextMode} mode`}
           title={`Switch to ${nextMode} mode`}
         >
-          <span aria-hidden="true">{mode === 'dark' ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></svg> : <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM7.5 3.1a8.8 8.8 0 0 1 0 17.8 7 8.9 0 0 0 0-17.8Z" clipRule="evenodd" /></svg>}</span>
+          <span className="navbar-mode-icon" aria-hidden="true">{mode === 'dark' ? <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+  <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56m11.02 11.02 1.56 1.56M2 12h2.2m15.6 0H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+</svg> : <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" fill="currentColor" />
+</svg>}</span>
         </button>
 
         <details className="navbar-menu">
