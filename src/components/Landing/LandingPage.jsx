@@ -83,7 +83,16 @@ const LandingPage = () => {
           aria-label={`Switch to ${nextMode} mode`}
           title={`Switch to ${nextMode} mode`}
         >
-          <span aria-hidden="true">{mode === 'dark' ? '☀' : '☾'}</span>
+          <span aria-hidden="true">{mode === 'dark' ? (
+            <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
+              <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+              <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56m11.02 11.02 1.56 1.56M2 12h2.2m15.6 0H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 24 24" width="20" height="20" focusable="false">
+              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}</span>
         </button>
         <Link to="/signup" className="landing-nav-cta">
           Start watching
