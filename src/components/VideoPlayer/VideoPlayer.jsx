@@ -565,8 +565,6 @@ const VideoPlayer = () => {
             : undefined
         }
         isLeaving={leavingRoom}
-        isChatExpanded={isChatExpanded}
-        onChatToggle={() => handleChatExpandedChange(!isChatExpanded)}
         syncStatus={isConnected ? syncStatus : 'yellow'}
         syncStatusMessage={isConnected ? syncStatusMessage : 'Waiting for your friend'}
       />
@@ -601,7 +599,7 @@ const VideoPlayer = () => {
               aria-label={isFullscreen ? 'Exit fullscreen video' : 'Enter fullscreen video'}
               title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
             >
-              {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={isFullscreen ? "M8 3v5H3M16 3v5h5M8 21v-5H3m13 5v-5h5" : "M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"} /></svg>
             </button>
             <button
               type="button"
@@ -611,8 +609,8 @@ const VideoPlayer = () => {
               aria-label={`${areLiveCommentsEnabled ? 'Turn off' : 'Turn on'} floating live comments`}
               title={`${areLiveCommentsEnabled ? 'Hide' : 'Show'} live comments`}
             >
-              <span aria-hidden="true">◉</span>
-              <span>Live comments {areLiveCommentsEnabled ? 'On' : 'Off'}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg>
+              <span className="video-control-label">Live comments</span>
             </button>
             {isKeyboardOpen && (
               <button
@@ -632,7 +630,7 @@ const VideoPlayer = () => {
                 aria-label={`Switch video to ${fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape'} orientation`}
                 title={`Switch to ${fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape'}`}
               >
-                {fullscreenOrientation === 'landscape' ? '↕ Portrait' : '↔ Landscape'}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" transform={fullscreenOrientation === 'landscape' ? 'rotate(90 12 12)' : undefined}/><path d="M10 6h4"/></svg>
               </button>
             )}
             {isFullscreen && (
@@ -702,7 +700,7 @@ const VideoPlayer = () => {
 
           <div className="sync-status-bar" aria-live="polite">
             <span className="watching-badge">
-              {isConnected ? 'Watching together' : 'Waiting for your friend'}
+              {isConnected ? 'Watching together' : 'Waiting'}
             </span>
             <ResyncButton onClick={handleResync} isConnected={isConnected} />
           </div>

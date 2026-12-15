@@ -27,6 +27,8 @@ import ApiTester from "./components/ApiTester/ApiTester";
 import AgentBridge from "./components/AgentBridge/AgentBridge";
 import SupportReport from "./components/common/SupportReport";
 import MySupportReports from "./components/common/MySupportReports";
+import ActiveRooms from "./components/Room/ActiveRooms";
+import HowToPage from "./components/common/HowToPage";
 import { useTheme } from "./contexts/ThemeContext";
 
 // 404
@@ -110,6 +112,14 @@ function App() {
             <Route
               path="/my-reports"
               element={<ProtectedRoute><MySupportReports /></ProtectedRoute>}
+            />
+            <Route
+              path="/active-rooms"
+              element={<ProtectedRoute><ActiveRooms /></ProtectedRoute>}
+            />
+            <Route
+              path="/how-to"
+              element={<ProtectedRoute><HowToPage /></ProtectedRoute>}
             />
             <Route
               path="/settings"
