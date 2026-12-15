@@ -38,13 +38,26 @@
 .navbar-menu summary {
   list-style: none;
   cursor: pointer;
-  padding: 9px 13px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: 1px solid var(--theme-line, rgba(148, 163, 184, 0.2));
   border-radius: 8px;
   color: var(--theme-text, #f8fafc);
   background: var(--theme-raised, rgba(17, 24, 39, 0.8));
   font-size: 13px;
   font-weight: 700;
+}
+
+.navbar-menu summary svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
 
 .navbar-menu summary::-webkit-details-marker {
@@ -364,9 +377,12 @@
   stroke-linejoin: round;
 }
 .navbar-mode-toggle span {
+  display: grid;
+  place-items: center;
   font-size: 19px;
   line-height: 1;
 }
+.navbar-mode-toggle span svg { width: 20px; height: 20px; fill: currentColor; stroke: none; }
 .navbar-chat-btn {
   color: var(--theme-accent);
 }
