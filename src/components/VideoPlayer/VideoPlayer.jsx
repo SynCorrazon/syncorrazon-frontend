@@ -610,8 +610,7 @@ const VideoPlayer = () => {
               aria-label={`${areLiveCommentsEnabled ? 'Turn off' : 'Turn on'} floating live comments`}
               title={`${areLiveCommentsEnabled ? 'Hide' : 'Show'} live comments`}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/></svg>
-              <span className="video-control-label">Live comments</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
             {isKeyboardOpen && (
               <button

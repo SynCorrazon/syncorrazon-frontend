@@ -1210,6 +1210,17 @@
   stroke-linejoin: round;
 }
 .video-player-wrapper .live-comments-toggle { left: 116px; }
+.video-player-wrapper .live-comments-toggle {
+  width: 36px;
+  min-width: 36px;
+  padding: 0;
+  border-radius: 50%;
+}
+.video-player-wrapper .live-comments-toggle .video-control-label { display: none; }
+.fullscreen-orientation-toggle { display: none; }
+@media (max-width: 1024px) and (pointer: coarse) {
+  .video-player-wrapper .fullscreen-orientation-toggle { display: inline-flex; }
+}
 .video-player-wrapper .fullscreen-orientation-toggle { top: 16px; right: 16px; }
 .video-player-wrapper .live-comments-toggle.is-enabled { color: #a7f3d0; }
 .video-player-wrapper .video-fullscreen-button:hover,

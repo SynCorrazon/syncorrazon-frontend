@@ -8,7 +8,7 @@ const steps = [
   { number: '02', title: 'Invite someone or join', body: 'Share the room link or six-character code with your friend. They can open the link or enter the code using Join a Room.' },
   { number: '03', title: 'Know who leads playback', body: 'The room leader is the person whose playback controls drive the shared session. When the leader pauses, everyone else pauses at that playback position. When the leader resumes, the others follow and resynchronize. If playback drifts, use Resync to catch up.' },
   { number: '04', title: 'Chat while you watch', body: 'Open the room chat to send messages. Live comments can float briefly over the video; turn them off whenever you want fewer distractions.' },
-  { number: '05', title: 'Make the player comfortable', body: 'Use fullscreen for a larger view, switch the video presentation between portrait and landscape where supported, and use the room controls to return to the normal layout.' },
+  { number: '05', title: 'Make the player comfortable', body: 'Use fullscreen for a larger view. On supported phones, the orientation control lets you switch the video presentation between portrait and landscape.' },
   { number: '06', title: 'Manage your account and rooms', body: 'Open Settings to update your profile and appearance. Active Rooms lists rooms you have joined so you can return to one or leave it. Reports lets you check submitted issues or send a new one.' },
 ];
 
