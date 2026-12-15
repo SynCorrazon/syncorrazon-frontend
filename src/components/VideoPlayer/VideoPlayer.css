@@ -800,6 +800,37 @@
   }
 }
 
+
+
+/* Fallback for mobile browsers that refuse Screen Orientation API locking.
+   Rotate only the fullscreen video canvas; keep the room overlay untouched. */
+@media (max-width: 1024px) and (orientation: portrait) {
+  .video-player-wrapper:fullscreen.fullscreen-landscape {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    width: 100dvh;
+    height: 100vw;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: 16 / 9;
+    transform: translate(-50%, -50%) rotate(90deg);
+    transform-origin: center center;
+  }
+
+  .video-player-wrapper:fullscreen.fullscreen-landscape .youtube-player {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+}
+
 /* Theme-aware watch-room panels and chat surfaces. */
 .video-player-container .video-meta,
 .video-player-container .participant-row,
