@@ -1359,3 +1359,86 @@
 .video-player-wrapper .live-comments-toggle:active { opacity:1; }
 .video-player-wrapper:focus-within .video-fullscreen-button,.video-player-wrapper:focus-within .live-comments-toggle { opacity:1; pointer-events:auto; }
 
+
+
+/* Live comments rise from the lower edge in a staggered stream. Each bubble
+   stays readable through the middle, then fades near the top. */
+.live-comments-overlay {
+  pointer-events: none;
+}
+.live-comments-overlay .live-comment {
+  top: auto;
+  bottom: -12%;
+  left: 16px;
+  pointer-events: auto;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translate3d(var(--swipe-x, 0px), 0, 0);
+  animation: live-comment-float 6.5s ease-out var(--comment-delay, 0ms) both;
+  will-change: transform, opacity;
+}
+.live-comments-overlay .live-comment:active {
+  cursor: grabbing;
+}
+@keyframes live-comment-float {
+  0% { opacity: 0; transform: translate3d(var(--swipe-x, 0px), 24px, 0); }
+  12% { opacity: 1; }
+  68% { opacity: 1; transform: translate3d(var(--swipe-x, 0px), -38vh, 0); }
+  100% { opacity: 0; transform: translate3d(var(--swipe-x, 0px), -78vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-comments-overlay .live-comment {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}
+
+
+/* Desktop users get a close affordance on hover; touch users keep swipe dismissal. */
+.live-comments-overlay .live-comment-dismiss {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .live-comments-overlay .live-comment {
+    position: absolute;
+  }
+
+  .live-comments-overlay .live-comment-dismiss {
+    position: absolute;
+    top: -11px;
+    right: -8px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(8,12,20,.92);
+    font: 700 16px/1 sans-serif;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(3px);
+    transition: opacity 140ms ease, transform 140ms ease;
+  }
+
+  .live-comments-overlay .live-comment:hover .live-comment-dismiss,
+  .live-comments-overlay .live-comment:focus-within .live-comment-dismiss {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .live-comments-overlay .live-comment-dismiss:hover,
+  .live-comments-overlay .live-comment-dismiss:focus-visible {
+    background: #b91c1c;
+    outline: 2px solid rgba(255,255,255,.8);
+    outline-offset: 2px;
+  }
+}
