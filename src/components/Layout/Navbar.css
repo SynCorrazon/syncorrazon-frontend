@@ -87,11 +87,12 @@
 .navbar-menu summary {
   list-style: none;
   cursor: pointer;
-  display: grid;
-  place-items: center;
-  width: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
   height: 40px;
-  padding: 0;
+  padding: 0 12px;
   border: 1px solid var(--theme-line, rgba(148, 163, 184, 0.2));
   border-radius: 8px;
   color: var(--theme-text, #f8fafc);
