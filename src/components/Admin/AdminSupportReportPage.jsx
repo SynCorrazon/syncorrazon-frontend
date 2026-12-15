@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { getBackendToken, supportApi } from '../../services/api';
 import { useToast } from '../common/ToastContainer';
+import AdminToolbar from './AdminToolbar';
 
 const STATUSES = [
   { value: 'received', label: 'Received' },
@@ -75,6 +76,10 @@ const AdminSupportReportPage = () => {
 
   return (
     <main className="admin-panel support-report-page">
+      <header className="admin-header admin-report-header">
+        <div><p className="admin-eyebrow">SYN CORRAZON · CONTROL CENTRE</p><h1>Support report</h1></div>
+        <AdminToolbar />
+      </header>
       <section className="admin-section support-admin">
         <div className="support-admin-heading">
           <div><p className="admin-hint">ADMIN · SUPPORT REPORT</p><h2>Report details</h2><p>Reference: {reference}</p></div>

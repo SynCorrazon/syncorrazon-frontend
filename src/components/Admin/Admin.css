@@ -798,3 +798,171 @@
   :root[data-theme] .admin-header { align-items: flex-start; }
   .admin-signout-btn { flex: 0 0 auto; }
 }
+
+
+/* Admin toolbar: icon-only appearance toggle and compact settings menu. */
+.admin-header-actions,
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.admin-toolbar { position: relative; }
+.admin-icon-button {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  border: 1px solid var(--theme-line);
+  border-radius: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.admin-icon-button::-webkit-details-marker { display: none; }
+.admin-icon-button svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.admin-icon-button:hover,
+.admin-icon-button:focus-visible {
+  color: var(--theme-accent);
+  border-color: var(--theme-accent);
+  outline: none;
+}
+.admin-settings-menu { position: relative; }
+.admin-settings-menu > summary { list-style: none; }
+.admin-settings-menu > summary::-webkit-details-marker { display: none; }
+.admin-settings-popover {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(290px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--theme-line);
+  border-radius: 13px;
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  box-shadow: 0 16px 42px var(--theme-shadow);
+}
+.admin-settings-title {
+  margin: 0 0 14px;
+  color: var(--theme-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+.admin-settings-theme { display: grid; gap: 8px; }
+.admin-settings-label {
+  color: var(--theme-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.admin-settings-popover .theme-controls {
+  display: block;
+  width: 100%;
+}
+.admin-settings-popover .theme-selector {
+  display: grid;
+  gap: 6px;
+}
+.admin-settings-popover .theme-selector > span { display: none; }
+.admin-settings-popover .theme-selector select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 34px 8px 11px;
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  border: 1px solid var(--theme-line);
+  border-radius: 8px;
+  font: inherit;
+}
+.admin-settings-signup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  color: var(--theme-background);
+  background: var(--theme-accent);
+  border: 1px solid var(--theme-accent);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.admin-settings-signup:hover {
+  filter: brightness(.94);
+}
+.admin-report-header { margin-bottom: 18px; }
+.admin-report-header h1 {
+  margin: 0;
+  color: var(--theme-text);
+  font-size: 22px;
+}
+.admin-report-header .admin-eyebrow { margin-bottom: 5px; }
+
+/* Status pills stay readable in light mode, regardless of the selected theme. */
+:root[data-mode='light'] .support-status {
+  color: #075985;
+  background: #E0F2FE;
+  border: 1px solid #7DD3FC;
+  font-weight: 700;
+}
+:root[data-mode='light'] .support-status--resolved {
+  color: #166534;
+  background: #DCFCE7;
+  border-color: #86EFAC;
+}
+:root[data-mode='light'] .support-status--closed {
+  color: #475569;
+  background: #E2E8F0;
+  border-color: #CBD5E1;
+}
+:root[data-mode='light'] .support-status--in_review {
+  color: #92400E;
+  background: #FEF3C7;
+  border-color: #FCD34D;
+}
+:root[data-mode='light'] .support-admin-open {
+  color: #075985;
+  background: #E0F2FE;
+  border-color: #7DD3FC;
+}
+:root[data-mode='light'] .support-admin-open:hover {
+  color: #0C4A6E;
+  background: #BAE6FD;
+}
+:root[data-mode='light'] .support-admin-resolve,
+:root[data-mode='light'] .admin-btn-approve {
+  color: #166534;
+  background: #DCFCE7;
+  border: 1px solid #86EFAC;
+}
+:root[data-mode='light'] .support-admin-resolve:hover:not(:disabled),
+:root[data-mode='light'] .admin-btn-approve:hover {
+  color: #14532D;
+  background: #BBF7D0;
+}
+:root[data-mode='light'] .admin-btn-toggle {
+  color: #075985;
+  background: #E0F2FE;
+  border: 1px solid #7DD3FC;
+}
+:root[data-mode='light'] .admin-btn-toggle:hover {
+  color: #0C4A6E;
+  background: #BAE6FD;
+}
+@media (max-width: 600px) {
+  .admin-header-actions { gap: 7px; }
+  .admin-header-actions .admin-signout-btn { padding: 8px 10px; }
+  .admin-report-header { align-items: center; }
+}
