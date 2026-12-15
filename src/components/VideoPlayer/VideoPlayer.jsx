@@ -51,6 +51,7 @@ const VideoPlayer = () => {
   const [room, setRoom] = useState(null);
   const [leavingRoom, setLeavingRoom] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenOrientation, setFullscreenOrientation] = useState('landscape');
   const [unreadCount, setUnreadCount] = useState(0);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   const [keyboardInset, setKeyboardInset] = useState(0);
@@ -353,12 +354,39 @@ const VideoPlayer = () => {
         });
       }
 
-      setIsFullscreen(fullscreenElement === wrapper);
+      const wrapperIsFullscreen = fullscreenElement === wrapper;
+      setIsFullscreen(wrapperIsFullscreen);
+
+      if (wrapperIsFullscreen && window.matchMedia('(max-width: 1024px)').matches) {
+        // Landscape is the default viewing orientation on mobile. Some browsers
+        // only allow orientation locking after fullscreen has been entered.
+        window.screen?.orientation?.lock?.('landscape').catch((error) => {
+          console.info('Landscape orientation lock is not supported here:', error);
+        });
+      } else if (!wrapperIsFullscreen) {
+        window.screen?.orientation?.unlock?.();
+        setFullscreenOrientation('landscape');
+      }
     };
 
     document.addEventListener('fullscreenchange', updateFullscreenState);
     return () => document.removeEventListener('fullscreenchange', updateFullscreenState);
   }, []);
+
+  const toggleFullscreenOrientation = async () => {
+    const nextOrientation = fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape';
+    setFullscreenOrientation(nextOrientation);
+
+    try {
+      if (document.fullscreenElement && window.screen?.orientation?.lock) {
+        await window.screen.orientation.lock(nextOrientation);
+      }
+    } catch (error) {
+      // Keep the selected video presentation even when the browser cannot
+      // physically rotate the device (notably on some iOS browsers).
+      console.info(`Could not lock the device to ${nextOrientation}:`, error);
+    }
+  };
 
   // Open the room socket (presence, chat, WebRTC signaling) as soon as the room
   // is loaded; it must not depend on the YouTube player becoming ready.
@@ -507,7 +535,10 @@ const VideoPlayer = () => {
         }`}
       >
         <div className="video-player-left">
-          <div className="video-player-wrapper" ref={videoWrapperRef}>
+          <div
+            className={`video-player-wrapper${isFullscreen ? ` fullscreen-${fullscreenOrientation}` : ''}`}
+            ref={videoWrapperRef}
+          >
             <div
               id="youtube-player"
               ref={playerContainerRef}
@@ -538,6 +569,17 @@ const VideoPlayer = () => {
                 aria-label="Close keyboard and return to the full video"
               >
                 Expand video
+              </button>
+            )}
+            {isFullscreen && (
+              <button
+                type="button"
+                className="fullscreen-orientation-toggle"
+                onClick={toggleFullscreenOrientation}
+                aria-label={`Switch video to ${fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape'} orientation`}
+                title={`Switch to ${fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape'}`}
+              >
+                {fullscreenOrientation === 'landscape' ? '↕ Portrait' : '↔ Landscape'}
               </button>
             )}
             {isFullscreen && (
