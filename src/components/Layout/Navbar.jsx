@@ -1,6 +1,4 @@
 import React from 'react';
-import { useAuth } from '../../contexts/AuthContext';
-import { getBackendToken, roomApi } from '../../services/api';
 import { useLocation, useNavigate } from 'react-router-dom';
 import LogoPlaceholder from '../common/LogoPlaceholder';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -16,31 +14,8 @@ const Navbar = ({
 }) => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { currentUser } = useAuth();
   const { mode, toggleMode } = useTheme();
   const nextMode = mode === 'dark' ? 'light' : 'dark';
-
-  const handleBackToRoom = async () => {
-    const lobby = () => navigate('/lobby');
-    if (!currentUser?.uid) return lobby();
-    const storageKey = `syncorrazon-last-room-${currentUser.uid}`;
-    let savedRoom;
-    try { savedRoom = JSON.parse(window.localStorage.getItem(storageKey) || 'null'); } catch { savedRoom = null; }
-    if (!savedRoom?.roomCode) return lobby();
-    try {
-      const token = await getBackendToken(currentUser);
-      if (!token) return lobby();
-      const room = await roomApi.getRoom(savedRoom.roomCode, token);
-      if (!room?.isActive || !room.participants?.includes(currentUser.uid)) {
-        window.localStorage.removeItem(storageKey);
-        return lobby();
-      }
-      navigate(`/room/${room.roomCode || savedRoom.roomCode}`);
-    } catch {
-      window.localStorage.removeItem(storageKey);
-      lobby();
-    }
-  };
 
   const handleCopyInvite = () => {
     const inviteLink = `${window.location.origin}/room/${roomCode}`;
@@ -78,43 +53,33 @@ const Navbar = ({
 </svg>}</span>
         </button>
 
-        <details className="navbar-menu">
-          <summary aria-label="Open navigation menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></summary>
-          <div className="navbar-menu-items">
-            <button className="navbar-button navbar-api-btn" onClick={() => navigate('/lobby')}><span aria-hidden="true">⌂</span><span>Watch rooms</span></button>
-            <button className="navbar-button navbar-api-btn" onClick={() => navigate('/active-rooms')}><span aria-hidden="true">▣</span><span>Active rooms</span></button>
-            <button className="navbar-button navbar-api-btn" onClick={() => navigate('/how-to')}><span aria-hidden="true">ⓘ</span><span>How to use</span></button>
-            {roomCode && (
-              <>
-                <span className="navbar-room-code">Room: {roomCode}</span>
-                <button className="navbar-button navbar-invite-btn" onClick={handleCopyInvite}>
-                  Copy Link
-                </button>
-                {onLeave && (
-                  <button className="navbar-button navbar-leave-btn" onClick={handleLeave} disabled={isLeaving}>
-                    {isLeaving ? 'Leaving…' : 'Leave Room'}
-                  </button>
-                )}
-              </>
-            )}
-            {!roomCode && pathname !== '/lobby' && (
-              <button className="navbar-button navbar-api-btn" onClick={handleBackToRoom}>
-                Back to room
+        {roomCode ? (
+          <div className="navbar-room-actions" aria-label={`Actions for room ${roomCode}`}>
+            <button type="button" className="navbar-room-action" onClick={handleCopyInvite} aria-label="Copy room invite link" title="Copy invite link">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+            {onLeave && (
+              <button type="button" className="navbar-room-action" onClick={handleLeave} disabled={isLeaving} aria-label="Leave room and return to lobby" title={isLeaving ? 'Leaving room…' : 'Leave room'}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
               </button>
             )}
-            <button className="navbar-button navbar-support-btn" onClick={() => navigate('/my-reports')}><span aria-hidden="true">⚑</span><span>Reports</span></button>
-            {pathname !== '/settings' && (
-              <button className="navbar-button navbar-support-btn" onClick={() => navigate('/settings')}>
-                Settings
-              </button>
-            )}
-            {roomCode && onDeactivate && (
-              <button className="navbar-button navbar-leave-btn" onClick={onDeactivate} disabled={isLeaving}>
-                {isLeaving ? 'Ending…' : 'Deactivate Room'}
+            {onDeactivate && (
+              <button type="button" className="navbar-room-action navbar-room-action-danger" onClick={onDeactivate} disabled={isLeaving} aria-label="Deactivate room" title={isLeaving ? 'Deactivating room…' : 'Deactivate room (ends this room)'}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg>
               </button>
             )}
           </div>
-        </details>
+        ) : (
+          <details className="navbar-menu">
+            <summary aria-label="Open navigation menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg></summary>
+            <div className="navbar-menu-items">
+              <button className="navbar-button navbar-api-btn" onClick={() => navigate('/active-rooms')}><span aria-hidden="true">▣</span><span>Active rooms</span></button>
+              <button className="navbar-button navbar-support-btn" onClick={() => navigate('/my-reports')}><span aria-hidden="true">⚑</span><span>Reports</span></button>
+              {pathname !== '/settings' && <button className="navbar-button navbar-support-btn" onClick={() => navigate('/settings')}><span aria-hidden="true">⚙</span><span>Settings</span></button>}
+              {pathname !== '/lobby' && <button className="navbar-button navbar-api-btn" onClick={() => navigate('/lobby')}><span aria-hidden="true">⌂</span><span>Back to lobby</span></button>}
+            </div>
+          </details>
+        )}
       </div>
     </nav>
   );
