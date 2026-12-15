@@ -20,8 +20,7 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "lint": "eslint src/",
-    "format": "prettier --write src/",
-    "restore-build-artifacts": "git checkout -- build"
+    "format": "prettier --write src/"
   },
   "devDependencies": {
     "eslint": "^8.43.0",
