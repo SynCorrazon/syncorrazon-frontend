@@ -15,6 +15,34 @@ import io from 'socket.io-client';
 import { useToast } from '../components/common/ToastContainer';
 import { getBackendBaseUrl } from '../services/api';
 
+const getConnectionErrorMessage = (error) => {
+  const status = Number(
+    error?.description?.status || error?.context?.status || error?.status
+  );
+
+  if (status === 401 || status === 403) {
+    return 'Your session may have expired. Please sign in again.';
+  }
+
+  if (status >= 500) {
+    return "The room server isn't responding properly right now. Please try again shortly.";
+  }
+
+  const message = String(error?.message || '').toLowerCase();
+  if (
+    message.includes('xhr poll error') ||
+    message.includes('websocket error') ||
+    message.includes('transport error') ||
+    message.includes('timeout') ||
+    message.includes('network') ||
+    message.includes('failed to fetch')
+  ) {
+    return "We're having trouble reaching the room server. Check your internet connection. We'll keep trying to reconnect.";
+  }
+
+  return "We couldn't connect to the room. Check your internet connection and try again.";
+};
+
 const useWebRTC = (roomId, user) => {
   const [peerId, setPeerId] = useState(null);
   const [isLeader, setIsLeader] = useState(false);
@@ -24,6 +52,7 @@ const useWebRTC = (roomId, user) => {
   const [isSocketConnected, setIsSocketConnected] = useState(false);
 
   const socketRef = useRef(null);
+  const connectionErrorShownRef = useRef(false);
   const commandListenersRef = useRef([]);
   const toast = useToast();
 
@@ -132,12 +161,22 @@ const useWebRTC = (roomId, user) => {
         toast.error(error.message || 'Chat is temporarily unavailable.')
       );
       socket.on('connect_error', (error) => {
-        console.error('Socket connection error:', error);
-        toast.error(error.message || 'Could not connect to room presence.');
+        // Keep the technical details for debugging, but don't expose Socket.IO
+        // transport jargon such as "xhr poll error" to people using the app.
+        console.error('Socket connection error:', {
+          message: error?.message,
+          description: error?.description,
+          context: error?.context,
+        });
+        if (!connectionErrorShownRef.current) {
+          connectionErrorShownRef.current = true;
+          toast.error(getConnectionErrorMessage(error));
+        }
       });
       // Fires on first connect AND after an automatic reconnect, so presence is
       // restored without a manual rejoin.
       socket.on('connect', () => {
+        connectionErrorShownRef.current = false;
         setIsSocketConnected(true);
         socket.emit('join-room', { roomId });
       });
