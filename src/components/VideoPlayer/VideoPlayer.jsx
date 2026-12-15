@@ -51,6 +51,7 @@ const VideoPlayer = () => {
   const [room, setRoom] = useState(null);
   const [leavingRoom, setLeavingRoom] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isPseudoFullscreen, setIsPseudoFullscreen] = useState(false);
   const [fullscreenOrientation, setFullscreenOrientation] = useState('landscape');
   const [unreadCount, setUnreadCount] = useState(0);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
@@ -262,7 +263,7 @@ const VideoPlayer = () => {
             modestbranding: 1,
             iv_load_policy: 3,
             disablekb: 0,
-            fs: 1,
+            fs: 0,
           },
           onReady: () => {
             setIsPlayerReady(true);
@@ -340,38 +341,74 @@ const VideoPlayer = () => {
   }, [isPlayerReady]);
 
   useEffect(() => {
+    const wrapper = videoWrapperRef.current;
     const updateFullscreenState = () => {
-      const fullscreenElement = document.fullscreenElement;
-      const wrapper = videoWrapperRef.current;
-      const youtubeFrame = playerContainerRef.current?.querySelector('iframe');
-
-      // YouTube's own fullscreen button fullscreenes its cross-origin iframe.
-      // Promote that request to the room wrapper so chat can share the same
-      // fullscreen surface instead of leaving the controls behind.
-      if (fullscreenElement && youtubeFrame && fullscreenElement === youtubeFrame && wrapper) {
-        wrapper.requestFullscreen?.().catch((error) => {
-          console.warn('Could not expand YouTube fullscreen to the room:', error);
-        });
-      }
-
-      const wrapperIsFullscreen = fullscreenElement === wrapper;
-      setIsFullscreen(wrapperIsFullscreen);
+      const wrapperIsFullscreen = document.fullscreenElement === wrapper;
+      setIsFullscreen(wrapperIsFullscreen || isPseudoFullscreen);
 
       if (wrapperIsFullscreen && window.matchMedia('(max-width: 1024px)').matches) {
-        // Landscape is the default viewing orientation on mobile. Some browsers
-        // only allow orientation locking after fullscreen has been entered.
         window.screen?.orientation?.lock?.('landscape').catch((error) => {
           console.info('Landscape orientation lock is not supported here:', error);
         });
-      } else if (!wrapperIsFullscreen) {
+      } else if (!wrapperIsFullscreen && !isPseudoFullscreen) {
+        window.screen?.orientation?.unlock?.();
+        setFullscreenOrientation('landscape');
+      }
+    };
+
+    const handleEscape = (event) => {
+      if (event.key === 'Escape' && isPseudoFullscreen) {
+        setIsPseudoFullscreen(false);
+        setIsFullscreen(false);
         window.screen?.orientation?.unlock?.();
         setFullscreenOrientation('landscape');
       }
     };
 
     document.addEventListener('fullscreenchange', updateFullscreenState);
-    return () => document.removeEventListener('fullscreenchange', updateFullscreenState);
-  }, []);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('fullscreenchange', updateFullscreenState);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [isPseudoFullscreen]);
+
+  const handleFullscreenToggle = async () => {
+    const wrapper = videoWrapperRef.current;
+    if (!wrapper) return;
+
+    if (document.fullscreenElement === wrapper) {
+      await document.exitFullscreen?.();
+      return;
+    }
+
+    if (isPseudoFullscreen) {
+      setIsPseudoFullscreen(false);
+      setIsFullscreen(false);
+      window.screen?.orientation?.unlock?.();
+      setFullscreenOrientation('landscape');
+      return;
+    }
+
+    try {
+      if (!wrapper.requestFullscreen) throw new Error('Fullscreen API is unavailable');
+      await wrapper.requestFullscreen();
+    } catch (error) {
+      // Keep a room-level fullscreen surface on browsers that cannot fullscreen
+      // a regular element. The video and chat remain in the same app-owned UI.
+      console.info('Using app fullscreen fallback:', error);
+      setIsPseudoFullscreen(true);
+      setIsFullscreen(true);
+    }
+
+    if (window.matchMedia('(max-width: 1024px)').matches) {
+      try {
+        await window.screen?.orientation?.lock?.('landscape');
+      } catch (error) {
+        console.info('Landscape orientation lock is not supported here:', error);
+      }
+    }
+  };
 
   const toggleFullscreenOrientation = async () => {
     const nextOrientation = fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape';
@@ -536,14 +573,31 @@ const VideoPlayer = () => {
       >
         <div className="video-player-left">
           <div
-            className={`video-player-wrapper${isFullscreen ? ` fullscreen-${fullscreenOrientation}` : ''}`}
+            className={`video-player-wrapper${isFullscreen ? ` fullscreen-${fullscreenOrientation}` : ''}${isPseudoFullscreen ? ' app-fullscreen' : ''}`}
             ref={videoWrapperRef}
           >
-            <div
-              id="youtube-player"
-              ref={playerContainerRef}
-              className="youtube-player"
-            />
+            <div className="fullscreen-video-canvas">
+              <div
+                id="youtube-player"
+                ref={playerContainerRef}
+                className="youtube-player"
+              />
+              <LiveComments
+                messages={chatMessages}
+                currentUser={currentUser}
+                enabled={areLiveCommentsEnabled}
+                isChatConnected={isSocketConnected}
+              />
+            </div>
+            <button
+              type="button"
+              className="video-fullscreen-button"
+              onClick={handleFullscreenToggle}
+              aria-label={isFullscreen ? 'Exit fullscreen video' : 'Enter fullscreen video'}
+              title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+            >
+              {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+            </button>
             <button
               type="button"
               className={`live-comments-toggle${areLiveCommentsEnabled ? ' is-enabled' : ''}`}
@@ -555,12 +609,6 @@ const VideoPlayer = () => {
               <span aria-hidden="true">◉</span>
               <span>Live comments {areLiveCommentsEnabled ? 'On' : 'Off'}</span>
             </button>
-            <LiveComments
-              messages={chatMessages}
-              currentUser={currentUser}
-              enabled={areLiveCommentsEnabled}
-              isChatConnected={isSocketConnected}
-            />
             {isKeyboardOpen && (
               <button
                 type="button"
