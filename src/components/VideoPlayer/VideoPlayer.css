@@ -451,7 +451,7 @@
 
 .video-player-right {
   min-width: 0;
-  height: min(680px, calc(100dvh - 112px));
+  height: min(520px, calc(100dvh - 160px));
   position: sticky;
   top: 88px;
 }
@@ -469,7 +469,7 @@
 
 .chat-overlay-expanded .chat-panel {
   height: 100%;
-  max-height: none;
+  max-height: min(520px, calc(100dvh - 160px));
 }
 
 .chat-overlay-collapsed {
@@ -504,8 +504,12 @@
 
   .video-player-right {
     position: static;
-    height: min(540px, 68dvh);
+    height: min(420px, 55dvh);
     width: 100%;
+  }
+
+  .video-player-container .chat-overlay-expanded .chat-panel {
+    max-height: min(420px, 55dvh);
   }
 
   .video-player-wrapper {

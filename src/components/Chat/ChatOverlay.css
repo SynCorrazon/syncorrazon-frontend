@@ -8,6 +8,8 @@
 
 .chat-bubble {
   position: absolute;
+  touch-action: none;
+  cursor: grab;
   bottom: 16px;
   right: 16px;
   width: 56px;
@@ -207,4 +209,9 @@
     scroll-behavior: auto;
     transition: none;
   }
+}
+
+.chat-bubble:active {
+  cursor: grabbing;
+  user-select: none;
 }

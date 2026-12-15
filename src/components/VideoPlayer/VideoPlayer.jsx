@@ -340,26 +340,25 @@ const VideoPlayer = () => {
 
   useEffect(() => {
     const updateFullscreenState = () => {
-      setIsFullscreen(document.fullscreenElement === videoWrapperRef.current);
+      const fullscreenElement = document.fullscreenElement;
+      const wrapper = videoWrapperRef.current;
+      const youtubeFrame = playerContainerRef.current?.querySelector('iframe');
+
+      // YouTube's own fullscreen button fullscreenes its cross-origin iframe.
+      // Promote that request to the room wrapper so chat can share the same
+      // fullscreen surface instead of leaving the controls behind.
+      if (fullscreenElement && youtubeFrame && fullscreenElement === youtubeFrame && wrapper) {
+        wrapper.requestFullscreen?.().catch((error) => {
+          console.warn('Could not expand YouTube fullscreen to the room:', error);
+        });
+      }
+
+      setIsFullscreen(fullscreenElement === wrapper);
     };
+
     document.addEventListener('fullscreenchange', updateFullscreenState);
     return () => document.removeEventListener('fullscreenchange', updateFullscreenState);
   }, []);
-
-  const toggleFullscreen = async () => {
-    try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else if (videoWrapperRef.current?.requestFullscreen) {
-        await videoWrapperRef.current.requestFullscreen();
-      } else {
-        toast.info('Fullscreen is not available in this browser.');
-      }
-    } catch (error) {
-      console.error('Fullscreen request failed:', error);
-      toast.error('Could not open fullscreen mode.');
-    }
-  };
 
   // Open the room socket (presence, chat, WebRTC signaling) as soon as the room
   // is loaded; it must not depend on the YouTube player becoming ready.
@@ -514,15 +513,6 @@ const VideoPlayer = () => {
               ref={playerContainerRef}
               className="youtube-player"
             />
-            <div className="video-player-badge">YouTube</div>
-            <button
-              type="button"
-              className="video-fullscreen-button"
-              onClick={toggleFullscreen}
-              aria-label={isFullscreen ? 'Exit fullscreen' : 'View video fullscreen'}
-            >
-              {isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-            </button>
             <button
               type="button"
               className={`live-comments-toggle${areLiveCommentsEnabled ? ' is-enabled' : ''}`}
