@@ -347,9 +347,14 @@ const VideoPlayer = () => {
       setIsFullscreen(wrapperIsFullscreen || isPseudoFullscreen);
 
       if (wrapperIsFullscreen && window.matchMedia('(max-width: 1024px)').matches) {
-        window.screen?.orientation?.lock?.('landscape').catch((error) => {
+        try {
+          const lockResult = window.screen?.orientation?.lock?.('landscape');
+          lockResult?.catch((error) => {
+            console.info('Landscape orientation lock is not supported here:', error);
+          });
+        } catch (error) {
           console.info('Landscape orientation lock is not supported here:', error);
-        });
+        }
       } else if (!wrapperIsFullscreen && !isPseudoFullscreen) {
         window.screen?.orientation?.unlock?.();
         setFullscreenOrientation('landscape');
@@ -415,7 +420,7 @@ const VideoPlayer = () => {
     setFullscreenOrientation(nextOrientation);
 
     try {
-      if (document.fullscreenElement && window.screen?.orientation?.lock) {
+      if ((document.fullscreenElement || isPseudoFullscreen) && window.screen?.orientation?.lock) {
         await window.screen.orientation.lock(nextOrientation);
       }
     } catch (error) {
