@@ -58,7 +58,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: clamp(12px, 2vw, 24px);
+  gap: 8px;
 }
 
 .landing-signin,
@@ -983,8 +983,14 @@
   cursor: pointer;
 }
 .landing-mode-toggle span {
-  font-size: 20px;
+  display: grid;
+  place-items: center;
   line-height: 1;
+}
+.landing-mode-toggle svg {
+  display: block;
+  width: 20px;
+  height: 20px;
 }
 .landing-mode-toggle:hover,
 .landing-mode-toggle:focus-visible {
