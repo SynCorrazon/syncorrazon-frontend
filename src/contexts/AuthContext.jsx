@@ -75,7 +75,12 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading ? children : <div className="loading-screen">Loading...</div>}
+      {!loading ? children : (
+        <div className="app-loading-screen" aria-label="SynCorrazon is starting">
+          <span className="app-loading-wordmark">SynCorrazon</span>
+          <span className="app-loading-indicator" aria-hidden="true" />
+        </div>
+      )}
     </AuthContext.Provider>
   );
 };
