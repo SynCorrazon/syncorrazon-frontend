@@ -1394,3 +1394,51 @@
     animation-delay: 0ms;
   }
 }
+
+
+/* Desktop users get a close affordance on hover; touch users keep swipe dismissal. */
+.live-comments-overlay .live-comment-dismiss {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .live-comments-overlay .live-comment {
+    position: absolute;
+  }
+
+  .live-comments-overlay .live-comment-dismiss {
+    position: absolute;
+    top: -11px;
+    right: -8px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(8,12,20,.92);
+    font: 700 16px/1 sans-serif;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(3px);
+    transition: opacity 140ms ease, transform 140ms ease;
+  }
+
+  .live-comments-overlay .live-comment:hover .live-comment-dismiss,
+  .live-comments-overlay .live-comment:focus-within .live-comment-dismiss {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .live-comments-overlay .live-comment-dismiss:hover,
+  .live-comments-overlay .live-comment-dismiss:focus-visible {
+    background: #b91c1c;
+    outline: 2px solid rgba(255,255,255,.8);
+    outline-offset: 2px;
+  }
+}
