@@ -29,11 +29,69 @@ const ChatOverlay = ({
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [internalExpanded, setInternalExpanded] = useState(false);
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const bubbleDragRef = useRef(null);
+  const suppressBubbleClickRef = useRef(false);
   const toast = useToast();
   const chatExpanded =
     typeof isExpanded === 'boolean' ? isExpanded : internalExpanded;
+
+  const handleBubblePointerDown = (event) => {
+    if (event.button !== 0) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    bubbleDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: dragOffset.x,
+      originY: dragOffset.y,
+      rect,
+      moved: false,
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handleBubblePointerMove = (event) => {
+    const drag = bubbleDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(deltaX, deltaY) < 5) return;
+
+    drag.moved = true;
+    suppressBubbleClickRef.current = true;
+    const baseLeft = drag.rect.left - drag.originX;
+    const baseRight = drag.rect.right - drag.originX;
+    const baseTop = drag.rect.top - drag.originY;
+    const baseBottom = drag.rect.bottom - drag.originY;
+    const minX = 8 - baseLeft;
+    const maxX = window.innerWidth - 8 - baseRight;
+    const minY = 8 - baseTop;
+    const maxY = window.innerHeight - 8 - baseBottom;
+
+    setDragOffset({
+      x: Math.min(maxX, Math.max(minX, drag.originX + deltaX)),
+      y: Math.min(maxY, Math.max(minY, drag.originY + deltaY)),
+    });
+  };
+
+  const handleBubblePointerUp = (event) => {
+    if (bubbleDragRef.current?.pointerId !== event.pointerId) return;
+    if (bubbleDragRef.current.moved) suppressBubbleClickRef.current = true;
+    bubbleDragRef.current = null;
+  };
+
+  const handleBubbleClick = (event) => {
+    if (suppressBubbleClickRef.current) {
+      suppressBubbleClickRef.current = false;
+      event.preventDefault();
+      return;
+    }
+    toggleChat();
+  };
 
   const toggleChat = () => {
     const nextExpanded = !chatExpanded;
@@ -79,13 +137,19 @@ const ChatOverlay = ({
       className={`chat-overlay ${isFullscreen ? 'chat-overlay-fullscreen' : ''} ${
         chatExpanded ? 'chat-overlay-expanded' : 'chat-overlay-collapsed'
       }`}
+      style={!chatExpanded ? { transform: `translate(${dragOffset.x}px, ${dragOffset.y}px)` } : undefined}
     >
       {/* Collapsed state – bubble icon */}
       {!chatExpanded && (
         <button
           className="chat-bubble"
-          onClick={toggleChat}
-          aria-label={unreadCount > 0 ? `Open watch chat, ${unreadCount} unread messages` : 'Open watch chat'}
+          onClick={handleBubbleClick}
+          onPointerDown={handleBubblePointerDown}
+          onPointerMove={handleBubblePointerMove}
+          onPointerUp={handleBubblePointerUp}
+          onPointerCancel={handleBubblePointerUp}
+          aria-label={unreadCount > 0 ? `Open watch chat, ${unreadCount} unread messages. Drag to move.` : 'Open watch chat. Drag to move.'}
+          title="Drag to move"
         >
           <svg
             className="chat-bubble-icon"
