@@ -314,3 +314,8 @@
     width: 100%;
   }
 }
+
+
+.api-tester-admin-nav { max-width: 1180px; margin: 18px auto 0; padding: 0 24px; }
+.api-tester-admin-nav a { color: var(--theme-accent, #31d8f5); text-decoration: none; font-size: 13px; font-weight: 700; }
+.api-tester-admin-nav a:hover { text-decoration: underline; }
