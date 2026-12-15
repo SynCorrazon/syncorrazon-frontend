@@ -46,7 +46,7 @@ const VideoPlayer = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isChatExpanded, setIsChatExpanded] = useState(false);
   const [areLiveCommentsEnabled, setAreLiveCommentsEnabled] = useState(true);
-  const [liveEyeOffset, setLiveEyeOffset] = useState({ x: 0, y: 0 });
+  const [liveEyeOffset, setLiveEyeOffset] = useState({ x: 64, y: 16 });
   const [movieControlsIdle, setMovieControlsIdle] = useState(false);
   const liveEyeDragRef = useRef(null);
   const liveEyeMovedRef = useRef(false);
@@ -56,24 +56,52 @@ const VideoPlayer = () => {
     window.clearTimeout(movieControlsTimerRef.current);
     movieControlsTimerRef.current = window.setTimeout(() => setMovieControlsIdle(true), 2600);
   }, []);
-  useEffect(() => { revealMovieControls(); return () => window.clearTimeout(movieControlsTimerRef.current); }, [revealMovieControls]);
+  useEffect(() => {
+    revealMovieControls();
+    return () => window.clearTimeout(movieControlsTimerRef.current);
+  }, [revealMovieControls]);
+
   const handleLiveEyePointerDown = (event) => {
-    if (event.button !== 0) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    liveEyeDragRef.current = { pointerId:event.pointerId, startX:event.clientX, startY:event.clientY, originX:liveEyeOffset.x, originY:liveEyeOffset.y, rect, moved:false };
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const wrapper = videoWrapperRef.current;
+    if (!wrapper) return;
+    const wrapperRect = wrapper.getBoundingClientRect();
+    const eyeRect = event.currentTarget.getBoundingClientRect();
+    liveEyeDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: eyeRect.left - wrapperRect.left,
+      originY: eyeRect.top - wrapperRect.top,
+      moved: false,
+    };
     event.currentTarget.setPointerCapture?.(event.pointerId);
+    revealMovieControls();
   };
+
   const handleLiveEyePointerMove = (event) => {
     const drag = liveEyeDragRef.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-    const dx = event.clientX - drag.startX, dy = event.clientY - drag.startY;
-    if (!drag.moved && Math.hypot(dx,dy) < 5) return;
-    drag.moved = true; liveEyeMovedRef.current = true;
-    const minX=8-(drag.rect.left-drag.originX), maxX=window.innerWidth-8-(drag.rect.right-drag.originX);
-    const minY=8-(drag.rect.top-drag.originY), maxY=window.innerHeight-8-(drag.rect.bottom-drag.originY);
-    setLiveEyeOffset({ x:Math.min(maxX,Math.max(minX,drag.originX+dx)), y:Math.min(maxY,Math.max(minY,drag.originY+dy)) });
+    const wrapper = videoWrapperRef.current;
+    if (!drag || drag.pointerId !== event.pointerId || !wrapper) return;
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(deltaX, deltaY) < 4) return;
+    drag.moved = true;
+    liveEyeMovedRef.current = true;
+    const eye = event.currentTarget;
+    const maxX = Math.max(8, wrapper.clientWidth - eye.offsetWidth - 8);
+    const maxY = Math.max(8, wrapper.clientHeight - eye.offsetHeight - 8);
+    setLiveEyeOffset({
+      x: Math.min(maxX, Math.max(8, drag.originX + deltaX)),
+      y: Math.min(maxY, Math.max(8, drag.originY + deltaY)),
+    });
+    revealMovieControls();
   };
-  const handleLiveEyePointerUp = (event) => { if (liveEyeDragRef.current && liveEyeDragRef.current.pointerId === event.pointerId) liveEyeDragRef.current=null; };
+
+  const handleLiveEyePointerUp = (event) => {
+    if (liveEyeDragRef.current?.pointerId !== event.pointerId) return;
+    liveEyeDragRef.current = null;
+  };
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [room, setRoom] = useState(null);
@@ -638,12 +666,12 @@ const VideoPlayer = () => {
             <button
               type="button"
               className={`live-comments-toggle${areLiveCommentsEnabled ? ' is-enabled' : ''}`}
-              style={{ transform: "translate(" + liveEyeOffset.x + "px, " + liveEyeOffset.y + "px)" }}
+              style={{ left: liveEyeOffset.x + "px", top: liveEyeOffset.y + "px" }}
               onPointerDown={handleLiveEyePointerDown}
               onPointerMove={handleLiveEyePointerMove}
               onPointerUp={handleLiveEyePointerUp}
               onPointerCancel={handleLiveEyePointerUp}
-              onClick={() => { if (liveEyeMovedRef.current) { liveEyeMovedRef.current=false; return; } setAreLiveCommentsEnabled((enabled) => !enabled); }}
+              onClick={(event) => { if (liveEyeMovedRef.current) { liveEyeMovedRef.current = false; event.preventDefault(); return; } setAreLiveCommentsEnabled((enabled) => !enabled); }}
               aria-pressed={areLiveCommentsEnabled}
               aria-label={`${areLiveCommentsEnabled ? 'Turn off' : 'Turn on'} floating live comments`}
               title={`${areLiveCommentsEnabled ? 'Hide' : 'Show'} live comments`}
