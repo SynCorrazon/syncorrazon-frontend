@@ -966,3 +966,28 @@
   .admin-header-actions .admin-signout-btn { padding: 8px 10px; }
   .admin-report-header { align-items: center; }
 }
+
+
+.admin-settings-signout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  color: var(--theme-text);
+  background: var(--theme-raised);
+  border: 1px solid var(--theme-line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-settings-signout:hover,
+.admin-settings-signout:focus-visible {
+  color: var(--theme-accent);
+  border-color: var(--theme-accent);
+  outline: none;
+}
