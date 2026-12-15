@@ -41,7 +41,7 @@ const ThemeSelector = ({ placement = 'floating', showModeToggle = true }) => {
           aria-label={`Switch to ${nextMode} mode`}
           title={`Switch to ${nextMode} mode`}
         >
-          <span aria-hidden="true">{mode === 'dark' ? '☀' : '☾'}</span>
+          <span aria-hidden="true">{mode === 'dark' ? '☀' : '◐'}</span>
           <span>{mode === 'dark' ? 'Light mode' : 'Dark mode'}</span>
         </button>
       )}
