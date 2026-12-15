@@ -198,8 +198,56 @@
 }
 
 @media (max-width: 768px) {
+  /* Keep the open chat as a compact floating drawer instead of a full-screen
+     mobile panel. The video and room controls remain usable behind it. */
+  .video-player-content > .chat-overlay-expanded,
+  .video-player-content > .video-player-right > .chat-overlay-expanded {
+    position: fixed;
+    z-index: 60;
+    right: 10px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: min(86vw, 320px);
+    height: auto;
+    pointer-events: auto;
+  }
+
   .chat-panel {
-    max-height: 340px;
+    height: min(40dvh, 320px);
+    min-height: 190px;
+    max-height: min(42dvh, 340px);
+    border-radius: 14px;
+    transform: translate(var(--chat-drag-x, 0px), var(--chat-drag-y, 0px));
+    transform-origin: bottom right;
+  }
+
+  .chat-header {
+    padding: 9px 11px;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .chat-header:active {
+    cursor: grabbing;
+  }
+
+  .chat-messages {
+    padding: 9px 10px;
+    gap: 7px;
+  }
+
+  .chat-input-form {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .chat-input {
+    min-width: 0;
+    padding: 9px 10px;
+  }
+
+  .chat-send-btn {
+    padding: 8px 10px;
   }
 }
 
