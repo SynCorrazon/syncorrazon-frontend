@@ -27,7 +27,6 @@ import ApiTester from "./components/ApiTester/ApiTester";
 import AgentBridge from "./components/AgentBridge/AgentBridge";
 import SupportReport from "./components/common/SupportReport";
 import MySupportReports from "./components/common/MySupportReports";
-import ThemeSelector from "./components/Layout/ThemeSelector";
 import { useTheme } from "./contexts/ThemeContext";
 
 // 404
@@ -48,7 +47,7 @@ const GlobalAppearanceControl = () => {
     pathname === "/settings" ||
     pathname.startsWith("/room/");
 
-  if (isAdminPage) return <ThemeSelector />;
+  if (isAdminPage) return null;
   if (hasNavbar || pathname === "/") return null;
 
   return (
