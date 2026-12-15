@@ -45,6 +45,8 @@ const GlobalAppearanceControl = () => {
     pathname === "/create-room" ||
     pathname === "/report-issue" ||
     pathname === "/my-reports" ||
+    pathname === "/active-rooms" ||
+    pathname === "/how-to" ||
     pathname === "/settings" ||
     pathname.startsWith("/room/");
 

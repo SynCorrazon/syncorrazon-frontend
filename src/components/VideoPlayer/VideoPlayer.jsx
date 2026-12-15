@@ -600,6 +600,7 @@ const VideoPlayer = () => {
               title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={isFullscreen ? "M8 3v5H3M16 3v5h5M8 21v-5H3m13 5v-5h5" : "M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"} /></svg>
+              <span className="video-control-label">{isFullscreen ? 'Exit' : 'Fullscreen'}</span>
             </button>
             <button
               type="button"
@@ -631,6 +632,7 @@ const VideoPlayer = () => {
                 title={`Switch to ${fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape'}`}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" transform={fullscreenOrientation === 'landscape' ? 'rotate(90 12 12)' : undefined}/><path d="M10 6h4"/></svg>
+                <span className="video-control-label">{fullscreenOrientation === 'landscape' ? 'Portrait' : 'Landscape'}</span>
               </button>
             )}
             {isFullscreen && (

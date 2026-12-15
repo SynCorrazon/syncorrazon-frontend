@@ -81,7 +81,7 @@ const SupportReport = () => {
               <p className="support-report-eyebrow">Report received</p>
               <h1 id="support-report-title">We have your report.</h1>
               <p className="support-report-copy">
-                Your report is linked to this account. You can check its progress from My reports.
+                Your report is linked to this account. You can check its progress from Reports.
               </p>
               <div className="support-reference">
                 <span>Support reference</span>
@@ -93,7 +93,7 @@ const SupportReport = () => {
               </p>
               <div className="support-report-actions">
                 <button type="button" className="support-primary-button" onClick={() => setReceipt(null)}>
-                  Submit another report
+                  Send another report
                 </button>
                 <button type="button" className="support-secondary-button" onClick={() => navigate('/my-reports')}>
                   View report status
