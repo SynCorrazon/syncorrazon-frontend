@@ -247,11 +247,42 @@
 
   .navbar-menu-items {
     position: fixed;
-    top: 104px;
+    top: 64px;
     right: 12px;
-    left: 12px;
-    max-height: calc(100dvh - 120px);
+    left: auto;
+    width: min(260px, calc(100vw - 24px));
+    max-height: calc(100dvh - 80px);
     overflow-y: auto;
+    gap: 6px;
+    padding: 9px;
+    border-radius: 14px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .navbar-menu-items .navbar-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 9px 11px;
+    font-size: 13px;
+    border-radius: 9px;
+  }
+
+  .navbar-menu-items .navbar-button span:first-child {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    flex: 0 0 20px;
+    font-size: 16px;
+  }
+
+  .navbar-room-code {
+    min-height: 30px;
+    justify-content: flex-start;
+    padding: 5px 10px;
+    font-size: 11px;
   }
 
   .navbar-menu-items .theme-selector {
