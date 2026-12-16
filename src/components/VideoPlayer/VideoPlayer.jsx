@@ -64,16 +64,6 @@ const VideoPlayer = () => {
   }, [revealMovieControls]);
 
   useEffect(() => {
-    if (!room?.id || !currentUser?.uid) return;
-    const tutorialKey = `syncorrazon-room-tutorial-v1-${currentUser.uid}`;
-    try {
-      setIsRoomTutorialOpen(window.localStorage.getItem(tutorialKey) !== 'completed');
-    } catch {
-      setIsRoomTutorialOpen(true);
-    }
-  }, [room?.id, currentUser?.uid]);
-
-  useEffect(() => {
     if (isRoomTutorialOpen) revealMovieControls();
   }, [isRoomTutorialOpen, revealMovieControls]);
 
@@ -130,6 +120,16 @@ const VideoPlayer = () => {
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [room, setRoom] = useState(null);
+  useEffect(() => {
+    if (!room?.id || !currentUser?.uid) return;
+    const tutorialKey = `syncorrazon-room-tutorial-v1-${currentUser.uid}`;
+    try {
+      setIsRoomTutorialOpen(window.localStorage.getItem(tutorialKey) !== 'completed');
+    } catch {
+      setIsRoomTutorialOpen(true);
+    }
+  }, [room?.id, currentUser?.uid]);
+
   const [leavingRoom, setLeavingRoom] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPseudoFullscreen, setIsPseudoFullscreen] = useState(false);
