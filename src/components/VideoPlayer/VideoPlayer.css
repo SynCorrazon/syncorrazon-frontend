@@ -1499,3 +1499,31 @@
   0%, 100% { opacity: 0.68; }
   50% { opacity: 1; }
 }
+
+
+/* Mobile Watch Chat: compact by default, but resize can grow it independently
+   of the overlay container. The handle changes height, never panel position. */
+@media (max-width: 1024px) and (pointer: coarse) {
+  .video-player-container:not(.fullscreen) .video-player-right {
+    height: min(75dvh, calc(100dvh - 100px));
+    max-height: min(75dvh, calc(100dvh - 100px));
+  }
+
+  .video-player-container:not(.fullscreen) .video-player-right .chat-overlay-expanded .chat-panel {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: var(--chat-panel-height, min(18dvh, 150px));
+    min-height: 120px;
+    max-height: min(75dvh, calc(100dvh - 100px));
+  }
+
+  .video-player-wrapper .fullscreen-chat-controls .chat-overlay-expanded .chat-panel {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: var(--chat-panel-height, min(18dvh, 150px));
+    min-height: 120px;
+    max-height: min(75dvh, calc(100dvh - 100px));
+  }
+}
