@@ -1519,6 +1519,14 @@
     pointer-events: none;
   }
 
+  /* The overlay wrapper is a tall transparent box (room for the panel to grow).
+     It must not catch touches, or play/pause, leave and other controls die. */
+  .video-player-container:not(.fullscreen) .video-player-right,
+  .video-player-container:not(.fullscreen) .video-player-right .chat-overlay,
+  .video-player-container:not(.fullscreen) .video-player-right .chat-overlay-expanded {
+    pointer-events: none;
+  }
+
   .video-player-container:not(.fullscreen) .video-player-right .chat-overlay-expanded .chat-panel {
     pointer-events: auto;
   }
