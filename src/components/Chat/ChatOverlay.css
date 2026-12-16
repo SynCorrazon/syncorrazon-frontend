@@ -49,8 +49,9 @@
 .chat-panel {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  max-height: min(600px, calc(100dvh - 130px));
+  height: var(--chat-panel-height, 100%);
+  min-height: 150px;
+  max-height: min(75dvh, calc(100dvh - 96px));
   background: var(--surface-soft);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -226,10 +227,6 @@
     pointer-events: auto;
   }
 
-  .chat-resize-handle {
-    display: none;
-  }
-
   .chat-panel {
     height: min(28dvh, 210px);
     min-height: 0;
@@ -270,34 +267,40 @@
   }
 }
 
-@media (max-width: 768px) and (orientation: portrait) {
-  .video-player-content > .chat-overlay-expanded .chat-panel,
-  .video-player-content > .video-player-right > .chat-overlay-expanded .chat-panel {
-    height: var(--chat-panel-height, min(26dvh, 190px));
-    max-height: min(68dvh, calc(100dvh - 110px));
-    min-height: 150px;
-  }
+/* The resize affordance is available in every expanded chat layout. */
+.chat-panel {
+  position: relative;
+  height: var(--chat-panel-height, 100%);
+  min-height: 150px;
+}
 
-  .video-player-content > .chat-overlay-expanded .chat-resize-handle,
-  .video-player-content > .video-player-right > .chat-overlay-expanded .chat-resize-handle {
-    display: block;
-    flex: 0 0 auto;
-    width: 42px;
-    height: 6px;
-    margin: 8px auto 3px;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--muted) 72%, transparent);
-    cursor: ns-resize;
-    touch-action: none;
-  }
+.chat-resize-handle {
+  display: block;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 6px;
+  margin: 8px auto 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 72%, transparent);
+  cursor: ns-resize;
+  touch-action: none;
+}
 
-  .video-player-content > .chat-overlay-expanded .chat-resize-handle:focus-visible,
-  .video-player-content > .video-player-right > .chat-overlay-expanded .chat-resize-handle:focus-visible {
-    outline: 2px solid var(--cyan);
-    outline-offset: 3px;
-  }
+.chat-resize-handle:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+/* Fullscreen chat starts compact and grows upward from the bottom edge. */
+.fullscreen-chat-controls .chat-overlay-expanded .chat-panel {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: var(--chat-panel-height, min(34dvh, 280px));
+  max-height: 75dvh;
+  min-height: 150px;
 }
 
 @media (prefers-reduced-motion: reduce) {
