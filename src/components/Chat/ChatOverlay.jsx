@@ -31,6 +31,8 @@ const ChatOverlay = ({
   const [internalExpanded, setInternalExpanded] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [panelDragOffset, setPanelDragOffset] = useState({ x: 0, y: 0 });
+  const [panelHeight, setPanelHeight] = useState(null);
+  const panelResizeRef = useRef(null);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const bubbleDragRef = useRef(null);
@@ -95,6 +97,34 @@ const ChatOverlay = ({
     toggleChat();
   };
 
+  const handlePanelResizePointerDown = (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.stopPropagation();
+    const panel = event.currentTarget.closest('.chat-panel');
+    if (!panel) return;
+    panelResizeRef.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startHeight: panel.getBoundingClientRect().height,
+    };
+    panel.setPointerCapture?.(event.pointerId);
+    event.preventDefault();
+  };
+
+  const handlePanelResizePointerMove = (event) => {
+    const resize = panelResizeRef.current;
+    if (!resize || resize.pointerId !== event.pointerId) return;
+    event.preventDefault();
+    const minHeight = window.matchMedia('(max-width: 768px)').matches ? 120 : 150;
+    const maxHeight = Math.max(minHeight, Math.min(window.innerHeight * 0.75, window.innerHeight - 96));
+    const nextHeight = resize.startHeight + resize.startY - event.clientY;
+    setPanelHeight(Math.min(maxHeight, Math.max(minHeight, nextHeight)));
+  };
+
+  const handlePanelResizePointerUp = (event) => {
+    if (panelResizeRef.current?.pointerId === event.pointerId) panelResizeRef.current = null;
+  };
+
   const handlePanelPointerDown = (event) => {
     if (event.button !== 0 || event.target.closest('button')) return;
     panelDragRef.current = {
@@ -115,6 +145,7 @@ const ChatOverlay = ({
     const rect = panel.getBoundingClientRect();
     const nextX = drag.originX + event.clientX - drag.startX;
     const nextY = drag.originY + event.clientY - drag.startY;
+    // Keep the entire panel reachable so a swipe cannot throw it off-screen.
     const minX = 8 - (rect.left - panelDragOffset.x);
     const maxX = window.innerWidth - 8 - (rect.right - panelDragOffset.x);
     const minY = 8 - (rect.top - panelDragOffset.y);
@@ -133,6 +164,7 @@ const ChatOverlay = ({
     const nextExpanded = !chatExpanded;
     setIsExpanded?.(nextExpanded);
     if (typeof isExpanded !== 'boolean') setInternalExpanded(nextExpanded);
+    if (!nextExpanded) setPanelHeight(null);
     if (nextExpanded) {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
@@ -210,8 +242,35 @@ const ChatOverlay = ({
       )}
 
       {/* Expanded state – chat panel */}
-      {isExpanded && (
-        <div className="chat-panel" style={{ '--chat-drag-x': `${panelDragOffset.x}px`, '--chat-drag-y': `${panelDragOffset.y}px` }}>
+      {chatExpanded && (
+        <div
+          className="chat-panel"
+          onPointerMove={handlePanelResizePointerMove}
+          onPointerUp={handlePanelResizePointerUp}
+          onPointerCancel={handlePanelResizePointerUp}
+          style={{
+            '--chat-drag-x': `${panelDragOffset.x}px`,
+            '--chat-drag-y': `${panelDragOffset.y}px`,
+            ...(panelHeight ? { '--chat-panel-height': `${panelHeight}px` } : {}),
+          }}
+        >
+          <button
+            type="button"
+            className="chat-resize-handle"
+            aria-label="Resize chat panel. Drag up to expand and down to shrink."
+            title="Drag up to expand, down to shrink"
+            onPointerDown={handlePanelResizePointerDown}
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+              event.preventDefault();
+              const panel = event.currentTarget.closest('.chat-panel');
+              const currentHeight = panel?.getBoundingClientRect().height || 190;
+              const minHeight = 150;
+              const maxHeight = Math.max(minHeight, Math.min(window.innerHeight * 0.75, window.innerHeight - 96));
+              const delta = event.key === 'ArrowUp' ? 24 : -24;
+              setPanelHeight(Math.min(maxHeight, Math.max(minHeight, currentHeight + delta)));
+            }}
+          />
           {/* Header */}
           <div
             className="chat-header"
@@ -297,6 +356,19 @@ const ChatOverlay = ({
             </button>
           </form>
         </div>
+      )}
+      {chatExpanded && (panelDragOffset.x !== 0 || panelDragOffset.y !== 0) && (
+        <button
+          type="button"
+          className="chat-bubble chat-recovery-bubble"
+          onClick={() => setPanelDragOffset({ x: 0, y: 0 })}
+          aria-label="Bring watch chat back to its default position"
+          title="Bring chat back"
+        >
+          <svg className="chat-bubble-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z" />
+          </svg>
+        </button>
       )}
     </div>
   );
