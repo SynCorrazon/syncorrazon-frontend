@@ -145,6 +145,7 @@ const ChatOverlay = ({
     const rect = panel.getBoundingClientRect();
     const nextX = drag.originX + event.clientX - drag.startX;
     const nextY = drag.originY + event.clientY - drag.startY;
+    // Keep the entire panel reachable so a swipe cannot throw it off-screen.
     const minX = 8 - (rect.left - panelDragOffset.x);
     const maxX = window.innerWidth - 8 - (rect.right - panelDragOffset.x);
     const minY = 8 - (rect.top - panelDragOffset.y);
@@ -355,6 +356,19 @@ const ChatOverlay = ({
             </button>
           </form>
         </div>
+      )}
+      {chatExpanded && (panelDragOffset.x !== 0 || panelDragOffset.y !== 0) && (
+        <button
+          type="button"
+          className="chat-bubble chat-recovery-bubble"
+          onClick={() => setPanelDragOffset({ x: 0, y: 0 })}
+          aria-label="Bring watch chat back to its default position"
+          title="Bring chat back"
+        >
+          <svg className="chat-bubble-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z" />
+          </svg>
+        </button>
       )}
     </div>
   );
