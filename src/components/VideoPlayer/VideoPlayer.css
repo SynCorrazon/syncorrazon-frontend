@@ -196,7 +196,7 @@
 
 .live-comment {
   position: absolute;
-  top: calc(52% + (var(--comment-lane) * 10%));
+  top: calc(48% + (var(--comment-lane) * 48px));
   left: 16px;
   display: flex;
   align-items: baseline;
@@ -267,6 +267,18 @@
 
 .fullscreen-chat-controls .chat-bubble {
   pointer-events: auto;
+  opacity: 0.68;
+  background: rgba(8, 12, 20, 0.48);
+  border-color: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: opacity 180ms ease, background 180ms ease;
+}
+
+.fullscreen-chat-controls .chat-bubble:hover,
+.fullscreen-chat-controls .chat-bubble:focus-visible,
+.fullscreen-chat-controls .chat-bubble:active {
+  opacity: 1;
 }
 
 .fullscreen-chat-controls .chat-panel {
