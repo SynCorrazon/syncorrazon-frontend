@@ -241,20 +241,6 @@ const VideoPlayer = () => {
     syncStateRef.current = { isLeader, isConnected, sendCommand };
   }, [isLeader, isConnected, sendCommand]);
 
-  // Reuse the existing sync-health signal for the compact movie-screen indicator.
-  // The indicator is a sync-health proxy, not an independent network-quality probe.
-  const peerConnectionStatus = !isConnected
-    ? 'unknown'
-    : ({ green: 'green', yellow: 'blue', orange: 'yellow', red: 'red' }[syncStatus] || 'unknown');
-  const peerConnectionMessage = !isConnected
-    ? 'Waiting for your friend'
-    : ({
-        green: 'Connection healthy',
-        blue: 'Slight sync instability',
-        yellow: 'Significant sync disruption',
-        red: 'Critical sync disruption',
-      }[peerConnectionStatus] || 'Connection status unavailable');
-
   const {
     drift,
     syncStatus,
@@ -273,6 +259,21 @@ const VideoPlayer = () => {
       orange: 5,
     },
   });
+
+  // Reuse the existing sync-health signal for the compact movie-screen indicator.
+  // The indicator is a sync-health proxy, not an independent network-quality probe.
+  const peerConnectionStatus = !isConnected
+    ? 'unknown'
+    : ({ green: 'green', yellow: 'blue', orange: 'yellow', red: 'red' }[syncStatus] || 'unknown');
+  const peerConnectionMessage = !isConnected
+    ? 'Waiting for your friend'
+    : ({
+        green: 'Connection healthy',
+        blue: 'Slight sync instability',
+        yellow: 'Significant sync disruption',
+        red: 'Critical sync disruption',
+      }[peerConnectionStatus] || 'Connection status unavailable');
+
 
   // Fetch room info from backend
   useEffect(() => {
