@@ -372,20 +372,32 @@ const VideoPlayer = () => {
     };
   }, [roomId, currentUser]);
 
-  // Wait for the room's valid video ID before creating the YouTube player.
+  // Keep the latest toast API without making player lifecycle depend on its identity.
+  const toastRef = useRef(toast);
   useEffect(() => {
-    if (!room) return undefined;
+    toastRef.current = toast;
+  }, [toast]);
+
+  // Initialise the player only when the room changes or its actual video changes.
+  // Room metadata (including the 10-second participant refresh) must not recreate it.
+  useEffect(() => {
+    if (!room?.id) return undefined;
     if (!videoUrl) {
-      // Rooms without a saved video must not leave the loading overlay up forever.
+      setIsPlayerReady(false);
       setIsLoading(false);
-      toast.info('This room has no video yet.');
+      toastRef.current.info('This room has no video yet.');
       return undefined;
     }
     if (!videoId) {
+      setIsPlayerReady(false);
       setIsLoading(false);
-      toast.error('This room does not contain a valid YouTube video.');
+      toastRef.current.error('This room does not contain a valid YouTube video.');
       return undefined;
     }
+
+    let cancelled = false;
+    setIsPlayerReady(false);
+    setIsLoading(true);
 
     const initPlayer = async () => {
       try {
@@ -402,11 +414,13 @@ const VideoPlayer = () => {
             fs: 0,
           },
           onReady: () => {
+            if (cancelled) return;
             setIsPlayerReady(true);
             setIsLoading(false);
-            toast.info('YouTube player ready! 🎬');
+            toastRef.current.info('YouTube player ready! 🎬');
           },
           onStateChange: (event) => {
+            if (cancelled) return;
             setIsPlaying(event.data === 1);
             const syncState = syncStateRef.current;
             if (event.data === 1 && syncState.isLeader && syncState.isConnected) {
@@ -422,6 +436,7 @@ const VideoPlayer = () => {
             }
           },
           onError: (event) => {
+            if (cancelled) return;
             const errorCode = event?.data;
             const errorMessages = {
               2: 'The saved YouTube video ID is invalid.',
@@ -433,26 +448,33 @@ const VideoPlayer = () => {
             };
             console.error('YouTube player error:', event);
             setIsLoading(false);
-            toast.error(errorMessages[errorCode] || `YouTube player failed to load (error ${errorCode ?? 'unknown'}).`);
+            toastRef.current.error(errorMessages[errorCode] || `YouTube player failed to load (error ${errorCode ?? 'unknown'}).`);
           },
         });
+
+        if (cancelled) {
+          playerControls.destroy(player);
+          return;
+        }
         playerRef.current = player;
       } catch (error) {
+        if (cancelled) return;
         console.error('Error initializing YouTube player:', error);
-        toast.error(error.message || 'Failed to initialize YouTube player.');
+        toastRef.current.error(error.message || 'Failed to initialize YouTube player.');
         setIsLoading(false);
       }
     };
 
-    initPlayer();
+    void initPlayer();
 
     return () => {
+      cancelled = true;
       if (playerRef.current) {
         playerControls.destroy(playerRef.current);
         playerRef.current = null;
       }
     };
-  }, [room, videoId, videoUrl, toast]);
+  }, [room?.id, videoId, Boolean(videoUrl)]);
 
   useEffect(() => {
     if (!isPlayerReady || !playerRef.current) return undefined;
