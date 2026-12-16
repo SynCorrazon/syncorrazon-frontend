@@ -10,6 +10,7 @@ import useHeartbeat from '../../hooks/useHeartbeat';
 import Navbar from '../Layout/Navbar';
 import ChatOverlay from '../Chat/ChatOverlay';
 import LiveComments from './LiveComments';
+import RoomTutorial from './RoomTutorial';
 import ResyncButton from './ResyncButton';
 import Loader from '../common/Loader';
 import {
@@ -48,6 +49,7 @@ const VideoPlayer = () => {
   const [areLiveCommentsEnabled, setAreLiveCommentsEnabled] = useState(true);
   const [liveEyeOffset, setLiveEyeOffset] = useState({ x: 64, y: 16 });
   const [movieControlsIdle, setMovieControlsIdle] = useState(false);
+  const [isRoomTutorialOpen, setIsRoomTutorialOpen] = useState(false);
   const liveEyeDragRef = useRef(null);
   const liveEyeMovedRef = useRef(false);
   const movieControlsTimerRef = useRef(null);
@@ -60,6 +62,19 @@ const VideoPlayer = () => {
     revealMovieControls();
     return () => window.clearTimeout(movieControlsTimerRef.current);
   }, [revealMovieControls]);
+
+  useEffect(() => {
+    if (isRoomTutorialOpen) revealMovieControls();
+  }, [isRoomTutorialOpen, revealMovieControls]);
+
+  const completeRoomTutorial = useCallback(() => {
+    try {
+      if (currentUser?.uid) {
+        window.localStorage.setItem(`syncorrazon-room-tutorial-v1-${currentUser.uid}`, 'completed');
+      }
+    } catch { /* The tutorial can still be dismissed if storage is unavailable. */ }
+    setIsRoomTutorialOpen(false);
+  }, [currentUser?.uid]);
 
   const handleLiveEyePointerDown = (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -105,6 +120,15 @@ const VideoPlayer = () => {
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [room, setRoom] = useState(null);
+  useEffect(() => {
+    if (!room?.id || !currentUser?.uid) return;
+    const tutorialKey = `syncorrazon-room-tutorial-v1-${currentUser.uid}`;
+    try {
+      setIsRoomTutorialOpen(window.localStorage.getItem(tutorialKey) !== 'completed');
+    } catch {
+      setIsRoomTutorialOpen(true);
+    }
+  }, [room?.id, currentUser?.uid]);
   const [leavingRoom, setLeavingRoom] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPseudoFullscreen, setIsPseudoFullscreen] = useState(false);
@@ -640,7 +664,7 @@ const VideoPlayer = () => {
             onPointerMove={revealMovieControls}
             onPointerDown={revealMovieControls}
             onTouchStart={revealMovieControls}
-            className={"video-player-wrapper" + (isFullscreen ? " fullscreen-" + fullscreenOrientation : "") + (isPseudoFullscreen ? " app-fullscreen" : "") + (movieControlsIdle ? " controls-idle" : "")}
+            className={"video-player-wrapper" + (isFullscreen ? " fullscreen-" + fullscreenOrientation : "") + (isPseudoFullscreen ? " app-fullscreen" : "") + (movieControlsIdle ? " controls-idle" : "") + (isRoomTutorialOpen ? " room-tutorial-active" : "")}
           >
             <div className="fullscreen-video-canvas">
               <div
@@ -839,6 +863,7 @@ const VideoPlayer = () => {
           />
         )}
       </div>
+      {isRoomTutorialOpen && <RoomTutorial onComplete={completeRoomTutorial} />}
     </div>
   );
 };
