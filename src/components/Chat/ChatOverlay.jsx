@@ -98,7 +98,8 @@ const ChatOverlay = ({
   };
 
   const handlePanelResizePointerDown = (event) => {
-    if (event.button !== 0) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.stopPropagation();
     const panel = event.currentTarget.closest('.chat-panel');
     if (!panel) return;
     panelResizeRef.current = {
@@ -113,7 +114,8 @@ const ChatOverlay = ({
   const handlePanelResizePointerMove = (event) => {
     const resize = panelResizeRef.current;
     if (!resize || resize.pointerId !== event.pointerId) return;
-    const minHeight = 150;
+    event.preventDefault();
+    const minHeight = window.matchMedia('(max-width: 768px)').matches ? 120 : 150;
     const maxHeight = Math.max(minHeight, Math.min(window.innerHeight * 0.75, window.innerHeight - 96));
     const nextHeight = resize.startHeight + resize.startY - event.clientY;
     setPanelHeight(Math.min(maxHeight, Math.max(minHeight, nextHeight)));
