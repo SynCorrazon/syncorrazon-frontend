@@ -1,6 +1,7 @@
 .room-tutorial { position: fixed; inset: 0; z-index: 3000; pointer-events: none; }
 .room-tutorial-backdrop { position: absolute; inset: 0; background: rgba(3, 7, 16, .76); pointer-events: auto; }
 .room-tutorial-highlight { z-index: 3002 !important; }
+.room-tutorial-parent-highlight { z-index: 3002 !important; }
 .room-tutorial-spotlight {
   position: fixed;
   z-index: 3001;

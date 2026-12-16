@@ -36,6 +36,8 @@ const RoomTutorial = ({ onComplete }) => {
     }
 
     target.classList.add('room-tutorial-highlight');
+    const stackingParent = target.closest('.chat-overlay-collapsed');
+    stackingParent?.classList.add('room-tutorial-parent-highlight');
     const updatePosition = () => {
       const rect = target.getBoundingClientRect();
       setTargetRect({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
@@ -51,6 +53,7 @@ const RoomTutorial = ({ onComplete }) => {
 
     return () => {
       target.classList.remove('room-tutorial-highlight');
+      stackingParent?.classList.remove('room-tutorial-parent-highlight');
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
       observer?.disconnect();
