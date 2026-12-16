@@ -114,7 +114,7 @@ const ChatOverlay = ({
     const resize = panelResizeRef.current;
     if (!resize || resize.pointerId !== event.pointerId) return;
     const minHeight = 150;
-    const maxHeight = Math.max(minHeight, Math.min(window.innerHeight * 0.68, window.innerHeight - 110));
+    const maxHeight = Math.max(minHeight, Math.min(window.innerHeight * 0.75, window.innerHeight - 96));
     const nextHeight = resize.startHeight + resize.startY - event.clientY;
     setPanelHeight(Math.min(maxHeight, Math.max(minHeight, nextHeight)));
   };
@@ -239,7 +239,7 @@ const ChatOverlay = ({
       )}
 
       {/* Expanded state – chat panel */}
-      {isExpanded && (
+      {chatExpanded && (
         <div
           className="chat-panel"
           style={{
@@ -263,7 +263,7 @@ const ChatOverlay = ({
               const panel = event.currentTarget.closest('.chat-panel');
               const currentHeight = panel?.getBoundingClientRect().height || 190;
               const minHeight = 150;
-              const maxHeight = Math.max(minHeight, Math.min(window.innerHeight * 0.68, window.innerHeight - 110));
+              const maxHeight = Math.max(minHeight, Math.min(window.innerHeight * 0.75, window.innerHeight - 96));
               const delta = event.key === 'ArrowUp' ? 24 : -24;
               setPanelHeight(Math.min(maxHeight, Math.max(minHeight, currentHeight + delta)));
             }}
