@@ -18,7 +18,6 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
-    "restore-build-artifacts": "git checkout -- build",
     "eject": "react-scripts eject",
     "lint": "eslint src/",
     "format": "prettier --write src/"
