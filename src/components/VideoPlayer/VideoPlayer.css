@@ -1365,6 +1365,8 @@
 /* Keep the draggable eye visible and hit-testable while idle. Hiding it with
    pointer-events:none made it impossible to grab again after the fade timer. */
 .video-player-wrapper.controls-idle .live-comments-toggle { opacity:.38; pointer-events:auto; z-index:20; }
+.video-player-wrapper.room-tutorial-active.controls-idle .video-fullscreen-button,
+.video-player-wrapper.room-tutorial-active.controls-idle .live-comments-toggle { opacity:1; pointer-events:auto; }
 .video-player-wrapper .live-comments-toggle { z-index:20; }
 .video-player-wrapper .live-comments-toggle:hover,
 .video-player-wrapper .live-comments-toggle:focus-visible,
