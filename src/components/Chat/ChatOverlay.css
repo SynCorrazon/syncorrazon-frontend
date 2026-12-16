@@ -303,6 +303,13 @@
   min-height: 150px;
 }
 
+@media (max-width: 768px) {
+  .video-player-content > .chat-overlay-expanded .chat-panel,
+  .video-player-content > .video-player-right > .chat-overlay-expanded .chat-panel {
+    height: var(--chat-panel-height, min(28dvh, 210px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .chat-bubble,
   .chat-panel {
