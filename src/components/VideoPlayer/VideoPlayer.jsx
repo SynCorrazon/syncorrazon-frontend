@@ -886,7 +886,7 @@ const VideoPlayer = () => {
 
           <div className="participant-row" aria-live="polite">
             <strong className="participant-count">
-              In this room now · {room?.participantCount ?? room?.participants?.length ?? onlineParticipants.length}
+              In this room now · {onlineParticipants.length}
             </strong>
             {onlineParticipants.map((participant) => (
               <div className="participant-chip" key={participant.userId}>
