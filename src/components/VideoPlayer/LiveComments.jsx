@@ -113,12 +113,13 @@ const LiveComments = ({ messages = [], currentUser, enabled = true, isChatConnec
 
   return (
     <div className="live-comments-overlay" aria-label="Live comments" aria-live="polite">
-      {visibleComments.map((comment) => (
+      {visibleComments.map((comment, index) => (
         <div
           className="live-comment"
           key={comment.liveCommentKey}
           style={{
             '--comment-delay': `${comment.animationDelay}ms`,
+            '--comment-lane': index,
             '--swipe-x': `${swipeOffsets[comment.liveCommentKey] || 0}px`,
           }}
           onPointerDown={(event) => handlePointerDown(event, comment)}
