@@ -107,7 +107,7 @@ const ChatOverlay = ({
       startY: event.clientY,
       startHeight: panel.getBoundingClientRect().height,
     };
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    panel.setPointerCapture?.(event.pointerId);
     event.preventDefault();
   };
 
@@ -244,6 +244,9 @@ const ChatOverlay = ({
       {chatExpanded && (
         <div
           className="chat-panel"
+          onPointerMove={handlePanelResizePointerMove}
+          onPointerUp={handlePanelResizePointerUp}
+          onPointerCancel={handlePanelResizePointerUp}
           style={{
             '--chat-drag-x': `${panelDragOffset.x}px`,
             '--chat-drag-y': `${panelDragOffset.y}px`,
@@ -256,9 +259,6 @@ const ChatOverlay = ({
             aria-label="Resize chat panel. Drag up to expand and down to shrink."
             title="Drag up to expand, down to shrink"
             onPointerDown={handlePanelResizePointerDown}
-            onPointerMove={handlePanelResizePointerMove}
-            onPointerUp={handlePanelResizePointerUp}
-            onPointerCancel={handlePanelResizePointerUp}
             onKeyDown={(event) => {
               if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
               event.preventDefault();
