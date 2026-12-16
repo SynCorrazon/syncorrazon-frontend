@@ -292,6 +292,47 @@ const VideoPlayer = () => {
     fetchRoomInfo();
   }, [roomId, currentUser, toast, navigate]);
 
+  // Refresh the authoritative room membership count from the REST API.
+  // The room socket currently does not provide presence events on the deployed
+  // backend, so relying only on the Socket.IO participant list can leave this
+  // count stuck at zero.
+  useEffect(() => {
+    if (!roomId || !currentUser) return undefined;
+
+    let cancelled = false;
+    let refreshInFlight = false;
+
+    const refreshRoomMembership = async () => {
+      if (refreshInFlight) return;
+      refreshInFlight = true;
+      try {
+        const token = await getBackendToken(currentUser);
+        if (!token) return;
+        const result = await roomApi.getRoom(roomId, token);
+        const roomData = result?.data || result;
+        if (!cancelled && roomData) {
+          setRoom((current) => ({
+            ...current,
+            ...roomData,
+          }));
+        }
+      } catch (error) {
+        // Keep the last known count visible during temporary network failures.
+        console.warn('Could not refresh room participant count:', error);
+      } finally {
+        refreshInFlight = false;
+      }
+    };
+
+    void refreshRoomMembership();
+    const intervalId = window.setInterval(refreshRoomMembership, 10000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, [roomId, currentUser]);
+
   // Wait for the room's valid video ID before creating the YouTube player.
   useEffect(() => {
     if (!room) return undefined;
@@ -778,7 +819,7 @@ const VideoPlayer = () => {
 
           <div className="participant-row" aria-live="polite">
             <strong className="participant-count">
-              In this room now · {onlineParticipants.length}
+              In this room now · {room?.participantCount ?? room?.participants?.length ?? onlineParticipants.length}
             </strong>
             {onlineParticipants.map((participant) => (
               <div className="participant-chip" key={participant.userId}>
