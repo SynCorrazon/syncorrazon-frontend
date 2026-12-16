@@ -284,6 +284,21 @@ const VideoPlayer = () => {
     },
   });
 
+  // Reuse the existing sync-health signal for the compact movie-screen indicator.
+  // The indicator is a sync-health proxy, not an independent network-quality probe.
+  const peerConnectionStatus = !isConnected
+    ? 'unknown'
+    : ({ green: 'green', yellow: 'blue', orange: 'yellow', red: 'red' }[syncStatus] || 'unknown');
+  const peerConnectionMessage = !isConnected
+    ? 'Waiting for your friend'
+    : ({
+        green: 'Connection healthy',
+        blue: 'Slight sync instability',
+        yellow: 'Significant sync disruption',
+        red: 'Critical sync disruption',
+      }[peerConnectionStatus] || 'Connection status unavailable');
+
+
   // Fetch room info from backend
   useEffect(() => {
     const fetchRoomInfo = async () => {
@@ -707,6 +722,12 @@ const VideoPlayer = () => {
             onTouchStart={revealMovieControls}
             className={"video-player-wrapper" + (isFullscreen ? " fullscreen-" + fullscreenOrientation : "") + (isPseudoFullscreen ? " app-fullscreen" : "") + (movieControlsIdle ? " controls-idle" : "") + (isRoomTutorialOpen ? " room-tutorial-active" : "")}
           >
+            <span
+              className={`peer-connection-indicator peer-connection-${peerConnectionStatus}`}
+              role="status"
+              aria-label={peerConnectionMessage}
+              title={peerConnectionMessage}
+            />
             <div className="fullscreen-video-canvas">
               <div
                 id="youtube-player"
