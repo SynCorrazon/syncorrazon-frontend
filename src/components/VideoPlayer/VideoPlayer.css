@@ -1319,9 +1319,9 @@
   }
 }
 
-/* Keep the non-fullscreen mobile chat as a compact floating drawer.
-   The stronger selectors override the desktop expanded-chat grid sizing. */
-@media (max-width: 768px) {
+/* Keep the non-fullscreen chat compact on portrait phones so the video stays
+   visible above it. Landscape and fullscreen chat retain their existing sizes. */
+@media (max-width: 768px) and (orientation: portrait) {
   .video-player-container:not(.fullscreen) .video-player-right {
     position: fixed;
     z-index: 120;
@@ -1330,8 +1330,8 @@
     left: auto;
     top: auto;
     width: min(86vw, 320px);
-    height: min(28dvh, 210px);
-    max-height: min(28dvh, 210px);
+    height: min(22dvh, 170px);
+    max-height: min(22dvh, 170px);
   }
 
   .video-player-container:not(.fullscreen) .video-player-right .chat-overlay-expanded,
@@ -1339,6 +1339,11 @@
     height: 100%;
     min-height: 0;
     max-height: 100%;
+  }
+
+  .video-player-container:not(.fullscreen) .video-player-right .chat-messages {
+    min-height: 0;
+    overflow-y: auto;
   }
 }
 
