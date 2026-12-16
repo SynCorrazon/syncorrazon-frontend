@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import './RoomTutorial.css';
 
 const TUTORIAL_STEPS = [
@@ -43,6 +44,18 @@ const RoomTutorial = ({ onComplete }) => {
       setTargetRect({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
     };
 
+    // Opening Watch Chat is the action this final step is teaching. Let the
+    // chat button complete the tour after its own click handler has run.
+    let dismissTimer;
+    const handleTargetClick = () => {
+      if (stepIndex === TUTORIAL_STEPS.length - 1) {
+        dismissTimer = window.setTimeout(onComplete, 0);
+      }
+    };
+    if (stepIndex === TUTORIAL_STEPS.length - 1) {
+      target.addEventListener('click', handleTargetClick);
+    }
+
     updatePosition();
     window.addEventListener('resize', updatePosition);
     window.addEventListener('scroll', updatePosition, true);
@@ -54,11 +67,13 @@ const RoomTutorial = ({ onComplete }) => {
     return () => {
       target.classList.remove('room-tutorial-highlight');
       stackingParent?.classList.remove('room-tutorial-parent-highlight');
+      target.removeEventListener('click', handleTargetClick);
+      window.clearTimeout(dismissTimer);
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
       observer?.disconnect();
     };
-  }, [activeStep.selector]);
+  }, [activeStep.selector, stepIndex, onComplete]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -84,7 +99,7 @@ const RoomTutorial = ({ onComplete }) => {
     : Math.max(24, (window.innerHeight - tooltipHeight) / 2);
   const arrowLeft = Math.max(18, Math.min(tooltipWidth - 18, targetCenter - tooltipLeft));
 
-  return (
+  return createPortal((
     <div className="room-tutorial" role="presentation">
       <div className="room-tutorial-backdrop" />
       {targetRect && (
@@ -136,7 +151,7 @@ const RoomTutorial = ({ onComplete }) => {
         </div>
       </section>
     </div>
-  );
+  ), document.body);
 };
 
 export default RoomTutorial;
