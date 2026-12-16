@@ -325,3 +325,38 @@
 
 
 .chat-overlay-fullscreen .chat-bubble { background:rgba(8,12,20,.48); border-color:rgba(255,255,255,.24); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); }
+
+
+/* The panel header moves the chat; the dedicated top grip only resizes it.
+   Keep a viewport-pinned recovery control available whenever the panel has
+   been moved away from its home position. */
+.chat-panel .chat-resize-handle {
+  touch-action: none;
+  cursor: ns-resize;
+  flex: 0 0 6px;
+}
+
+.chat-panel .chat-header {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.chat-panel .chat-header:active {
+  cursor: grabbing;
+}
+
+.chat-overlay .chat-recovery-bubble {
+  position: fixed;
+  z-index: 1000;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: auto;
+  top: auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  touch-action: manipulation;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
