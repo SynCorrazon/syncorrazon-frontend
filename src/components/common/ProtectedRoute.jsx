@@ -14,10 +14,11 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
 const ProtectedRoute = ({ children }) => {
-  const { currentUser, loading } = useAuth();
+  const { currentUser, loading, sessionReady } = useAuth();
   const location = useLocation();
 
-  if (loading) {
+  // Hold protected pages until this device owns the account's session, so they never fire requests that would be refused.
+  if (loading || (currentUser && !sessionReady)) {
     return (
       <div className="app-loading-screen" aria-label="SynCorrazon is starting">
         <span className="app-loading-wordmark">SynCorrazon</span>
