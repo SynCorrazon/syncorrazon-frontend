@@ -3,7 +3,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import './Admin.css';
 
 const AdminAuth = ({ children }) => {
-  const { currentUser, login, logout, loading: authLoading } = useAuth();
+  const { currentUser, login, logout, loading: authLoading, sessionReady } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -69,7 +69,7 @@ const AdminAuth = ({ children }) => {
     }
   };
 
-  if (authLoading || checking) {
+  if (authLoading || checking || (currentUser && !sessionReady)) {
     return <div className="admin-auth-container"><p className="admin-auth-subtitle">Checking administrator access…</p></div>;
   }
 
