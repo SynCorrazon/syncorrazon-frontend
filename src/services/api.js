@@ -9,8 +9,11 @@ export const getConfiguredApiUrl = () => {
     if (savedUrl) return savedUrl;
   }
 
+  // A deployment may point at its own backend (e.g. QA) via REACT_APP_API_URL;
+  // without it, production falls back to the main backend.
+  if (process.env.REACT_APP_API_URL) return process.env.REACT_APP_API_URL;
   if (process.env.NODE_ENV === "production") return PRODUCTION_BACKEND_URL;
-  return process.env.REACT_APP_API_URL || "http://localhost:3000";
+  return "http://localhost:3000";
 };
 
 export const getBackendBaseUrl = () =>
