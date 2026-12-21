@@ -1179,3 +1179,93 @@
     gap: 5px;
   }
 }
+
+/* Mobile fullscreen radial controls. The fan and its two claws move together. */
+.mobile-fullscreen-fan {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .video-player-wrapper:fullscreen .live-comments-toggle,
+  .video-player-wrapper.app-fullscreen .live-comments-toggle,
+  .video-player-wrapper:fullscreen .fullscreen-orientation-toggle,
+  .video-player-wrapper.app-fullscreen .fullscreen-orientation-toggle {
+    display: none;
+  }
+
+  .mobile-fullscreen-fan {
+    position: absolute;
+    z-index: 14;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    display: block;
+    width: 48px;
+    height: 48px;
+    opacity: 0.62;
+    transition: opacity 220ms ease;
+    touch-action: none;
+  }
+
+  .mobile-fullscreen-fan.is-open,
+  .mobile-fullscreen-fan:focus-within {
+    opacity: 0.96;
+  }
+
+  .mobile-fullscreen-fan-trigger,
+  .mobile-fullscreen-fan-option {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(12, 16, 22, 0.72);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+  }
+
+  .mobile-fullscreen-fan-trigger {
+    position: relative;
+    z-index: 2;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    font-size: 25px;
+    line-height: 1;
+  }
+
+  .mobile-fullscreen-fan-options {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .mobile-fullscreen-fan-option {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 21px;
+    opacity: 0;
+    transform: scale(0.35);
+    transition: opacity 180ms ease, transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .mobile-fullscreen-fan.is-open .mobile-fullscreen-fan-option {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  .mobile-fullscreen-fan-eye {
+    right: 42px;
+    bottom: 38px;
+  }
+
+  .mobile-fullscreen-fan-orientation {
+    right: -2px;
+    bottom: 66px;
+  }
+}
