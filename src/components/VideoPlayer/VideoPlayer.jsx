@@ -53,6 +53,10 @@ const VideoPlayer = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isPseudoFullscreen, setIsPseudoFullscreen] = useState(false);
   const [fullscreenOrientation, setFullscreenOrientation] = useState('landscape');
+  const [isMobileFanOpen, setIsMobileFanOpen] = useState(false);
+  const [mobileFanOffset, setMobileFanOffset] = useState({ x: 0, y: 0 });
+  const mobileFanDragRef = useRef(null);
+  const suppressMobileFanClickRef = useRef(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   const [keyboardInset, setKeyboardInset] = useState(0);
@@ -430,6 +434,55 @@ const VideoPlayer = () => {
     }
   };
 
+  // The mobile radial controls move as one compact unit. Keep this separate
+  // from ChatOverlay so its existing drag and chat behaviour remain untouched.
+  const handleMobileFanPointerDown = (event) => {
+    if (event.button !== 0) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    mobileFanDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: mobileFanOffset.x,
+      originY: mobileFanOffset.y,
+      rect,
+      moved: false,
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+  };
+
+  const handleMobileFanPointerMove = (event) => {
+    const drag = mobileFanDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(deltaX, deltaY) < 5) return;
+    drag.moved = true;
+    suppressMobileFanClickRef.current = true;
+    const minX = 8 - (drag.rect.left - drag.originX);
+    const maxX = window.innerWidth - 8 - (drag.rect.right - drag.originX);
+    const minY = 8 - (drag.rect.top - drag.originY);
+    const maxY = window.innerHeight - 8 - (drag.rect.bottom - drag.originY);
+    setMobileFanOffset({
+      x: Math.min(maxX, Math.max(minX, drag.originX + deltaX)),
+      y: Math.min(maxY, Math.max(minY, drag.originY + deltaY)),
+    });
+  };
+
+  const handleMobileFanPointerUp = (event) => {
+    if (mobileFanDragRef.current?.pointerId !== event.pointerId) return;
+    if (mobileFanDragRef.current.moved) suppressMobileFanClickRef.current = true;
+    mobileFanDragRef.current = null;
+  };
+
+  const handleMobileFanClick = () => {
+    if (suppressMobileFanClickRef.current) {
+      suppressMobileFanClickRef.current = false;
+      return;
+    }
+    setIsMobileFanOpen((open) => !open);
+  };
+
   // Open the room socket (presence, chat, WebRTC signaling) as soon as the room
   // is loaded; it must not depend on the YouTube player becoming ready.
   useEffect(() => {
@@ -634,6 +687,50 @@ const VideoPlayer = () => {
               >
                 {fullscreenOrientation === 'landscape' ? '↕ Portrait' : '↔ Landscape'}
               </button>
+            )}
+            {isFullscreen && (
+              <div
+                className={`mobile-fullscreen-fan${isMobileFanOpen ? ' is-open' : ''}`}
+                style={{ transform: `translate(${mobileFanOffset.x}px, ${mobileFanOffset.y}px)` }}
+              >
+                <button
+                  type="button"
+                  className="mobile-fullscreen-fan-trigger"
+                  onClick={handleMobileFanClick}
+                  onPointerDown={handleMobileFanPointerDown}
+                  onPointerMove={handleMobileFanPointerMove}
+                  onPointerUp={handleMobileFanPointerUp}
+                  onPointerCancel={handleMobileFanPointerUp}
+                  aria-expanded={isMobileFanOpen}
+                  aria-label={isMobileFanOpen ? 'Collapse video controls' : 'Expand video controls. Drag to move.'}
+                  title="Drag to move"
+                >
+                  <span aria-hidden="true">{isMobileFanOpen ? '×' : '＋'}</span>
+                </button>
+                <div className="mobile-fullscreen-fan-options" aria-hidden={!isMobileFanOpen}>
+                  <button
+                    type="button"
+                    className="mobile-fullscreen-fan-option mobile-fullscreen-fan-eye"
+                    onClick={() => setAreLiveCommentsEnabled((enabled) => !enabled)}
+                    aria-label={`${areLiveCommentsEnabled ? 'Hide' : 'Show'} floating live comments`}
+                    aria-pressed={areLiveCommentsEnabled}
+                    tabIndex={isMobileFanOpen ? 0 : -1}
+                    title={areLiveCommentsEnabled ? 'Hide live comments' : 'Show live comments'}
+                  >
+                    <span aria-hidden="true">{areLiveCommentsEnabled ? '◉' : '◎'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="mobile-fullscreen-fan-option mobile-fullscreen-fan-orientation"
+                    onClick={toggleFullscreenOrientation}
+                    aria-label={`Switch video to ${fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape'} orientation`}
+                    tabIndex={isMobileFanOpen ? 0 : -1}
+                    title={`Switch to ${fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape'}`}
+                  >
+                    <span aria-hidden="true">{fullscreenOrientation === 'landscape' ? '↕' : '↔'}</span>
+                  </button>
+                </div>
+              </div>
             )}
             {isFullscreen && (
               <div className="fullscreen-chat-controls">
