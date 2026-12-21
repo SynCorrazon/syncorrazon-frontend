@@ -5,6 +5,7 @@ import ThemeSelector from '../Layout/ThemeSelector';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../common/ToastContainer';
 import { getBackendToken, supportApi } from '../../services/api';
+import { enableRoomNotifications, disableRoomNotifications } from '../../services/roomNotifications';
 import './SettingsPage.css';
 
 const SETTINGS_SECTIONS = [
@@ -26,6 +27,8 @@ const SettingsPage = () => {
   const [sendingFeedback, setSendingFeedback] = useState(false);
   const [feedbackSent, setFeedbackSent] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [roomNotificationsEnabled, setRoomNotificationsEnabled] = useState(() => window.localStorage.getItem('syncorrazon-push-enabled') === 'true');
+  const [savingRoomNotifications, setSavingRoomNotifications] = useState(false);
 
   useEffect(() => {
     setDisplayName(currentUser?.displayName || '');
@@ -78,6 +81,28 @@ const SettingsPage = () => {
       toast.error(error.message || 'Could not send your feedback. Please try again.');
     } finally {
       setSendingFeedback(false);
+    }
+  };
+
+  const handleRoomNotifications = async () => {
+    setSavingRoomNotifications(true);
+    try {
+      if (roomNotificationsEnabled) {
+        await disableRoomNotifications(currentUser);
+        window.localStorage.removeItem('syncorrazon-push-enabled');
+        setRoomNotificationsEnabled(false);
+        toast.success('Room notifications turned off.');
+      } else {
+        await enableRoomNotifications(currentUser);
+        window.localStorage.setItem('syncorrazon-push-enabled', 'true');
+        setRoomNotificationsEnabled(true);
+        toast.success('Room notifications enabled. We’ll let you know when someone joins your room.');
+      }
+    } catch (error) {
+      console.error('Room notification settings failed:', error);
+      toast.error(error.message || 'Could not update room notifications.');
+    } finally {
+      setSavingRoomNotifications(false);
     }
   };
 
@@ -243,6 +268,15 @@ const SettingsPage = () => {
                 <div className="settings-panel-intro">
                   <h3>Account access</h3>
                   <p>Manage your current session and account access.</p>
+                </div>
+                <div className="settings-account-row">
+                  <div>
+                    <strong>Room join notifications</strong>
+                    <p>Get a notification when someone joins your room while you’re using another tab or app. If you’re already in that room, you’ll only see the usual in-room message.</p>
+                  </div>
+                  <button type="button" className="settings-secondary-button" onClick={handleRoomNotifications} disabled={savingRoomNotifications}>
+                    {savingRoomNotifications ? 'Saving…' : roomNotificationsEnabled ? 'Turn off notifications' : 'Enable notifications'}
+                  </button>
                 </div>
                 <div className="settings-account-row">
                   <div>
