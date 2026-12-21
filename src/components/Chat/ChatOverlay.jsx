@@ -165,7 +165,11 @@ const ChatOverlay = ({
     setIsExpanded?.(nextExpanded);
     if (typeof isExpanded !== 'boolean') setInternalExpanded(nextExpanded);
     if (!nextExpanded) setPanelHeight(null);
-    if (nextExpanded) {
+    // On touch devices, focusing the input raises the keyboard immediately, which
+    // collapses the panel to its input-only layout and hides the resize handle.
+    // Let people tap the input themselves; keep autofocus for mouse/keyboard users.
+    const isTouchDevice = window.matchMedia?.('(pointer: coarse)').matches;
+    if (nextExpanded && !isTouchDevice) {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   };

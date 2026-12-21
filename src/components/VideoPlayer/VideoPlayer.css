@@ -1386,8 +1386,11 @@
    stays readable through the middle, then fades near the top. */
 .live-comments-overlay {
   pointer-events: none;
+  /* Lets the keyframes size their travel to the video, not the viewport. */
+  container-type: size;
 }
 .live-comments-overlay .live-comment {
+  position: absolute;
   top: auto;
   bottom: -12%;
   left: 16px;
@@ -1406,8 +1409,8 @@
 @keyframes live-comment-float {
   0% { opacity: 0; transform: translate3d(var(--swipe-x, 0px), 24px, 0); }
   12% { opacity: 1; }
-  68% { opacity: 1; transform: translate3d(var(--swipe-x, 0px), -38vh, 0); }
-  100% { opacity: 0; transform: translate3d(var(--swipe-x, 0px), -78vh, 0); }
+  68% { opacity: 1; transform: translate3d(var(--swipe-x, 0px), -38vh, 0); transform: translate3d(var(--swipe-x, 0px), -45cqh, 0); }
+  100% { opacity: 0; transform: translate3d(var(--swipe-x, 0px), -78vh, 0); transform: translate3d(var(--swipe-x, 0px), -85cqh, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .live-comments-overlay .live-comment {
