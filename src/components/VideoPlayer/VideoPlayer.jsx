@@ -52,6 +52,10 @@ const VideoPlayer = () => {
   const [isRoomTutorialOpen, setIsRoomTutorialOpen] = useState(false);
   const liveEyeDragRef = useRef(null);
   const liveEyeMovedRef = useRef(false);
+  const [isMobileFanOpen, setIsMobileFanOpen] = useState(false);
+  const [mobileFanOffset, setMobileFanOffset] = useState({ x: 0, y: 0 });
+  const mobileFanDragRef = useRef(null);
+  const suppressMobileFanClickRef = useRef(false);
   const movieControlsTimerRef = useRef(null);
   const revealMovieControls = useCallback(() => {
     setMovieControlsIdle(false);
@@ -117,6 +121,64 @@ const VideoPlayer = () => {
     if (liveEyeDragRef.current?.pointerId !== event.pointerId) return;
     liveEyeDragRef.current = null;
   };
+
+  const handleMobileFanPointerDown = (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const wrapper = videoWrapperRef.current;
+    const fan = event.currentTarget.parentElement;
+    if (!wrapper || !fan) return;
+    const wrapperRect = wrapper.getBoundingClientRect();
+    const fanRect = fan.getBoundingClientRect();
+    const baseLeft = fanRect.left - wrapperRect.left - mobileFanOffset.x;
+    const baseTop = fanRect.top - wrapperRect.top - mobileFanOffset.y;
+    suppressMobileFanClickRef.current = false;
+    mobileFanDragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: mobileFanOffset.x,
+      originY: mobileFanOffset.y,
+      minX: 8 - baseLeft,
+      maxX: wrapper.clientWidth - fanRect.width - 8 - baseLeft,
+      minY: 8 - baseTop,
+      maxY: wrapper.clientHeight - fanRect.height - 8 - baseTop,
+      moved: false,
+    };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    revealMovieControls();
+  };
+
+  const handleMobileFanPointerMove = (event) => {
+    const drag = mobileFanDragRef.current;
+    const wrapper = videoWrapperRef.current;
+    if (!drag || drag.pointerId !== event.pointerId || !wrapper) return;
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(deltaX, deltaY) < 4) return;
+    drag.moved = true;
+    suppressMobileFanClickRef.current = true;
+    setMobileFanOffset({
+      x: Math.min(drag.maxX, Math.max(drag.minX, drag.originX + deltaX)),
+      y: Math.min(drag.maxY, Math.max(drag.minY, drag.originY + deltaY)),
+    });
+    revealMovieControls();
+  };
+
+  const handleMobileFanPointerUp = (event) => {
+    if (mobileFanDragRef.current?.pointerId !== event.pointerId) return;
+    mobileFanDragRef.current = null;
+  };
+
+  const handleMobileFanClick = (event) => {
+    if (suppressMobileFanClickRef.current) {
+      suppressMobileFanClickRef.current = false;
+      event.preventDefault();
+      return;
+    }
+    setIsMobileFanOpen((open) => !open);
+    revealMovieControls();
+  };
+
   const [isPlayerReady, setIsPlayerReady] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [room, setRoom] = useState(null);
@@ -806,6 +868,50 @@ const VideoPlayer = () => {
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" transform={fullscreenOrientation === 'landscape' ? 'rotate(90 12 12)' : undefined}/><path d="M10 6h4"/></svg>
               </button>
+            )}
+            {isFullscreen && (
+              <div
+                className={`mobile-fullscreen-fan${isMobileFanOpen ? ' is-open' : ''}`}
+                style={{ transform: `translate(${mobileFanOffset.x}px, ${mobileFanOffset.y}px)` }}
+              >
+                <div className="mobile-fullscreen-fan-options" aria-hidden={!isMobileFanOpen}>
+                  <button
+                    type="button"
+                    className="mobile-fullscreen-fan-option mobile-fullscreen-fan-eye"
+                    onClick={() => setAreLiveCommentsEnabled((enabled) => !enabled)}
+                    aria-label={`${areLiveCommentsEnabled ? 'Hide' : 'Show'} floating live comments`}
+                    aria-pressed={areLiveCommentsEnabled}
+                    tabIndex={isMobileFanOpen ? 0 : -1}
+                    title={areLiveCommentsEnabled ? 'Hide live comments' : 'Show live comments'}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="mobile-fullscreen-fan-option mobile-fullscreen-fan-orientation"
+                    onClick={toggleFullscreenOrientation}
+                    aria-label={`Switch video to ${fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape'} orientation`}
+                    tabIndex={isMobileFanOpen ? 0 : -1}
+                    title={`Switch to ${fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape'}`}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" transform={fullscreenOrientation === 'landscape' ? 'rotate(90 12 12)' : undefined}/><path d="M10 6h4"/></svg>
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="mobile-fullscreen-fan-trigger"
+                  onClick={handleMobileFanClick}
+                  onPointerDown={handleMobileFanPointerDown}
+                  onPointerMove={handleMobileFanPointerMove}
+                  onPointerUp={handleMobileFanPointerUp}
+                  onPointerCancel={handleMobileFanPointerUp}
+                  aria-expanded={isMobileFanOpen}
+                  aria-label={isMobileFanOpen ? 'Collapse video controls' : 'Expand video controls. Drag to move.'}
+                  title="Drag to move"
+                >
+                  <span aria-hidden="true">{isMobileFanOpen ? '×' : '+'}</span>
+                </button>
+              </div>
             )}
             {isFullscreen && (
               <div className="fullscreen-chat-controls">

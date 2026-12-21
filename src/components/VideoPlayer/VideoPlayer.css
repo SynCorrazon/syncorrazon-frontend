@@ -1587,3 +1587,130 @@
     max-width: 34%;
   }
 }
+
+
+/* Mobile fullscreen control fan. Laptop controls and the standalone fullscreen
+   button remain on their existing layout and interaction paths. */
+.mobile-fullscreen-fan {
+  display: none;
+}
+
+@media (max-width: 1024px) and (pointer: coarse) {
+  .video-player-wrapper:fullscreen .live-comments-toggle,
+  .video-player-wrapper.app-fullscreen .live-comments-toggle,
+  .video-player-wrapper:fullscreen .fullscreen-orientation-toggle,
+  .video-player-wrapper.app-fullscreen .fullscreen-orientation-toggle {
+    display: none !important;
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan {
+    position: absolute;
+    z-index: 30;
+    left: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    display: block;
+    width: 106px;
+    height: 106px;
+    touch-action: none;
+    transition: opacity 220ms ease;
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan-trigger,
+  .video-player-wrapper .mobile-fullscreen-fan-option {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    min-height: 46px;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.26);
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(8,12,20,.52);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 4px 16px rgba(0,0,0,.22);
+    transition: transform 220ms cubic-bezier(.2,.8,.2,1), opacity 180ms ease, background 180ms ease;
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan-trigger {
+    z-index: 3;
+    inset: auto auto 0 0;
+    cursor: grab;
+    font-size: 25px;
+    line-height: 1;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan-trigger:active {
+    cursor: grabbing;
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan-options {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan-option {
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(0, 0) scale(.55);
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan-option svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan-eye {
+    left: 0;
+    bottom: 58px;
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan-orientation {
+    left: 58px;
+    bottom: 58px;
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan.is-open .mobile-fullscreen-fan-option {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(0, 0) scale(1);
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan.is-open .mobile-fullscreen-fan-eye {
+    transform: translate(0, 0) scale(1);
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan.is-open .mobile-fullscreen-fan-orientation {
+    transform: translate(0, 0) scale(1);
+  }
+
+  .video-player-wrapper.controls-idle .mobile-fullscreen-fan {
+    opacity: .42;
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan:focus-within,
+  .video-player-wrapper .mobile-fullscreen-fan:hover,
+  .video-player-wrapper .mobile-fullscreen-fan:active {
+    opacity: 1;
+  }
+
+  .video-player-wrapper .mobile-fullscreen-fan-option:hover,
+  .video-player-wrapper .mobile-fullscreen-fan-option:focus-visible,
+  .video-player-wrapper .mobile-fullscreen-fan-trigger:focus-visible {
+    outline: 2px solid rgba(255,255,255,.78);
+    outline-offset: 3px;
+    background: rgba(8,12,20,.78);
+  }
+}
