@@ -12,6 +12,8 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import './ToastContainer.css';
 
+let nextToastId = 0;
+
 // Create the context
 const ToastContext = createContext();
 
@@ -30,7 +32,7 @@ export const ToastProvider = ({ children }) => {
 
   // Add a toast
   const addToast = useCallback((message, type = 'info', duration = 4000) => {
-    const id = Date.now();
+    const id = ++nextToastId;
     setToasts((prev) => [...prev, { id, message, type, duration }]);
 
     // Auto remove after duration
