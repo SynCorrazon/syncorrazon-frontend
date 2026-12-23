@@ -18,11 +18,15 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
+    "test:ci": "react-scripts test --watchAll=false --ci",
     "eject": "react-scripts eject",
     "lint": "eslint src/",
     "format": "prettier --write src/"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^5.17.0",
+    "@testing-library/react": "^14.3.1",
+    "@testing-library/user-event": "^14.6.15",
     "eslint": "^8.43.0",
     "eslint-plugin-react": "^7.32.2",
     "prettier": "^2.8.8",
