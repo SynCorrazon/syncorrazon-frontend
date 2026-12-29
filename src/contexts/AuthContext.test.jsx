@@ -146,9 +146,7 @@ describe('AuthProvider', () => {
     });
     mount();
     await signInAs(makeUser());
-    await act(async () => {
-      await userEvent.click(await screen.findByRole('button', { name: /switch to this device/i }));
-    });
+    await userEvent.click(await screen.findByRole('button', { name: /switch to this device/i }));
     await waitFor(() => expect(screen.getByTestId('ready')).toHaveTextContent('true'));
     expect(getSessionId()).toBe('sess-2');
     expect(screen.queryByText('Signed in on another device')).not.toBeInTheDocument();
@@ -161,9 +159,7 @@ describe('AuthProvider', () => {
     sessionApi.requestTakeover.mockResolvedValue({ status: 'denied', resolution: 'denied' });
     mount();
     await signInAs(makeUser());
-    await act(async () => {
-      await userEvent.click(await screen.findByRole('button', { name: /switch to this device/i }));
-    });
+    await userEvent.click(await screen.findByRole('button', { name: /switch to this device/i }));
     expect(await screen.findByText('Request declined')).toBeInTheDocument();
   });
 
@@ -211,9 +207,7 @@ describe('AuthProvider', () => {
       });
     });
     expect(screen.getByText('Safari on iOS')).toBeInTheDocument();
-    await act(async () => {
-      await userEvent.click(screen.getByRole('button', { name: /no, stay here/i }));
-    });
+    await userEvent.click(screen.getByRole('button', { name: /no, stay here/i }));
     expect(sessionApi.respondToTakeover).toHaveBeenCalledWith('tok', 'r1', false);
     await waitFor(() => expect(screen.queryByText('Safari on iOS')).not.toBeInTheDocument());
   });

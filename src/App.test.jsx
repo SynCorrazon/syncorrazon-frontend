@@ -110,6 +110,6 @@ describe('admin routes', () => {
   it('show the admin sign-in form (not the panel) to non-admins', () => {
     renderAt('/admin3962');
     expect(screen.queryByText(/support reports/i)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /sign in|log in/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /sign in to admin/i })).toBeInTheDocument();
   });
 });
