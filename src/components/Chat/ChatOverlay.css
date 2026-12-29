@@ -336,6 +336,18 @@
   flex: 0 0 6px;
 }
 
+@supports (-webkit-touch-callout: none) {
+  .chat-panel .chat-resize-handle {
+    width: 72px;
+    height: 24px;
+    flex-basis: 24px;
+    margin: 2px auto 0;
+    background: color-mix(in srgb, var(--muted) 72%, transparent);
+    background-clip: content-box;
+    padding: 9px 0;
+  }
+}
+
 .chat-panel .chat-header {
   touch-action: none;
   cursor: grab;
