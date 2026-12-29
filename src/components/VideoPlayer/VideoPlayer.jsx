@@ -139,6 +139,9 @@ const VideoPlayer = () => {
   const [unreadCount, setUnreadCount] = useState(0);
   const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
   const [keyboardInset, setKeyboardInset] = useState(0);
+  const [visualViewportHeight, setVisualViewportHeight] = useState(() =>
+    window.visualViewport?.height ?? window.innerHeight
+  );
   const unreadRequestVersionRef = useRef(0);
   const processedIncomingMessageRef = useRef(null);
   const videoId = extractYouTubeVideoId(videoUrl);
@@ -245,6 +248,7 @@ const VideoPlayer = () => {
         : 0;
       setIsKeyboardOpen(keyboardOpen);
       setKeyboardInset(inset);
+      setVisualViewportHeight(viewportHeight);
     };
 
     viewport?.addEventListener('resize', updateKeyboardState);
@@ -738,7 +742,10 @@ const VideoPlayer = () => {
   return (
     <div
       className={`video-player-container theme-${theme}${isKeyboardOpen ? ' keyboard-open' : ''}`}
-      style={{ '--keyboard-inset': `${keyboardInset}px` }}
+      style={{
+        '--keyboard-inset': `${keyboardInset}px`,
+        '--visual-viewport-height': `${visualViewportHeight}px`,
+      }}
     >
       {isLoading && (
         <div
