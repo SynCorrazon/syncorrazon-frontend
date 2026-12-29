@@ -71,10 +71,15 @@ const ChatOverlay = ({
     const baseRight = drag.rect.right - drag.originX;
     const baseTop = drag.rect.top - drag.originY;
     const baseBottom = drag.rect.bottom - drag.originY;
-    const minX = 8 - baseLeft;
-    const maxX = window.innerWidth - 8 - baseRight;
-    const minY = 8 - baseTop;
-    const maxY = window.innerHeight - 8 - baseBottom;
+    const viewport = window.visualViewport;
+    const viewportWidth = viewport?.width ?? window.innerWidth;
+    const viewportHeight = viewport?.height ?? window.innerHeight;
+    const viewportLeft = viewport?.offsetLeft ?? 0;
+    const viewportTop = viewport?.offsetTop ?? 0;
+    const minX = viewportLeft + 8 - baseLeft;
+    const maxX = viewportLeft + viewportWidth - 8 - baseRight;
+    const minY = viewportTop + 8 - baseTop;
+    const maxY = viewportTop + viewportHeight - 8 - baseBottom;
 
     setDragOffset({
       x: Math.min(maxX, Math.max(minX, drag.originX + deltaX)),
@@ -145,11 +150,16 @@ const ChatOverlay = ({
     const rect = panel.getBoundingClientRect();
     const nextX = drag.originX + event.clientX - drag.startX;
     const nextY = drag.originY + event.clientY - drag.startY;
+    const viewport = window.visualViewport;
+    const viewportWidth = viewport?.width ?? window.innerWidth;
+    const viewportHeight = viewport?.height ?? window.innerHeight;
+    const viewportLeft = viewport?.offsetLeft ?? 0;
+    const viewportTop = viewport?.offsetTop ?? 0;
     // Keep the entire panel reachable so a swipe cannot throw it off-screen.
-    const minX = 8 - (rect.left - panelDragOffset.x);
-    const maxX = window.innerWidth - 8 - (rect.right - panelDragOffset.x);
-    const minY = 8 - (rect.top - panelDragOffset.y);
-    const maxY = window.innerHeight - 8 - (rect.bottom - panelDragOffset.y);
+    const minX = viewportLeft + 8 - (rect.left - panelDragOffset.x);
+    const maxX = viewportLeft + viewportWidth - 8 - (rect.right - panelDragOffset.x);
+    const minY = viewportTop + 8 - (rect.top - panelDragOffset.y);
+    const maxY = viewportTop + viewportHeight - 8 - (rect.bottom - panelDragOffset.y);
     setPanelDragOffset({
       x: Math.min(maxX, Math.max(minX, nextX)),
       y: Math.min(maxY, Math.max(minY, nextY)),
@@ -164,8 +174,15 @@ const ChatOverlay = ({
     const nextExpanded = !chatExpanded;
     setIsExpanded?.(nextExpanded);
     if (typeof isExpanded !== 'boolean') setInternalExpanded(nextExpanded);
-    if (!nextExpanded) setPanelHeight(null);
-    if (nextExpanded) {
+    if (!nextExpanded) {
+      setPanelHeight(null);
+      setPanelDragOffset({ x: 0, y: 0 });
+    }
+    // On touch devices, focusing the input raises the keyboard immediately, which
+    // collapses the panel to its input-only layout and hides the resize handle.
+    // Let people tap the input themselves; keep autofocus for mouse/keyboard users.
+    const isTouchDevice = window.matchMedia?.('(pointer: coarse)').matches;
+    if (nextExpanded && !isTouchDevice) {
       setTimeout(() => inputRef.current?.focus(), 100);
     }
   };

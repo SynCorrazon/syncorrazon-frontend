@@ -1005,3 +1005,43 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+/* Admin Google sign-in */
+.admin-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.admin-auth-divider::before,
+.admin-auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.25;
+}
+.admin-auth-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--theme-line, rgba(255, 255, 255, 0.2));
+  background: var(--theme-raised, transparent);
+  color: var(--theme-text, inherit);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-auth-google:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--theme-accent, #00d2ff) 12%, var(--theme-surface, transparent));
+}
+.admin-auth-google:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

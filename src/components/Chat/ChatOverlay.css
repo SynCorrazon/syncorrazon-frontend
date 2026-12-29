@@ -336,7 +336,46 @@
   flex: 0 0 6px;
 }
 
+@supports (-webkit-touch-callout: none) {
+  .chat-panel .chat-resize-handle {
+    width: 72px;
+    height: 24px;
+    flex-basis: 24px;
+    margin: 2px auto 0;
+    background: color-mix(in srgb, var(--muted) 72%, transparent);
+    background-clip: content-box;
+    padding: 9px 0;
+  }
+}
+
+.chat-panel .chat-resize-handle {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 50%;
+  width: 72px;
+  height: 44px;
+  flex: 0 0 44px;
+  margin: 0;
+  padding: 19px 0;
+  background: transparent;
+  background-clip: content-box;
+  transform: translateX(-50%);
+}
+
+.chat-panel .chat-resize-handle::before {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 6px;
+  margin: 0 auto;
+  border-radius: 999px;
+  background: rgba(190, 205, 220, 0.72);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
 .chat-panel .chat-header {
+  padding-top: 22px;
   touch-action: none;
   cursor: grab;
   user-select: none;

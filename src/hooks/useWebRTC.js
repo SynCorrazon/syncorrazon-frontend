@@ -12,6 +12,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import io from 'socket.io-client';
+import { getSessionId } from '../services/deviceSession';
 import { useToast } from '../components/common/ToastContainer';
 import { getBackendBaseUrl } from '../services/api';
 
@@ -112,7 +113,7 @@ const useWebRTC = (roomId, user) => {
     try {
       const token = await user.getIdToken();
       if (socketRef.current) return;
-      const socket = io(getBackendBaseUrl(), { auth: { token } });
+      const socket = io(getBackendBaseUrl(), { auth: { token, sessionId: getSessionId() } });
       socketRef.current = socket;
 
       socket.on('room-joined', (data) => {

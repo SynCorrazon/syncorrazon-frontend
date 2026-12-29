@@ -1,3 +1,5 @@
+import { getSessionId, reportSessionInvalid } from "./deviceSession";
+
 const API_URL_STORAGE_KEY = "syncorrazon_api_url";
 const PRODUCTION_BACKEND_URL = "https://syncorrazon-backend.onrender.com";
 
@@ -7,8 +9,11 @@ export const getConfiguredApiUrl = () => {
     if (savedUrl) return savedUrl;
   }
 
+  // A deployment may point at its own backend (e.g. QA) via REACT_APP_API_URL;
+  // without it, production falls back to the main backend.
+  if (process.env.REACT_APP_API_URL) return process.env.REACT_APP_API_URL;
   if (process.env.NODE_ENV === "production") return PRODUCTION_BACKEND_URL;
-  return process.env.REACT_APP_API_URL || "http://localhost:3000";
+  return "http://localhost:3000";
 };
 
 export const getBackendBaseUrl = () =>
@@ -103,6 +108,8 @@ const apiRequest = async (url, method = "GET", body = undefined, token = null, e
 
   if (token) {
     headers.Authorization = `Bearer ${token}`;
+    const sessionId = getSessionId();
+    if (sessionId) headers["X-Session-Id"] = sessionId;
   }
 
   let response;
@@ -127,6 +134,12 @@ const apiRequest = async (url, method = "GET", body = undefined, token = null, e
   }
 
   if (!response.ok) {
+    if (
+      response.status === 401 &&
+      (data?.code === "SESSION_REVOKED" || data?.code === "SESSION_REQUIRED")
+    ) {
+      reportSessionInvalid(data.code);
+    }
     const requestError = new Error(
       data?.message || `Request failed with status ${response.status}.`
     );
@@ -182,6 +195,56 @@ export const authApi = {
     const { api } = getEndpoints();
     const result = await apiRequest(`${api}/auth/me`, "GET", undefined, token);
     return result.data;
+  },
+};
+
+export const sessionApi = {
+  claim: async (token, { deviceLabel, sessionId }) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/sessions`, "POST", { deviceLabel, sessionId: sessionId || "" }, token);
+    return result.data;
+  },
+  requestTakeover: async (token, deviceLabel) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(`${api}/sessions/takeover`, "POST", { deviceLabel }, token);
+    return result.data.takeover;
+  },
+  cancelTakeover: async (token, requestId) => {
+    const { api } = getEndpoints();
+    await apiRequest(
+      `${api}/sessions/takeover/${encodeURIComponent(requestId)}`,
+      "DELETE",
+      undefined,
+      token
+    );
+  },
+  getTakeover: async (token, requestId) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(
+      `${api}/sessions/takeover/${encodeURIComponent(requestId)}`,
+      "GET",
+      undefined,
+      token
+    );
+    return result.data.takeover;
+  },
+  respondToTakeover: async (token, requestId, approve) => {
+    const { api } = getEndpoints();
+    const result = await apiRequest(
+      `${api}/sessions/takeover/${encodeURIComponent(requestId)}/respond`,
+      "POST",
+      { approve },
+      token
+    );
+    return result.data.takeover;
+  },
+  heartbeat: async (token) => {
+    const { api } = getEndpoints();
+    await apiRequest(`${api}/sessions/heartbeat`, "POST", undefined, token);
+  },
+  end: async (token) => {
+    const { api } = getEndpoints();
+    await apiRequest(`${api}/sessions/current`, "DELETE", undefined, token);
   },
 };
 

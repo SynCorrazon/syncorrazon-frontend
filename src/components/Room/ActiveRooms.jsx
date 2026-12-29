@@ -88,7 +88,7 @@ const ActiveRooms = () => {
               <article className="active-room-card" key={room.id}>
                 <div className="active-room-card-top"><span className="active-room-status"><i /> Active</span><strong>{room.roomCode}</strong></div>
                 <h2>{room.creatorUid === currentUser?.uid ? 'Your room' : 'Shared room'}</h2>
-                <p>{room.participantCount ?? room.participants?.length ?? 0} participant{(room.participantCount ?? room.participants?.length ?? 0) === 1 ? '' : 's'}</p>
+                <p>{room.participantCount ?? room.participants?.length ?? 0} member{(room.participantCount ?? room.participants?.length ?? 0) === 1 ? '' : 's'} joined</p>
                 <div className="active-room-actions"><button type="button" onClick={() => navigate(`/room/${room.roomCode || room.id}`)}>Open room</button>
                   <button type="button" className="active-room-leave" onClick={() => handleLeave(room)} disabled={leavingId === room.id}>{leavingId === room.id ? 'Leaving…' : 'Leave'}</button></div>
               </article>
