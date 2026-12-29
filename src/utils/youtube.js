@@ -43,6 +43,23 @@ export const extractYouTubeVideoId = (value) => {
   return videoId && /^[\w-]{11}$/.test(videoId) ? videoId : null;
 };
 
+export const isFullscreenElement = (element) =>
+  document.fullscreenElement === element ||
+  document.webkitFullscreenElement === element;
+
+export const requestFullscreenElement = (element) => {
+  const requestFullscreen =
+    element?.requestFullscreen || element?.webkitRequestFullscreen;
+  if (!requestFullscreen) throw new Error("Fullscreen API is unavailable");
+  return requestFullscreen.call(element);
+};
+
+export const exitFullscreenElement = () => {
+  if (document.exitFullscreen) return document.exitFullscreen();
+  if (document.webkitExitFullscreen) return document.webkitExitFullscreen();
+  return Promise.resolve();
+};
+
 // Promise that resolves when the YouTube API is loaded
 let apiLoaded = false;
 let apiLoadingPromise = null;

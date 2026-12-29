@@ -16,7 +16,10 @@ import Loader from '../common/Loader';
 import {
   createYouTubePlayer,
   extractYouTubeVideoId,
+  exitFullscreenElement,
+  isFullscreenElement,
   playerControls,
+  requestFullscreenElement,
 } from '../../utils/youtube';
 import { getBackendToken, roomApi } from '../../services/api';
 import './VideoPlayer.css';
@@ -501,7 +504,7 @@ const VideoPlayer = () => {
   useEffect(() => {
     const wrapper = videoWrapperRef.current;
     const updateFullscreenState = () => {
-      const wrapperIsFullscreen = document.fullscreenElement === wrapper;
+      const wrapperIsFullscreen = isFullscreenElement(wrapper);
       setIsFullscreen(wrapperIsFullscreen || isPseudoFullscreen);
 
       if (wrapperIsFullscreen && window.matchMedia('(max-width: 1024px)').matches) {
@@ -529,9 +532,11 @@ const VideoPlayer = () => {
     };
 
     document.addEventListener('fullscreenchange', updateFullscreenState);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenState);
     document.addEventListener('keydown', handleEscape);
     return () => {
       document.removeEventListener('fullscreenchange', updateFullscreenState);
+      document.removeEventListener('webkitfullscreenchange', updateFullscreenState);
       document.removeEventListener('keydown', handleEscape);
     };
   }, [isPseudoFullscreen]);
@@ -540,8 +545,9 @@ const VideoPlayer = () => {
     const wrapper = videoWrapperRef.current;
     if (!wrapper) return;
 
-    if (document.fullscreenElement === wrapper) {
-      await document.exitFullscreen?.();
+    const wrapperIsFullscreen = isFullscreenElement(wrapper);
+    if (wrapperIsFullscreen) {
+      await exitFullscreenElement();
       return;
     }
 
@@ -554,8 +560,7 @@ const VideoPlayer = () => {
     }
 
     try {
-      if (!wrapper.requestFullscreen) throw new Error('Fullscreen API is unavailable');
-      await wrapper.requestFullscreen();
+      await requestFullscreenElement(wrapper);
     } catch (error) {
       // Keep a room-level fullscreen surface on browsers that cannot fullscreen
       // a regular element. The video and chat remain in the same app-owned UI.
@@ -572,6 +577,38 @@ const VideoPlayer = () => {
       }
     }
   };
+
+  useEffect(() => {
+    if (!isPseudoFullscreen) return undefined;
+
+    const wrapper = videoWrapperRef.current;
+    const viewport = window.visualViewport;
+    const syncFallbackViewport = () => {
+      if (!wrapper) return;
+      const width = viewport?.width ?? window.innerWidth;
+      const height = viewport?.height ?? window.innerHeight;
+      const left = viewport?.offsetLeft ?? 0;
+      const top = viewport?.offsetTop ?? 0;
+      wrapper.style.setProperty('--app-fullscreen-width', `${width}px`);
+      wrapper.style.setProperty('--app-fullscreen-height', `${height}px`);
+      wrapper.style.setProperty('--app-fullscreen-left', `${left}px`);
+      wrapper.style.setProperty('--app-fullscreen-top', `${top}px`);
+    };
+
+    syncFallbackViewport();
+    viewport?.addEventListener('resize', syncFallbackViewport);
+    viewport?.addEventListener('scroll', syncFallbackViewport);
+    window.addEventListener('resize', syncFallbackViewport);
+    return () => {
+      viewport?.removeEventListener('resize', syncFallbackViewport);
+      viewport?.removeEventListener('scroll', syncFallbackViewport);
+      window.removeEventListener('resize', syncFallbackViewport);
+      wrapper?.style.removeProperty('--app-fullscreen-width');
+      wrapper?.style.removeProperty('--app-fullscreen-height');
+      wrapper?.style.removeProperty('--app-fullscreen-left');
+      wrapper?.style.removeProperty('--app-fullscreen-top');
+    };
+  }, [isPseudoFullscreen]);
 
   const toggleFullscreenOrientation = async () => {
     const nextOrientation = fullscreenOrientation === 'landscape' ? 'portrait' : 'landscape';
@@ -807,6 +844,44 @@ const VideoPlayer = () => {
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" transform={fullscreenOrientation === 'landscape' ? 'rotate(90 12 12)' : undefined}/><path d="M10 6h4"/></svg>
               </button>
             )}
+              {isFullscreen && (
+                <div className="fullscreen-playback-controls" aria-label="Video playback controls">
+                  <button
+                    type="button"
+                    className="fullscreen-playback-toggle"
+                    onClick={() => {
+                      if (!playerRef.current) return;
+                      if (isPlaying) playerControls.pause(playerRef.current);
+                      else playerControls.play(playerRef.current);
+                    }}
+                    aria-label={isPlaying ? 'Pause video' : 'Play video'}
+                  >
+                    {isPlaying ? 'Ⅱ' : '▶'}
+                  </button>
+                  <input
+                    className="fullscreen-seek"
+                    type="range"
+                    min="0"
+                    max={Math.max(playback.duration, 1)}
+                    step="0.1"
+                    value={Math.min(playback.currentTime, playback.duration || 1)}
+                    onChange={(event) => {
+                      const seconds = Number(event.target.value);
+                      if (!playerRef.current || !Number.isFinite(seconds)) return;
+                      playerControls.seekTo(playerRef.current, seconds);
+                      setPlayback((current) => ({ ...current, currentTime: seconds }));
+                      const syncState = syncStateRef.current;
+                      if (syncState.isLeader && syncState.isConnected) {
+                        syncState.sendCommand({ type: 'seek', timestamp: seconds });
+                      }
+                    }}
+                    aria-label="Seek video"
+                  />
+                  <span className="fullscreen-playback-time">
+                    {formatTime(playback.currentTime)} / {formatTime(playback.duration)}
+                  </span>
+                </div>
+              )}
             {isFullscreen && (
               <div className="fullscreen-chat-controls">
                 <ChatOverlay
