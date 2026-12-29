@@ -747,7 +747,10 @@
   .fullscreen-chat-controls {
     top: auto;
     bottom: 10px;
-    height: min(32dvh, 230px);
+    right: 10px;
+    left: 10px;
+    width: auto;
+    height: min(34dvh, 260px);
   }
 
   .fullscreen-chat-controls .chat-panel {
@@ -867,18 +870,27 @@
     bottom: calc(var(--keyboard-inset, 0px) + 6px);
     left: 10px;
     width: auto;
-    height: 62px;
-  }
-
-  .video-player-container.keyboard-open .fullscreen-chat-controls .chat-header,
-  .video-player-container.keyboard-open .fullscreen-chat-controls .chat-messages {
-    display: none;
+    height: min(42dvh, 280px);
+    max-height: calc(var(--visual-viewport-height, 100dvh) - 16px);
   }
 
   .video-player-container.keyboard-open .fullscreen-chat-controls .chat-panel,
   .video-player-container.keyboard-open .fullscreen-chat-controls .chat-input-form {
-    height: 62px;
-    max-height: 62px;
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .video-player-container.keyboard-open .fullscreen-chat-controls .chat-header {
+    flex: 0 0 auto;
+  }
+
+  .video-player-container.keyboard-open .fullscreen-chat-controls .chat-messages {
+    display: flex;
+    min-height: 0;
+  }
+
+  .video-player-container.keyboard-open .fullscreen-chat-controls .chat-input-form {
+    flex: 0 0 auto;
   }
 }
 
