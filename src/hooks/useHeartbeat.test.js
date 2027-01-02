@@ -8,6 +8,7 @@ jest.mock('../utils/youtube', () => ({
     seekTo: jest.fn(),
     play: jest.fn(),
     pause: jest.fn(),
+    isPlaying: jest.fn(),
   },
 }));
 
@@ -26,6 +27,7 @@ const setup = (isLeader) => {
 beforeEach(() => {
   jest.useFakeTimers();
   jest.clearAllMocks();
+  playerControls.isPlaying.mockReturnValue(true);
 });
 afterEach(() => jest.useRealTimers());
 
@@ -36,7 +38,7 @@ describe('useHeartbeat', () => {
     act(() => hook.result.current.startHeartbeat());
     act(() => jest.advanceTimersByTime(1500));
     expect(sendCommand).toHaveBeenCalledTimes(3);
-    expect(sendCommand).toHaveBeenCalledWith({ type: 'heartbeat', timestamp: 42 });
+    expect(sendCommand).toHaveBeenCalledWith({ type: 'heartbeat', timestamp: 42, playing: true });
 
     act(() => hook.result.current.stopHeartbeat());
     act(() => jest.advanceTimersByTime(2000));
@@ -103,5 +105,26 @@ describe('useHeartbeat', () => {
     const { hook, sendCommand } = setup(true);
     act(() => hook.result.current.manualResync());
     expect(sendCommand).toHaveBeenCalledWith({ type: 'seek', timestamp: 55 });
+  });
+
+  it('follower holds a clean pause (no seek loop) while the leader is paused', () => {
+    playerControls.getCurrentTime.mockReturnValue(20);
+    playerControls.isPlaying.mockReturnValue(true);
+    const { emit } = setup(false);
+    emit({ type: 'heartbeat', timestamp: 21.5, playing: false });
+    expect(playerControls.pause).toHaveBeenCalledTimes(1);
+    expect(playerControls.seekTo).toHaveBeenCalledWith(expect.anything(), 21.5);
+    expect(playerControls.play).not.toHaveBeenCalled();
+  });
+
+  it('manual resync does not start playback when the leader is paused', () => {
+    playerControls.getCurrentTime.mockReturnValue(0);
+    playerControls.isPlaying.mockReturnValue(false);
+    const { hook, emit } = setup(false);
+    emit({ type: 'heartbeat', timestamp: 50, playing: false });
+    jest.clearAllMocks();
+    act(() => hook.result.current.manualResync());
+    expect(playerControls.seekTo).toHaveBeenCalledWith(expect.anything(), 50);
+    expect(playerControls.play).not.toHaveBeenCalled();
   });
 });

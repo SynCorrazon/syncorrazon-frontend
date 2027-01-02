@@ -53,6 +53,10 @@ const VideoPlayer = () => {
   const [liveEyeOffset, setLiveEyeOffset] = useState({ x: 64, y: 16 });
   const [movieControlsIdle, setMovieControlsIdle] = useState(false);
   const [isRoomTutorialOpen, setIsRoomTutorialOpen] = useState(false);
+  // Who paused the video ('You' or a name), or null while playing.
+  const [pausedBy, setPausedBy] = useState(null);
+  const [showResyncPrompt, setShowResyncPrompt] = useState(false);
+  const resyncPromptedRef = useRef(false);
   const liveEyeDragRef = useRef(null);
   const liveEyeMovedRef = useRef(false);
   const movieControlsTimerRef = useRef(null);
@@ -430,6 +434,10 @@ const VideoPlayer = () => {
             if (cancelled) return;
             setIsPlaying(event.data === 1);
             const syncState = syncStateRef.current;
+            if (syncState.isLeader) {
+              if (event.data === 2) setPausedBy('You');
+              else if (event.data === 1) setPausedBy(null);
+            }
             if (event.data === 1 && syncState.isLeader && syncState.isConnected) {
               syncState.sendCommand({
                 type: 'play',
@@ -656,9 +664,22 @@ const VideoPlayer = () => {
       switch (command.type) {
         case 'play':
           playerControls.play(playerRef.current);
+          setPausedBy(null);
           break;
         case 'pause':
           playerControls.pause(playerRef.current);
+          setPausedBy(command.by || 'Your friend');
+          break;
+        case 'heartbeat':
+          // Heartbeats carry the leader's play state, which keeps the pause
+          // notice right for late joiners and after a missed play/pause.
+          if (command.playing === false) setPausedBy((by) => by || command.by || 'Your friend');
+          else if (command.playing === true) setPausedBy(null);
+          // First sign of the host: offer to jump to where they are.
+          if (!resyncPromptedRef.current && command.timestamp > 0) {
+            resyncPromptedRef.current = true;
+            setShowResyncPrompt(true);
+          }
           break;
         case 'seek':
           playerControls.seekTo(playerRef.current, command.timestamp);
@@ -722,7 +743,23 @@ const VideoPlayer = () => {
     }
   };
 
+  // A fresh room (or new video) gets its own arrival prompt.
+  useEffect(() => {
+    resyncPromptedRef.current = false;
+    setShowResyncPrompt(false);
+    setPausedBy(null);
+  }, [roomId]);
+
+  // The host never needs the prompt.
+  useEffect(() => {
+    if (isLeader) {
+      resyncPromptedRef.current = true;
+      setShowResyncPrompt(false);
+    }
+  }, [isLeader]);
+
   const handleResync = () => {
+    setShowResyncPrompt(false);
     manualResync();
     toast.info('Syncing... 🔄');
   };
@@ -794,6 +831,24 @@ const VideoPlayer = () => {
               aria-label={peerConnectionMessage}
               title={peerConnectionMessage}
             />
+            {pausedBy && isPlayerReady && (
+              <div className="pause-notice" role="status" aria-live="polite">
+                <span className="pause-notice-icon" aria-hidden="true">Ⅱ</span>
+                {pausedBy === 'You' ? 'You paused the video' : `${pausedBy} paused the video`}
+              </div>
+            )}
+            {showResyncPrompt && !isLeader && (
+              <div className="resync-prompt" role="dialog" aria-label="Sync with the host">
+                <p className="resync-prompt-title">Sync up with the host?</p>
+                <p className="resync-prompt-text">
+                  You may not be at the same spot. Resync to jump to where they are now. You can do this anytime with the Resync button.
+                </p>
+                <div className="resync-prompt-actions">
+                  <button type="button" className="resync-prompt-primary" onClick={handleResync}>Resync now</button>
+                  <button type="button" className="resync-prompt-secondary" onClick={() => setShowResyncPrompt(false)}>Not now</button>
+                </div>
+              </div>
+            )}
             <div className="fullscreen-video-canvas">
               <div
                 id="youtube-player"
