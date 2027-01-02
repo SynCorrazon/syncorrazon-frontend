@@ -1674,3 +1674,79 @@
     max-width: 34%;
   }
 }
+
+
+/* Fullscreen: the bottom playback bar spans the full width, so the exit button
+   and chat bubble must not sit underneath it (they were unreachable on laptops).
+   Exit goes top-left and stays reachable when the controls fade. */
+.video-player-wrapper:fullscreen .video-fullscreen-button,
+.video-player-wrapper.app-fullscreen .video-fullscreen-button {
+  top: 12px;
+  left: 12px;
+  right: auto;
+  bottom: auto;
+  z-index: 20;
+}
+.video-player-wrapper.controls-idle:fullscreen .video-fullscreen-button,
+.video-player-wrapper.controls-idle.app-fullscreen .video-fullscreen-button {
+  opacity: .38;
+  pointer-events: auto;
+}
+.video-player-wrapper:fullscreen .fullscreen-chat-controls,
+.video-player-wrapper.app-fullscreen .fullscreen-chat-controls {
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px);
+}
+
+/* Who paused the video: shown on both screens, also in fullscreen. */
+.pause-notice {
+  position: absolute;
+  z-index: 15;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 140px);
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(5, 10, 18, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.pause-notice-icon { font-size: 12px; letter-spacing: -1px; }
+
+/* Arrival prompt for followers. */
+.resync-prompt {
+  position: absolute;
+  z-index: 30;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  width: min(360px, calc(100% - 24px));
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 14px;
+  color: #fff;
+  background: rgba(5, 10, 18, 0.92);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+.resync-prompt-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; }
+.resync-prompt-text { margin: 0 0 12px; font-size: 12.5px; line-height: 1.45; opacity: .85; }
+.resync-prompt-actions { display: flex; gap: 8px; }
+.resync-prompt-actions button {
+  flex: 1;
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+}
+.resync-prompt-actions .resync-prompt-primary { background: var(--red, #e5484d); border-color: transparent; }

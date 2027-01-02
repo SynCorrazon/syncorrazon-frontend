@@ -43,6 +43,9 @@ const useHeartbeat = ({
   const followerTimestampRef = useRef(0);
   const isPausedRef = useRef(false);
   const countdownActiveRef = useRef(false);
+  // Whether the leader is currently playing (from its heartbeats). Assume playing
+  // until told otherwise so older leaders without the flag behave as before.
+  const leaderPlayingRef = useRef(true);
 
   // Determine sync status based on drift
   const determineSyncStatus = useCallback(
@@ -169,7 +172,11 @@ const useHeartbeat = ({
       // Leader: send current timestamp
       const currentTime = playerControls.getCurrentTime(playerRef.current);
       leaderTimestampRef.current = currentTime;
-      sendCommand({ type: 'heartbeat', timestamp: currentTime });
+      sendCommand({
+        type: 'heartbeat',
+        timestamp: currentTime,
+        playing: playerControls.isPlaying(playerRef.current),
+      });
     } else {
       // Follower: receive timestamp from Leader via onCommand
       // The actual receiving happens in the onCommand listener
@@ -185,7 +192,23 @@ const useHeartbeat = ({
         const driftValue = leaderTime - followerTime;
 
         leaderTimestampRef.current = leaderTime;
+        leaderPlayingRef.current = command.playing !== false;
         setDrift(driftValue);
+
+        // Leader is paused: hold a clean pause here too. Running the normal drift
+        // correction against a frozen leader position makes a playing follower
+        // seek back to the same spot over and over (it looks like a loop).
+        if (command.playing === false && playerRef.current) {
+          if (playerControls.isPlaying(playerRef.current)) {
+            playerControls.pause(playerRef.current);
+          }
+          if (Math.abs(driftValue) > driftThresholds.green) {
+            playerControls.seekTo(playerRef.current, leaderTime);
+          }
+          setSyncStatus('green');
+          setSyncStatusMessage('Paused');
+          return;
+        }
 
         const { status, message } = determineSyncStatus(driftValue);
         setSyncStatus(status);
@@ -195,7 +218,7 @@ const useHeartbeat = ({
         applyCorrection(driftValue, true);
       }
     },
-    [isLeader, playerRef, applyCorrection, determineSyncStatus]
+    [isLeader, playerRef, applyCorrection, determineSyncStatus, driftThresholds]
   );
 
   // Manual resync – forces Follower to Leader's timestamp
@@ -207,7 +230,9 @@ const useHeartbeat = ({
       const leaderTime = leaderTimestampRef.current;
       if (leaderTime > 0) {
         playerControls.seekTo(playerRef.current, leaderTime);
-        playerControls.play(playerRef.current);
+        // Land on the leader's spot; only play if the leader is actually playing.
+        if (leaderPlayingRef.current) playerControls.play(playerRef.current);
+        else playerControls.pause(playerRef.current);
         setSyncStatusMessage('✅ Sync restored!');
         setTimeout(() => {
           const { status, message } = determineSyncStatus(0);
